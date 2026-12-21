@@ -1,4 +1,7 @@
 /* ============================================================
+   IOTGUARD — Next-Gen Interactive Logic & Motion Engine
+   Top IT Company Experience · Web Audio · Canvas Radar
+   Real-Time Telemetry · Dynamic SHAP Sandbox · CLI Terminal
    IOTGUARD ENTERPRISE v4.0 — Master Interactive Engine
    In-Kernel eBPF/XDP Defense · SHA-256 Cryptographic Audit Ledger
    Distributed Fleet Herd Immunity · MITRE ATT&CK Interoperability
@@ -52,9 +55,9 @@ document.addEventListener('DOMContentLoaded', () => {
       audioToggle.classList.toggle('active', audioEnabled);
       if (audioEnabled) {
         playCyberTone(440, 880, 0.15, 'sine', 0.1);
-        showToast('🔊 Cyber Sound Effects Enabled');
+        showToast('Cyber Sound Effects Enabled');
       } else {
-        showToast('🔇 Audio FX Muted');
+        showToast('Audio FX Muted');
       }
     });
   }
@@ -82,18 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => toast.remove(), 250);
     }, duration);
   }
-
-  /* ============================================================
-     3. READING SCROLL PROGRESS BAR
-     ============================================================ */
-  const scrollProgress = document.getElementById('scrollProgress');
-  window.addEventListener('scroll', () => {
-    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (totalHeight > 0 && scrollProgress) {
-      const progress = (window.scrollY / totalHeight) * 100;
-      scrollProgress.style.width = `${progress}%`;
-    }
-  }, { passive: true });
 
   /* ============================================================
      4. NAVBAR SCROLL EFFECT & ACTIVE LINK TRACKING
@@ -130,13 +121,18 @@ document.addEventListener('DOMContentLoaded', () => {
     hamburgerBtn.addEventListener('click', () => {
       const open = mobileDrawer.classList.toggle('open');
       hamburgerBtn.classList.toggle('active', open);
+      hamburgerBtn.setAttribute('aria-expanded', String(open));
       document.body.style.overflow = open ? 'hidden' : '';
     });
 
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && mobileDrawer.classList.contains('open')) hamburgerBtn.click();
+    });
     mobileDrawer.querySelectorAll('.nav-link').forEach(link => {
       link.addEventListener('click', () => {
         mobileDrawer.classList.remove('open');
         hamburgerBtn.classList.remove('active');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
       });
     });
@@ -177,192 +173,12 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateClock, 1000);
   }
 
-  /* ============================================================
-     7. HERO CYBER MESH CANVAS (Dynamic Constellation & Packets)
-     ============================================================ */
-  const canvas = document.getElementById('particleCanvas');
   let isAttackMode = false;
-
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    let width = 0;
-    let height = 0;
-    let particles = [];
-    let packets = [];
-    let radarAngle = 0;
-    let mouse = { x: -1000, y: -1000, active: false };
-
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
-      initParticles();
-    }
-
-    class Particle {
-      constructor(isHub = false) {
-        this.isHub = isHub;
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        this.vx = (Math.random() - 0.5) * (isHub ? 0.3 : 0.6);
-        this.vy = (Math.random() - 0.5) * (isHub ? 0.3 : 0.6);
-        this.radius = isHub ? 4.5 : Math.random() * 2 + 1.2;
-        this.color = isHub ? '#00f0ff' : '#64748b';
-        this.pulse = Math.random() * Math.PI * 2;
-      }
-
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        this.pulse += 0.03;
-
-        if (this.x < 0 || this.x > width) this.vx *= -1;
-        if (this.y < 0 || this.y > height) this.vy *= -1;
-
-        if (mouse.active) {
-          const dx = mouse.x - this.x;
-          const dy = mouse.y - this.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 140) {
-            this.x += (dx / dist) * 0.8;
-            this.y += (dy / dist) * 0.8;
-          }
-        }
-      }
-
-      draw() {
-        ctx.beginPath();
-        const r = this.isHub ? this.radius + Math.sin(this.pulse) * 1.2 : this.radius;
-        ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = isAttackMode && this.isHub ? '#f43f5e' : this.color;
-        ctx.fill();
-
-        if (this.isHub) {
-          ctx.beginPath();
-          ctx.arc(this.x, this.y, r * 2.5, 0, Math.PI * 2);
-          ctx.strokeStyle = isAttackMode ? 'rgba(244, 63, 94, 0.25)' : 'rgba(0, 240, 255, 0.2)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-    }
-
-    class DataPacket {
-      constructor(fromNode, toNode, isMalicious = false) {
-        this.from = fromNode;
-        this.to = toNode;
-        this.progress = 0;
-        this.speed = (Math.random() * 0.015) + 0.01;
-        this.isMalicious = isMalicious;
-      }
-
-      update() {
-        this.progress += this.speed;
-        return this.progress >= 1;
-      }
-
-      draw() {
-        const curX = this.from.x + (this.to.x - this.from.x) * this.progress;
-        const curY = this.from.y + (this.to.y - this.from.y) * this.progress;
-
-        ctx.beginPath();
-        ctx.arc(curX, curY, this.isMalicious ? 3 : 2, 0, Math.PI * 2);
-        ctx.fillStyle = this.isMalicious ? '#f43f5e' : '#00f0ff';
-        ctx.shadowColor = this.isMalicious ? '#f43f5e' : '#00f0ff';
-        ctx.shadowBlur = 8;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      }
-    }
-
-    function initParticles() {
-      particles = [];
-      packets = [];
-      const count = Math.min(Math.floor((width * height) / 14000), 55);
-
-      for (let i = 0; i < count; i++) {
-        particles.push(new Particle(i < 8));
-      }
-    }
-
-    window.addEventListener('resize', resizeCanvas);
-    canvas.parentElement.addEventListener('mousemove', e => {
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-      mouse.active = true;
-    });
-    canvas.parentElement.addEventListener('mouseleave', () => {
-      mouse.active = false;
-    });
-
-    resizeCanvas();
-
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
-
-      radarAngle += 0.008;
-      const centerX = width * 0.65;
-      const centerY = height * 0.45;
-      const radarRadius = Math.min(width, height) * 0.45;
-
-      const grad = ctx.createRadialGradient(centerX, centerY, 5, centerX, centerY, radarRadius);
-      grad.addColorStop(0, isAttackMode ? 'rgba(244, 63, 94, 0.06)' : 'rgba(0, 240, 255, 0.04)');
-      grad.addColorStop(1, 'transparent');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, radarRadius, 0, Math.PI * 2);
-      ctx.fill();
-
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < 125) {
-            const alpha = (1 - dist / 125) * 0.25;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = isAttackMode
-              ? `rgba(244, 63, 94, ${alpha * 1.5})`
-              : `rgba(0, 240, 255, ${alpha})`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            if (Math.random() < 0.003 && packets.length < 25) {
-              packets.push(new DataPacket(particles[i], particles[j], isAttackMode));
-            }
-          }
-        }
-      }
-
-      particles.forEach(p => {
-        p.update();
-        p.draw();
-      });
-
-      for (let i = packets.length - 1; i >= 0; i--) {
-        if (packets[i].update()) {
-          packets.splice(i, 1);
-        } else {
-          packets[i].draw();
-        }
-      }
-
-      requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
-  }
 
   /* ============================================================
      8. REAL-TIME PACKET OSCILLOSCOPE CANVAS (Hero SOC Deck)
      ============================================================ */
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const oscCanvas = document.getElementById('packetOscilloscope');
   let oscPhase = 0;
   let oscSpikeIntensity = 1;
@@ -373,11 +189,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function drawOscilloscope() {
       const w = oscCanvas.parentElement.clientWidth;
       const h = 85;
-      oscCanvas.width = w;
-      oscCanvas.height = h;
+      if (oscCanvas.width !== w) oscCanvas.width = w;
+      if (oscCanvas.height !== h) oscCanvas.height = h;
 
       oscCtx.clearRect(0, 0, w, h);
 
+      // Grid line
       oscCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
       oscCtx.lineWidth = 1;
       oscCtx.beginPath();
@@ -385,6 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
       oscCtx.lineTo(w, h / 2);
       oscCtx.stroke();
 
+      // Wave
       oscCtx.beginPath();
       oscPhase += 0.08;
 
@@ -393,9 +211,11 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let x = 0; x < w; x++) {
         let y = h / 2;
         if (isThreat) {
+          // Chaotic high frequency burst
           y += Math.sin((x * 0.08) + oscPhase) * (24 * oscSpikeIntensity * 0.4);
           y += (Math.random() - 0.5) * 16;
         } else {
+          // Smooth benign flow wave
           y += Math.sin((x * 0.03) + oscPhase) * 12;
           y += Math.sin((x * 0.07) - oscPhase * 0.5) * 6;
         }
@@ -404,16 +224,25 @@ document.addEventListener('DOMContentLoaded', () => {
         else oscCtx.lineTo(x, y);
       }
 
-      oscCtx.strokeStyle = isThreat ? '#f43f5e' : '#00f0ff';
+      oscCtx.strokeStyle = isThreat ? '#f43f5e' : '#82baff';
       oscCtx.lineWidth = isThreat ? 2 : 1.8;
-      oscCtx.shadowColor = isThreat ? '#f43f5e' : '#00f0ff';
+      oscCtx.shadowColor = isThreat ? '#f43f5e' : '#82baff';
       oscCtx.shadowBlur = 10;
       oscCtx.stroke();
       oscCtx.shadowBlur = 0;
 
-      requestAnimationFrame(drawOscilloscope);
+      if (!reducedMotion.matches) frame = requestAnimationFrame(drawOscilloscope);
     }
-    requestAnimationFrame(drawOscilloscope);
+    let frame;
+    function refreshScope() {
+      cancelAnimationFrame(frame);
+      if (oscCanvas.getBoundingClientRect().bottom > 0 && oscCanvas.getBoundingClientRect().top < innerHeight) {
+        drawOscilloscope();
+      }
+    }
+    new IntersectionObserver(refreshScope).observe(oscCanvas);
+    reducedMotion.addEventListener('change', refreshScope);
+    document.querySelector('.soc-triggers-bar').addEventListener('click', refreshScope);
   }
 
   /* Quick SOC Simulation Triggers */
@@ -434,19 +263,19 @@ document.addEventListener('DOMContentLoaded', () => {
         oscSpikeIntensity = 3.2;
         if (oscThroughputTag) oscThroughputTag.textContent = '5,120 pkt/s';
         if (heroThreatFeedRow) heroThreatFeedRow.style.display = 'grid';
-        showToast('⚠️ Injected SYN Flood attack pattern (MITRE T1498.001)');
+        showToast('Injected SYN Flood attack pattern (MITRE T1498.001)');
       } else if (type === 'portscan') {
         isAttackMode = true;
         oscSpikeIntensity = 2.1;
         if (oscThroughputTag) oscThroughputTag.textContent = '1,890 pkt/s';
         if (heroThreatFeedRow) heroThreatFeedRow.style.display = 'grid';
-        showToast('🔍 Injected Reconnaissance pattern (MITRE T1046)');
+        showToast('Injected Reconnaissance pattern (MITRE T1046)');
       } else {
         isAttackMode = false;
         oscSpikeIntensity = 1;
         if (oscThroughputTag) oscThroughputTag.textContent = '1,240 pkt/s';
         if (heroThreatFeedRow) heroThreatFeedRow.style.display = 'none';
-        showToast('✅ Reset to benign telemetry stream');
+        showToast('Reset to benign telemetry stream');
       }
     });
   });
@@ -459,6 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
       srcIp: '192.168.1.104:443',
       flowsSec: '4,821 /s',
       synRatio: '0.982',
+      meanBytes: '64.0 B',
       mitreTag: 'T1498.001 Impact (DDoS)',
       barPercent: '96%',
       scoreVal: '0.998',
@@ -479,6 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
       srcIp: '192.168.1.72:23',
       flowsSec: '2,140 /s',
       synRatio: '0.450',
+      meanBytes: '48.0 B',
       mitreTag: 'T1071.001 C2 / T1110 Brute',
       barPercent: '75%',
       scoreVal: '0.942',
@@ -499,6 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
       srcIp: '192.168.1.189:80',
       flowsSec: '1,280 /s',
       synRatio: '0.890',
+      meanBytes: '52.0 B',
       mitreTag: 'T1046 Network Scan (Recon)',
       barPercent: '60%',
       scoreVal: '0.865',
@@ -506,6 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
       verdictClass: 'critical',
       verdictSummary: 'Stealth reconnaissance scan (Nmap -sS) traversing host ports 1-1024 caught via TemporalDetector.',
       shap: [
+        { name: 'proto_diversity', val: '+4.21', width: '68%', type: 'pos' },
         { name: 'temporal_drift_k8', val: '+4.21', width: '68%', type: 'pos' },
         { name: 'syn_ratio', val: '+3.10', width: '52%', type: 'pos' },
         { name: 'flows_per_sec', val: '+2.05', width: '35%', type: 'pos' }
@@ -519,6 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
       srcIp: '192.168.1.45:1883',
       flowsSec: '120 /s',
       synRatio: '0.020',
+      meanBytes: '256.0 B',
       mitreTag: 'Clean Baseline (0 Alert)',
       barPercent: '12%',
       scoreVal: '0.018',
@@ -541,6 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const simSrcIp = document.getElementById('simSrcIp');
   const simFlowsSec = document.getElementById('simFlowsSec');
   const simSynRatio = document.getElementById('simSynRatio');
+  const simMeanBytes = document.getElementById('simMeanBytes');
   const simMitreTag = document.getElementById('simMitreTag');
   const simPacketRateBar = document.getElementById('simPacketRateBar');
   const simScoreVal = document.getElementById('simScoreVal');
@@ -564,12 +399,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       playCyberTone(key === 'benign' ? 700 : 350, key === 'benign' ? 900 : 150, 0.12, 'triangle', 0.08);
 
+      // Update Ingestion
       if (simSrcIp) simSrcIp.textContent = data.srcIp;
       if (simFlowsSec) simFlowsSec.textContent = data.flowsSec;
       if (simSynRatio) simSynRatio.textContent = data.synRatio;
+      if (simMeanBytes) simMeanBytes.textContent = data.meanBytes;
       if (simMitreTag) simMitreTag.textContent = data.mitreTag;
       if (simPacketRateBar) simPacketRateBar.style.width = data.barPercent;
 
+      // Update Score
       if (simScoreVal) simScoreVal.textContent = data.scoreVal;
       if (simScoreVerdict) {
         simScoreVerdict.textContent = data.verdictTag;
@@ -577,6 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (simVerdictSummary) simVerdictSummary.textContent = data.verdictSummary;
 
+      // Update Dial Gauge SVG
       if (simScoreDialFill) {
         const circumference = 314;
         const score = parseFloat(data.scoreVal);
@@ -585,6 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
         simScoreDialFill.style.stroke = score > 0.8 ? '#f43f5e' : (score > 0.4 ? '#f59e0b' : '#10b981');
       }
 
+      // Update SHAP list
       if (simShapList) {
         simShapList.innerHTML = data.shap.map(item => `
           <div class="sim-shap-item">
@@ -599,6 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `).join('');
       }
 
+      // Update Firewall Action
       if (simRuleCode) simRuleCode.textContent = data.rule;
       if (simExecutionTime) simExecutionTime.textContent = data.execTime;
       if (simFirewallActionTag) {
@@ -607,7 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (simResolutionText) simResolutionText.textContent = data.resolution;
 
-      showToast(`⚡ Simulation switched: ${tab.querySelector('.scenario-title').textContent}`);
+      showToast(`Simulation switched: ${tab.querySelector('.scenario-title').textContent}`);
     });
   });
 
@@ -749,7 +590,7 @@ int xdp_drop_ip(struct xdp_md *ctx) {
             <span>Cryptographic Chain Integrity: <strong>100% VALID (492/492 Blocks Unbroken)</strong></span>
           `;
         }
-        showToast('✅ SHA-256 Audit Ledger cryptographically verified. Zero tampering detected.');
+        showToast('SHA-256 Audit Ledger cryptographically verified. Zero tampering detected.');
         playCyberTone(880, 1320, 0.15, 'sine', 0.1);
       }, 700);
     });
@@ -788,7 +629,7 @@ int xdp_drop_ip(struct xdp_md *ctx) {
           </svg>
           Herd Immunity Active
         `;
-        showToast('📡 Herd Immunity Push Completed: Attacker blocked across all 4 remote gateways!');
+        showToast('Herd Immunity Push Completed: Attacker blocked across all 4 remote gateways!');
         playCyberTone(800, 1200, 0.12, 'sine', 0.08);
       }, 800);
     });
@@ -866,6 +707,7 @@ paths:
     if (sliderFlowsVal) sliderFlowsVal.textContent = flows.toLocaleString();
     if (sliderSynVal) sliderSynVal.textContent = syn.toFixed(2);
 
+    // Approximate calibrated formula based on LightGBM tree weights
     const flowContrib = (flows / 6000) * 0.55;
     const synContrib = (syn) * 0.40;
     const baseScore = 0.05;
@@ -876,6 +718,7 @@ paths:
 
     if (dynamicVerdict) {
       if (totalScore >= 0.85) {
+        dynamicVerdict.textContent = 'Verdict: CRITICAL THREAT — Kernel Mitigation Triggered';
         dynamicVerdict.textContent = 'Verdict: CRITICAL THREAT — In-Kernel eBPF/XDP Drop Active';
         dynamicVerdict.style.color = 'var(--red)';
         if (dynamicScoreVal) dynamicScoreVal.style.color = 'var(--red)';
@@ -884,6 +727,7 @@ paths:
         dynamicVerdict.style.color = 'var(--yellow)';
         if (dynamicScoreVal) dynamicScoreVal.style.color = 'var(--yellow)';
       } else {
+        dynamicVerdict.textContent = 'Verdict: CLEAN TRAFFIC — Normal Operation';
         dynamicVerdict.textContent = 'Verdict: CLEAN TRAFFIC — Normal Baseline';
         dynamicVerdict.style.color = 'var(--green)';
         if (dynamicScoreVal) dynamicScoreVal.style.color = 'var(--green)';
@@ -939,6 +783,9 @@ paths:
   mitre       Display MITRE ATT&CK Enterprise & ICS tactic matrix
   ebpf        eBPF/XDP driver state and hardware packet drop counters
   inspect     TreeSHAP attribution values for recent anomaly
+  benchmark   Empirical test accuracy and latency table
+  rules       Active kernel firewall ruleset
+  test        Execute automated Pytest validation suite
   benchmark   Empirical cross-validation benchmark matrix
   clear       Clear terminal buffer`,
 
@@ -1022,9 +869,30 @@ paths:
   syn_ratio                  0.982               +4.01
   bytes_total                1.42 MB             +2.57
   http_ratio                 0.021               -0.84
+  iat_variance               0.18 ms             -0.45
   iat_mean                   0.18 ms             -0.45
   ────────────────────────────────────────────────────────
   Sum of Contributions = +12.66 → Final Logit f(x) = 0.998`,
+
+    benchmark: `[CIC-IoT-2023 5-Fold Cross Validation Benchmark]
+  Model Architecture    ROC-AUC     PR-AUC    Latency    Memory
+  ─────────────────────────────────────────────────────────────
+  LightGBM (Ours)       96.07%      97.10%    1.78 ms    48.2 MB  [Selected]
+  XGBoost               95.82%      96.85%    4.12 ms    112 MB
+  Random Forest (100)   93.40%      94.10%    8.45 ms    210 MB
+  MLP Neural Net        91.15%      92.05%    12.3 ms    340 MB`,
+
+    rules: `[Active Kernel Firewall Ruleset (nftables)]
+  table inet filter {
+    set blacklist {
+      type ipv4_addr
+      elements = { 192.168.1.104, 192.168.1.72 }
+    }
+    chain input {
+      type filter hook input priority 0; policy accept;
+      ip saddr @blacklist counter drop
+    }
+  }`,
 
     benchmark: `[Empirical 5-Fold Cross Validation Benchmark]
   Model Architecture              ROC-AUC     PR-AUC    Latency    Memory
@@ -1057,7 +925,8 @@ paths:
 
     const line = document.createElement('div');
     line.className = 't-line';
-    line.innerHTML = `<span class="t-prompt">$</span> <span class="t-cmd">iotguard ${cmd}</span>`;
+    line.innerHTML = `<span class="t-prompt">$</span> <span class="t-cmd">iotguard </span>`;
+    line.lastElementChild.append(cmd);
 
     const out = document.createElement('div');
     out.className = 't-output';
@@ -1109,45 +978,26 @@ paths:
     });
   });
 
+  // Terminal Tabs Switcher
   termTabs.forEach(tab => {
     tab.addEventListener('click', () => {
       termTabs.forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       const tabType = tab.dataset.tab;
 
-      if (tabType === 'audit') {
+      if (tabType === 'logs') {
+        executeTerminalCommand('status');
+      } else if (tabType === 'rules') {
+        executeTerminalCommand('rules');
+      } else if (tabType === 'env') {
+        executeTerminalCommand('benchmark');
+      } else if (tabType === 'audit') {
         executeTerminalCommand('audit');
       } else if (tabType === 'fleet') {
         executeTerminalCommand('fleet');
       } else if (tabType === 'test') {
         executeTerminalCommand('test');
       }
-    });
-  });
-
-  /* ============================================================
-     17. BENTO CARD MOUSE SPOTLIGHT & 3D TILT EFFECT
-     ============================================================ */
-  const bentoCards = document.querySelectorAll('.bento-card');
-  bentoCards.forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      card.style.setProperty('--mouse-x', `${x}px`);
-      card.style.setProperty('--mouse-y', `${y}px`);
-
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -3.5;
-      const rotateY = ((x - centerX) / centerX) * 3.5;
-
-      card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0)';
     });
   });
 
@@ -1162,7 +1012,12 @@ paths:
       const target = parseFloat(el.dataset.target);
       const suffix = el.dataset.suffix || '';
       const decimals = target.toString().includes('.') ? target.toString().split('.')[1].length : 0;
-      const duration = 1600;
+      if (reducedMotion.matches) {
+        el.textContent = target + suffix;
+        counterObs.unobserve(el);
+        return;
+      }
+      const duration = 1200;
       const startTime = performance.now();
 
       function tick(now) {
@@ -1177,6 +1032,7 @@ paths:
   }, { threshold: 0.3 });
   counterElements.forEach(el => counterObs.observe(el));
 
+  // Benchmark table bars
   const benchFills = document.querySelectorAll('.bench-bar-fill');
   const benchObs = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -1204,12 +1060,14 @@ paths:
       question.addEventListener('click', () => {
         const isOpen = item.classList.contains('open');
 
+        // Close all
         faqItems.forEach(i => {
           i.classList.remove('open');
           const a = i.querySelector('.faq-answer');
           if (a) a.style.maxHeight = '0';
         });
 
+        // Toggle selected
         if (!isOpen) {
           item.classList.add('open');
           answer.style.maxHeight = `${answer.scrollHeight + 30}px`;
@@ -1228,7 +1086,7 @@ paths:
       const code = 'git clone https://github.com/A7medico/iotguard && cd iotguard && docker compose up -d';
       navigator.clipboard.writeText(code).then(() => {
         playCyberTone(600, 900, 0.1, 'triangle', 0.08);
-        showToast('📋 Copied Docker run command to clipboard!');
+        showToast('Copied Docker run command to clipboard!');
         const copyTxt = copyDockerBtn.querySelector('.copy-txt');
         if (copyTxt) {
           copyTxt.textContent = 'Copied!';
@@ -1239,28 +1097,14 @@ paths:
   }
 
   /* ============================================================
-     21. GITHUB STAR BUTTON INTERACTION
-     ============================================================ */
-  const githubStarBtn = document.getElementById('githubStarBtn');
-  const navStarCounter = document.getElementById('navStarCounter');
-  if (githubStarBtn) {
-    githubStarBtn.addEventListener('click', () => {
-      playCyberTone(700, 1100, 0.15, 'sine', 0.1);
-      if (navStarCounter) {
-        navStarCounter.textContent = '1.2k+';
-        navStarCounter.style.color = '#38bdf8';
-      }
-    });
-  }
-
-  /* ============================================================
      22. SCROLL REVEAL ANIMATIONS
      ============================================================ */
-  const revealElements = document.querySelectorAll('.reveal');
+  const revealElements = document.querySelectorAll('.reveal, .sec-header');
   const revealObs = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
+        revealObs.unobserve(entry.target);
       }
     });
   }, { threshold: 0.05 });
