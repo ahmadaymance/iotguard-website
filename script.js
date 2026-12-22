@@ -1111,3 +1111,24 @@ paths:
   revealElements.forEach(el => revealObs.observe(el));
 
 });
+
+(() => {
+  const scene = document.querySelector('.landscape');
+  const button = document.querySelector('#motion');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = preference.matches;
+  function parallax() {
+    if (!paused) scene.style.setProperty('--shift', Math.min(scrollY, innerHeight)*.18+'px');
+  }
+  function update() {
+    button.classList.toggle('paused', paused);
+    button.setAttribute('aria-label', paused ? 'Play landscape' : 'Pause landscape');
+    scene.style.animationPlayState = paused ? 'paused' : 'running';
+    scene.classList.toggle('playing', !paused);
+    parallax();
+  }
+  preference.onchange = () => { paused = preference.matches; update(); };
+  button.onclick = () => { paused = !paused; update(); };
+  window.addEventListener('scroll', parallax, {passive:true});
+  update();
+})();
