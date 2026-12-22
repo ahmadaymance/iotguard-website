@@ -10,7 +10,7 @@
   <link rel="icon" type="image/jpeg" href="logo.jpg">
   
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/wind-farm.jpg">
+  <script src="traffic.js" defer></script>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -20,7 +20,6 @@
   <!-- Toast Container for Notifications -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <aside class="release">IoTGuard Enterprise 4.0 <a href="#features">Explore capabilities ↗</a></aside>
   <!-- ==================== NAVIGATION ==================== -->
   <nav class="navbar" id="navbar">
     <div class="container nav-inner">
@@ -96,17 +95,24 @@
     <!-- ==================== HERO SECTION ==================== -->
     <section class="hero" id="hero">
       <div class="container stage">
-        <div class="landscape" aria-hidden="true"></div>
+        <canvas id="streams" aria-hidden="true"></canvas>
         <div class="intro">
-          <h1>IoT security<br>at the edge</h1>
-          <p class="summary">Detect threats with AI.<br>Block them in the Linux kernel.</p>
+          <p class="version">IoTGuard Enterprise 4.0</p>
+          <h1><span>IoT security</span> <span>at the edge.</span></h1>
+          <p class="summary">Detect threats with AI and block malicious traffic directly in the Linux kernel.</p>
+          <div class="actions">
+            <a href="#simulator" id="heroSimBtn">Try simulator <span aria-hidden="true">→</span></a>
+            <a href="#architecture">How it works <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
         <div class="stage-foot">
-          <div class="actions">
-            <a href="#architecture">How it works <span aria-hidden="true">→</span></a>
-            <a href="#simulator" id="heroSimBtn">Try simulator <span aria-hidden="true">→</span></a>
+          <a class="explore" href="#features"><span aria-hidden="true">↓</span> Scroll to explore</a>
+          <div class="player" role="group" aria-label="Network animation">
+            <span id="chapter" aria-live="polite">01 / Network traffic</span>
+            <button id="previous" aria-label="Previous scene">←</button>
+            <button id="motion" aria-label="Pause animation"></button>
+            <button id="next" aria-label="Next scene">→</button>
           </div>
-          <button id="motion" aria-label="Pause landscape"></button>
         </div>
       </div>
     </section>
@@ -116,12 +122,12 @@
         <div class="sec-header centered">
           <div class="sec-label">Capabilities</div>
           <h2 class="sec-title">Protection in numbers.</h2>
-          <p class="sec-desc">Evaluated on real Edge-IIoTset &amp; CIC-IoT-2023 flows. Validated by 22 comprehensive Pytest test suites with zero regressions.</p>
+          <p class="sec-desc">Explore how IoTGuard classifies traffic, blocks threats and shares protection across sites.</p>
         </div>
 
         <div class="bento-grid reveal stagger">
           <!-- Card 1: Accuracy & Multi-Class Taxonomy -->
-          <div class="bento-card wide" data-spotlight>
+          <div class="bento-card">
             <div class="bento-card-bg-glow"></div>
             <div class="bento-top-row">
               <div class="bento-icon cyan">
@@ -133,16 +139,13 @@
               <span class="bento-badge success">16 Attack Classes · 0 False Positives</span>
             </div>
             <div class="bento-stat" data-target="96.39" data-suffix="%">0%</div>
-            <div class="bento-label">Multi-Class Classification Accuracy</div>
-            <p class="bento-detail">Trained on 74,435 merged Edge-IIoTset &amp; synthetic records with Platt-calibrated posterior probabilities. 0 false alarms across 5,000 unseen benign holdout windows.</p>
-            <div class="bento-sparkline-row">
-              <div class="sparkline-bar-pill filled" style="width: 96.4%"></div>
-              <span class="sparkline-lbl">LightGBM Supervised (96.39%) + IsolationForest Zero-Day Anomaly Detection</span>
-            </div>
+            <div class="bento-label">Classification accuracy</div>
+            <p class="bento-detail">IoTGuard classified 16 attack types and raised no false alarms across 5,000 benign test windows.</p>
+
           </div>
 
           <!-- Card 2: eBPF/XDP Sub-Microsecond Line-Rate Drop -->
-          <div class="bento-card" data-spotlight>
+          <div class="bento-card">
             <div class="bento-card-bg-glow"></div>
             <div class="bento-top-row">
               <div class="bento-icon violet">
@@ -153,12 +156,12 @@
               <span class="bento-badge">&lt; 1 µs Overhead</span>
             </div>
             <div class="bento-stat">&lt; 1 µs</div>
-            <div class="bento-label">In-Kernel eBPF/XDP Packet Drop</div>
-            <p class="bento-detail">Drops attack packets directly at the NIC driver RX ring, bypassing socket buffers, conntrack, and netfilter overhead.</p>
+            <div class="bento-label">Packet drop time</div>
+            <p class="bento-detail">The network driver drops malicious packets before they reach the Linux networking stack.</p>
           </div>
 
           <!-- Card 3: Cryptographic Audit Ledger -->
-          <div class="bento-card" data-spotlight>
+          <div class="bento-card">
             <div class="bento-card-bg-glow"></div>
             <div class="bento-top-row">
               <div class="bento-icon green">
@@ -170,12 +173,12 @@
               <span class="bento-badge success">Non-Repudiation</span>
             </div>
             <div class="bento-stat">SHA-256</div>
-            <div class="bento-label">Block-Chained Cryptographic Ledger</div>
-            <p class="bento-detail">Immutable audit trail linking every operator action, block, and policy update. <code>verify_chain()</code> flags tampering instantaneously.</p>
+            <div class="bento-label">Audit log integrity</div>
+            <p class="bento-detail">Each entry links to the previous one, so operators can check the log for changes.</p>
           </div>
 
           <!-- Card 4: 293 Automated Pytest Tests -->
-          <div class="bento-card" data-spotlight>
+          <div class="bento-card">
             <div class="bento-card-bg-glow"></div>
             <div class="bento-top-row">
               <div class="bento-icon green">
@@ -188,12 +191,12 @@
               <span class="bento-badge success">22 Test Suites</span>
             </div>
             <div class="bento-stat" data-target="293" data-suffix=" / 293">0</div>
-            <div class="bento-label">100% Passing Automated Tests</div>
-            <p class="bento-detail">Comprehensive CI harness covering SQLite WAL concurrency, eBPF drivers, HMAC replay, temporal drift, and SIEM exporters.</p>
+            <div class="bento-label">Automated tests passed</div>
+            <p class="bento-detail">The 22 test suites cover kernel drivers, storage, replay protection, detection and SIEM exports.</p>
           </div>
 
           <!-- Card 5: MITRE ATT&CK Mapping -->
-          <div class="bento-card" data-spotlight>
+          <div class="bento-card">
             <div class="bento-card-bg-glow"></div>
             <div class="bento-top-row">
               <div class="bento-icon cyan">
@@ -209,12 +212,12 @@
               <span class="bento-badge">Enterprise &amp; ICS</span>
             </div>
             <div class="bento-stat">6 Tactics</div>
-            <div class="bento-label">MITRE ATT&amp;CK® Alignment</div>
-            <p class="bento-detail">Taxonomy maps every threat to official TTPs: Reconnaissance (T1046), Initial Access (T1190), Execution (T1059), C2 (T1071), and Impact (T1498).</p>
+            <div class="bento-label">MITRE ATT&amp;CK coverage</div>
+            <p class="bento-detail">Threat alerts include the corresponding ATT&amp;CK technique so analysts can trace the behavior behind each alert.</p>
           </div>
 
           <!-- Card 6: Distributed Fleet Control & Herd Immunity -->
-          <div class="bento-card wide" data-spotlight>
+          <div class="bento-card">
             <div class="bento-card-bg-glow"></div>
             <div class="bento-top-row">
               <div class="bento-icon yellow">
@@ -228,8 +231,8 @@
               <span class="bento-badge">Fleet Herd Immunity</span>
             </div>
             <div class="bento-stat">Multi-Site</div>
-            <div class="bento-label">HMAC-SHA256 Fleet Control Plane</div>
-            <p class="bento-detail">Coordinates distributed remote edge sensor gateways with 60-second replay attack protection. High-severity threats blocked at one branch automatically propagate fleet-wide into every remote node's eBPF kernel table.</p>
+            <div class="bento-label">Fleet protection</div>
+            <p class="bento-detail">When one site blocks a high-severity threat, the other gateways receive the same rule.</p>
           </div>
         </div>
       </div>
