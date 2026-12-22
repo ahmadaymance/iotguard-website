@@ -12,7 +12,9 @@
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <script src="traffic.js" defer></script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="product.css">
   <script src="script.js" defer></script>
+  <script src="product.js" defer></script>
 </head>
 
 <body>
@@ -99,7 +101,7 @@
         <div class="intro">
           <p class="version">IoTGuard Enterprise 4.0</p>
           <h1><span>IoT security</span> <span>at the edge.</span></h1>
-          <p class="summary">Detect threats with AI and block malicious traffic directly in the Linux kernel.</p>
+          <p class="summary">IoTGuard detects unusual device behavior and blocks malicious traffic in the Linux kernel.</p>
           <div class="actions">
             <a href="#simulator" id="heroSimBtn">Try simulator <span aria-hidden="true">→</span></a>
             <a href="#architecture">How it works <span aria-hidden="true">↓</span></a>
@@ -117,259 +119,170 @@
       </div>
     </section>
 
-    <section class="bento-section" id="features">
-      <div class="container">
-        <div class="sec-header centered">
-          <div class="sec-label">Capabilities</div>
-          <h2 class="sec-title">Protection in numbers.</h2>
-          <p class="sec-desc">Explore how IoTGuard classifies traffic, blocks threats and shares protection across sites.</p>
+    <section id="features" class="capabilities">
+      <div class="split">
+        <div class="art-column">
+          <h2>IoTGuard<br>protection</h2>
+          <div id="wire" aria-hidden="true"></div>
         </div>
+        <div class="benefits">
+          <article>
+            <h3><button aria-expanded="true" aria-controls="benefit-0">Detect threats<span aria-hidden="true">↓</span></button></h3>
+            <div class="answer" id="benefit-0"><div><p>IoTGuard learns how devices communicate and flags unusual traffic, from a sudden flood of connections to a slow scan across ports.</p><a href="#shap">Explore detection →</a></div></div>
+          </article>
+          <article>
+            <h3><button aria-expanded="false" aria-controls="benefit-1">Block attacks<span aria-hidden="true">↓</span></button></h3>
+            <div class="answer" id="benefit-1"><div><p>IoTGuard drops packets from blocked sources at the network driver, before the Linux kernel spends time processing them.</p><a href="#simulator">Try an attack →</a></div></div>
+          </article>
+          <article>
+            <h3><button aria-expanded="false" aria-controls="benefit-2">Protect every site<span aria-hidden="true">↓</span></button></h3>
+            <div class="answer" id="benefit-2"><div><p>When one gateway blocks a threat, IoTGuard shares the rule with the rest of your fleet and records the decision in an audit log.</p><a href="#enterprise-soc">Explore the fleet →</a></div></div>
+          </article>
+        </div>
+      </div>
+    </section>
 
-        <div class="bento-grid reveal stagger">
-          <!-- Card 1: Accuracy & Multi-Class Taxonomy -->
-          <div class="bento-card">
-            <div class="bento-card-bg-glow"></div>
-            <div class="bento-top-row">
-              <div class="bento-icon cyan">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 21H4.6c-.56 0-.84 0-1.054-.109a1 1 0 0 1-.437-.437C3 20.24 3 19.96 3 19.4V3" />
-                  <path d="m7 14 4-4 4 4 6-6" />
+    <section id="architecture">
+      <h2 class="product-title">How IoTGuard works</h2>
+      <div class="story">
+        <div class="pinned">
+          <div id="stack" aria-hidden="true"></div>
+          <div class="steps" role="group" aria-label="Architecture layers">
+            <button aria-label="Traffic capture" aria-pressed="true">01</button>
+            <button aria-label="Threat detection" aria-pressed="false">02</button>
+            <button aria-label="Kernel response" aria-pressed="false">03</button>
+          </div>
+        </div>
+        <div class="chapters">
+          <article><div><small>01 / 03</small><h3>Traffic capture</h3><p>IoTGuard reads new network flows from the gateway. It remembers where it stopped so it can resume without processing the same traffic twice.</p><a href="#monitor">See the traffic monitor →</a></div></article>
+          <article><div><small>02 / 03</small><h3>Threat detection</h3><p>The detection engine examines 13 traffic features. It combines known attack patterns with changes in device behavior to score each flow.</p><a href="#shap">Explore the risk score →</a></div></article>
+          <article><div><small>03 / 03</small><h3>Kernel response</h3><p>IoTGuard adds malicious sources to the kernel blocklist. The network driver drops subsequent packets and the gateway logs the action.</p><a href="#simulator">Run the simulator →</a></div></article>
+        </div>
+      </div>
+      <details class="technical"><summary>Inspect the five processing stages</summary>
+        <div class="arch-pipeline-container">
+          <div class="arch-pipeline-steps">
+            <!-- Stage 1 -->
+            <div class="arch-card active" data-stage="1">
+              <div class="arch-step-badge">Stage 01</div>
+              <div class="arch-card-icon cyan">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                  <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                  <circle cx="12" cy="20" r="1" />
                 </svg>
               </div>
-              <span class="bento-badge success">16 Attack Classes · 0 False Positives</span>
+              <h3 class="arch-card-title">O(1) Seek Ingestion</h3>
+              <p class="arch-card-meta">Suricata eve.json / PCAP</p>
+              <p class="arch-card-desc">Incremental byte-offset seek reader streaming flow events with zero memory inflation.</p>
             </div>
-            <div class="bento-stat" data-target="96.39" data-suffix="%">0%</div>
-            <div class="bento-label">Classification accuracy</div>
-            <p class="bento-detail">IoTGuard classified 16 attack types and raised no false alarms across 5,000 benign test windows.</p>
 
-          </div>
-
-          <!-- Card 2: eBPF/XDP Sub-Microsecond Line-Rate Drop -->
-          <div class="bento-card">
-            <div class="bento-card-bg-glow"></div>
-            <div class="bento-top-row">
-              <div class="bento-icon violet">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
-                </svg>
-              </div>
-              <span class="bento-badge">&lt; 1 µs Overhead</span>
-            </div>
-            <div class="bento-stat">&lt; 1 µs</div>
-            <div class="bento-label">Packet drop time</div>
-            <p class="bento-detail">The network driver drops malicious packets before they reach the Linux networking stack.</p>
-          </div>
-
-          <!-- Card 3: Cryptographic Audit Ledger -->
-          <div class="bento-card">
-            <div class="bento-card-bg-glow"></div>
-            <div class="bento-top-row">
-              <div class="bento-icon green">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-              </div>
-              <span class="bento-badge success">Non-Repudiation</span>
-            </div>
-            <div class="bento-stat">SHA-256</div>
-            <div class="bento-label">Audit log integrity</div>
-            <p class="bento-detail">Each entry links to the previous one, so operators can check the log for changes.</p>
-          </div>
-
-          <!-- Card 4: 293 Automated Pytest Tests -->
-          <div class="bento-card">
-            <div class="bento-card-bg-glow"></div>
-            <div class="bento-top-row">
-              <div class="bento-icon green">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <!-- Stage 2 -->
+            <div class="arch-card" data-stage="2">
+              <div class="arch-step-badge">Stage 02</div>
+              <div class="arch-card-icon violet">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3" />
                   <path
-                    d="M9 2v6m6-6v6M3 13h18M5 22h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z" />
-                  <path d="M9 16l2 2 4-4" />
+                    d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
                 </svg>
               </div>
-              <span class="bento-badge success">22 Test Suites</span>
+              <h3 class="arch-card-title">13-Dim Extractor</h3>
+              <p class="arch-card-meta">Device Fingerprinter</p>
+              <p class="arch-card-desc">Extracts IP-agnostic behavioral vectors; classifies and routes IoT vs. IT endpoint profiles.</p>
             </div>
-            <div class="bento-stat" data-target="293" data-suffix=" / 293">0</div>
-            <div class="bento-label">Automated tests passed</div>
-            <p class="bento-detail">The 22 test suites cover kernel drivers, storage, replay protection, detection and SIEM exports.</p>
+
+            <!-- Stage 3 -->
+            <div class="arch-card" data-stage="3">
+              <div class="arch-step-badge">Stage 03</div>
+              <div class="arch-card-icon green">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="M2 17l10 5 10-5" />
+                  <path d="M2 12l10 5 10-5" />
+                </svg>
+              </div>
+              <h3 class="arch-card-title">Hybrid ML Engine</h3>
+              <p class="arch-card-meta">LightGBM + Temporal Drift</p>
+              <p class="arch-card-desc">Supervised classifier + IsolationForest + multi-window sliding sequence detector (14.2ms MTTD).</p>
+            </div>
+
+            <!-- Stage 4 -->
+            <div class="arch-card" data-stage="4">
+              <div class="arch-step-badge">Stage 04</div>
+              <div class="arch-card-icon cyan">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                  <path d="M11 8v6M8 11h6" />
+                </svg>
+              </div>
+              <h3 class="arch-card-title">TreeSHAP &amp; Playbooks</h3>
+              <p class="arch-card-meta">MITRE ATT&amp;CK Tagging</p>
+              <p class="arch-card-desc">Instant human-readable root cause explanations and structured 9-category remediation playbooks.</p>
+            </div>
+
+            <!-- Stage 5 -->
+            <div class="arch-card" data-stage="5">
+              <div class="arch-step-badge">Stage 05</div>
+              <div class="arch-card-icon red">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <h3 class="arch-card-title">In-Kernel eBPF &amp; Ledger</h3>
+              <p class="arch-card-meta">eBPF/XDP (&lt;1µs) + SQLite WAL</p>
+              <p class="arch-card-desc">Hardware NIC driver packet drops, relational WAL storage, and SHA-256 block-chained ledger commit.</p>
+            </div>
           </div>
 
-          <!-- Card 5: MITRE ATT&CK Mapping -->
-          <div class="bento-card">
-            <div class="bento-card-bg-glow"></div>
-            <div class="bento-top-row">
-              <div class="bento-icon cyan">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="m4.93 4.93 4.24 4.24" />
-                  <path d="m14.83 9.17 4.24-4.24" />
-                  <path d="m14.83 14.83 4.24 4.24" />
-                  <path d="m9.17 14.83-4.24 4.24" />
-                  <circle cx="12" cy="12" r="4" />
-                </svg>
+          <!-- Interactive Stage Deep-Dive Inspector Panel -->
+          <div class="arch-stage-inspector" id="archInspector">
+            <div class="inspector-header">
+              <div class="inspector-title-row">
+                <span class="inspector-badge" id="inspectorBadge">STAGE 01 INSPECTOR</span>
+                <h4 class="inspector-title" id="inspectorTitle">O(1) Byte-Offset Stream Tailer</h4>
               </div>
-              <span class="bento-badge">Enterprise &amp; ICS</span>
+              <div class="inspector-meta" id="inspectorMeta">Engine: FastCSVStreamReader | Recovery: State Offset Sync</div>
             </div>
-            <div class="bento-stat">6 Tactics</div>
-            <div class="bento-label">MITRE ATT&amp;CK coverage</div>
-            <p class="bento-detail">Threat alerts include the corresponding ATT&amp;CK technique so analysts can trace the behavior behind each alert.</p>
-          </div>
+            <div class="inspector-code-wrap">
+              <pre class="inspector-code" id="inspectorCode"><code># Incremental O(1) byte-offset seek reader eliminating N^2 file rescans
+class FastCSVStreamReader:
+    def __init__(self, filepath, state_path):
+        self.filepath = filepath
+        self.state_path = state_path
+        self.byte_offset = self._load_offset()
 
-          <!-- Card 6: Distributed Fleet Control & Herd Immunity -->
-          <div class="bento-card">
-            <div class="bento-card-bg-glow"></div>
-            <div class="bento-top-row">
-              <div class="bento-icon yellow">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-              </div>
-              <span class="bento-badge">Fleet Herd Immunity</span>
+    def read_new_windows(self):
+        with open(self.filepath, 'r') as f:
+            f.seek(self.byte_offset)
+            while line := f.readline():
+                if not line.endswith('\n'): break # mid-write boundary
+                yield self._parse_13_features(line)
+                self.byte_offset = f.tell()
+        self._persist_offset(self.byte_offset)</code></pre>
             </div>
-            <div class="bento-stat">Multi-Site</div>
-            <div class="bento-label">Fleet protection</div>
-            <p class="bento-detail">When one site blocks a high-severity threat, the other gateways receive the same rule.</p>
           </div>
         </div>
-      </div>
+      </details>
     </section>
 
-    <hr class="sep">
-
-    <!-- ==================== INTERACTIVE ATTACK SIMULATOR & DEFENSE LAB ==================== -->
-    <section class="monitor" id="monitor">
-      <div class="container">
-        <div class="sec-header centered reveal">
-          <div class="sec-label">Traffic monitor</div>
-          <h2 class="sec-title">Watch packets move through the kernel.</h2>
-          <p class="sec-desc">Switch between simulated traffic patterns to see what gets through. <strong id="threatCounter">2,418,924</strong> flows inspected.</p>
-        </div>
-            <div class="soc-deck" id="socDeck">
-              <!-- SOC Header -->
-              <div class="soc-deck-header">
-                <div class="soc-deck-dots">
-                  <span class="dot red"></span>
-                  <span class="dot yellow"></span>
-                  <span class="dot green"></span>
-                </div>
-                <div class="soc-deck-status">
-                  <span class="soc-status-pulse"></span>
-                  <span class="soc-status-text">eBPF/XDP DRIVER: ACTIVE</span>
-                  <span class="soc-status-sep">|</span>
-                  <span class="soc-status-sub">SLA: MET (MTTD: 14.2ms)</span>
-                </div>
-                <div class="soc-deck-clock" id="liveUtcClock">18:45:34 UTC</div>
-              </div>
-
-              <!-- Enterprise SLA Performance Strip -->
-              <div class="soc-sla-strip">
-                <div class="sla-tile">
-                  <span class="sla-kpi">14.2 ms</span>
-                  <span class="sla-lbl">MTTD (&lt;100ms Target)</span>
-                  <span class="sla-badge pass">MET</span>
-                </div>
-                <div class="sla-tile">
-                  <span class="sla-kpi">3.8 ms</span>
-                  <span class="sla-lbl">MTTR (&lt;50ms Target)</span>
-                  <span class="sla-badge pass">MET</span>
-                </div>
-                <div class="sla-tile">
-                  <span class="sla-kpi">98.4%</span>
-                  <span class="sla-lbl">Fleet Immunity Index</span>
-                  <span class="sla-badge optimal">OPTIMAL</span>
-                </div>
-                <div class="sla-tile">
-                  <span class="sla-kpi" id="xdpDropCounter">4,821</span>
-                  <span class="sla-lbl">In-Kernel XDP Drops</span>
-                  <span class="sla-badge hardware">&lt;1µs NIC</span>
-                </div>
-              </div>
-
-              <!-- Real-Time Packet Oscilloscope Canvas -->
-              <div class="soc-oscilloscope-wrap">
-                <div class="oscilloscope-label-bar">
-                  <span class="osc-title">Network throughput</span>
-                  <span class="osc-tag" id="oscThroughputTag">1,240 pkt/s</span>
-                </div>
-                <canvas id="packetOscilloscope" height="85"></canvas>
-                <div class="oscilloscope-grid-lines"></div>
-              </div>
-
-              <!-- Live Packet Feed Terminal -->
-              <div class="soc-stream-feed" id="socStreamFeed">
-                <div class="feed-row benign">
-                  <span class="feed-time">13:42:01.012</span>
-                  <span class="feed-proto">MQTT</span>
-                  <span class="feed-ip">192.168.1.45:1883</span>
-                  <span class="feed-stat benign">SAFE (0.012)</span>
-                  <span class="feed-act">PASS</span>
-                </div>
-                <div class="feed-row benign">
-                  <span class="feed-time">13:42:01.214</span>
-                  <span class="feed-proto">CoAP</span>
-                  <span class="feed-ip">192.168.1.72:5683</span>
-                  <span class="feed-stat benign">SAFE (0.024)</span>
-                  <span class="feed-act">PASS</span>
-                </div>
-                <div class="feed-row warning">
-                  <span class="feed-time">13:42:01.442</span>
-                  <span class="feed-proto">TCP</span>
-                  <span class="feed-ip">192.168.1.189:80</span>
-                  <span class="feed-stat warning">T1046 SCAN (0.741)</span>
-                  <span class="feed-act">MONITOR</span>
-                </div>
-                <div class="feed-row threat" id="heroThreatFeedRow">
-                  <span class="feed-time">13:42:01.698</span>
-                  <span class="feed-proto">TCP-SYN</span>
-                  <span class="feed-ip">192.168.1.104:443</span>
-                  <span class="feed-stat threat">T1498.001 DDoS (0.998)</span>
-                  <span class="feed-act block">XDP_DROP</span>
-                </div>
-              </div>
-
-              <!-- Active Mitigation Alert Banner -->
-              <div class="soc-mitigation-alert" id="socMitigationAlert">
-                <div class="alert-icon-shield">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <polyline points="9 12 11 14 15 10" />
-                  </svg>
-                </div>
-                <div class="alert-info">
-                  <div class="alert-headline">
-                    <span class="alert-badge">AUTONOMOUS eBPF/XDP HARDWARE DROP (&lt;1µs)</span>
-                    <span class="alert-timing">SHA-256 Ledger: #0492 Logged</span>
-                  </div>
-                  <div class="alert-cmd"><code>bpf_map_update_elem(&amp;iotguard_blocked_ips, 192.168.1.104) → XDP_DROP</code></div>
-                </div>
-              </div>
-
-              <!-- Interactive Quick Simulation Triggers -->
-              <div class="soc-triggers-bar">
-                <span class="triggers-label">Inject Telemetry:</span>
-                <button class="soc-trigger-btn active" data-type="normal">
-                  <span class="btn-dot green"></span> Normal Stream
-                </button>
-                <button class="soc-trigger-btn" data-type="synflood">
-                  <span class="btn-dot red"></span> SYN Flood DDoS (T1498)
-                </button>
-                <button class="soc-trigger-btn" data-type="portscan">
-                  <span class="btn-dot yellow"></span> Stealth Recon (T1046)
-                </button>
-              </div>
-            </div>
-      </div>
-    </section>
-
+    <div class="lab">
+      <h2 class="product-title">Try IoTGuard</h2>
+      <nav aria-label="Product demos" class="demo-nav">
+        <a href="#simulator">Simulator</a>
+        <a href="#monitor">Traffic</a>
+        <a href="#shap">Explainability</a>
+        <a href="#enterprise-soc">Fleet</a>
+        <a href="#siem-compliance">Integrations</a>
+        <a href="#cli">Terminal</a>
+      </nav>
     <section class="simulator-section" id="simulator">
       <div class="container">
         <div class="sec-header centered">
-          <div class="sec-label">Interactive Defense Studio</div>
-          <h2 class="sec-title">Put IoTGuard to the test.</h2>
+
+          <h2 class="sec-title">Simulate an attack</h2>
           <p class="sec-desc">Choose a simulated attack to see how IoTGuard scores the traffic, explains its decision and responds.</p>
         </div>
 
@@ -542,16 +455,269 @@
         </div>
       </div>
     </section>
+    <section class="monitor" id="monitor">
+      <div class="container">
+        <div class="sec-header centered reveal">
 
-    <hr class="sep">
+          <h2 class="sec-title">Watch packets move through the kernel.</h2>
+          <p class="sec-desc">Switch between simulated traffic patterns to see what gets through. <strong id="threatCounter">2,418,924</strong> flows inspected.</p>
+        </div>
+            <div class="soc-deck" id="socDeck">
+              <!-- SOC Header -->
+              <div class="soc-deck-header">
+                <div class="soc-deck-dots">
+                  <span class="dot red"></span>
+                  <span class="dot yellow"></span>
+                  <span class="dot green"></span>
+                </div>
+                <div class="soc-deck-status">
+                  <span class="soc-status-pulse"></span>
+                  <span class="soc-status-text">eBPF/XDP DRIVER: ACTIVE</span>
+                  <span class="soc-status-sep">|</span>
+                  <span class="soc-status-sub">SLA: MET (MTTD: 14.2ms)</span>
+                </div>
+                <div class="soc-deck-clock" id="liveUtcClock">18:45:34 UTC</div>
+              </div>
 
-    <!-- ==================== NEW SECTION: ENTERPRISE SOC CONTROL PLANE ==================== -->
+              <!-- Enterprise SLA Performance Strip -->
+              <div class="soc-sla-strip">
+                <div class="sla-tile">
+                  <span class="sla-kpi">14.2 ms</span>
+                  <span class="sla-lbl">MTTD (&lt;100ms Target)</span>
+                  <span class="sla-badge pass">MET</span>
+                </div>
+                <div class="sla-tile">
+                  <span class="sla-kpi">3.8 ms</span>
+                  <span class="sla-lbl">MTTR (&lt;50ms Target)</span>
+                  <span class="sla-badge pass">MET</span>
+                </div>
+                <div class="sla-tile">
+                  <span class="sla-kpi">98.4%</span>
+                  <span class="sla-lbl">Fleet Immunity Index</span>
+                  <span class="sla-badge optimal">OPTIMAL</span>
+                </div>
+                <div class="sla-tile">
+                  <span class="sla-kpi" id="xdpDropCounter">4,821</span>
+                  <span class="sla-lbl">In-Kernel XDP Drops</span>
+                  <span class="sla-badge hardware">&lt;1µs NIC</span>
+                </div>
+              </div>
+
+              <!-- Real-Time Packet Oscilloscope Canvas -->
+              <div class="soc-oscilloscope-wrap">
+                <div class="oscilloscope-label-bar">
+                  <span class="osc-title">Network throughput</span>
+                  <span class="osc-tag" id="oscThroughputTag">1,240 pkt/s</span>
+                </div>
+                <canvas id="packetOscilloscope" height="85"></canvas>
+                <div class="oscilloscope-grid-lines"></div>
+              </div>
+
+              <!-- Live Packet Feed Terminal -->
+              <div class="soc-stream-feed" id="socStreamFeed">
+                <div class="feed-row benign">
+                  <span class="feed-time">13:42:01.012</span>
+                  <span class="feed-proto">MQTT</span>
+                  <span class="feed-ip">192.168.1.45:1883</span>
+                  <span class="feed-stat benign">SAFE (0.012)</span>
+                  <span class="feed-act">PASS</span>
+                </div>
+                <div class="feed-row benign">
+                  <span class="feed-time">13:42:01.214</span>
+                  <span class="feed-proto">CoAP</span>
+                  <span class="feed-ip">192.168.1.72:5683</span>
+                  <span class="feed-stat benign">SAFE (0.024)</span>
+                  <span class="feed-act">PASS</span>
+                </div>
+                <div class="feed-row warning">
+                  <span class="feed-time">13:42:01.442</span>
+                  <span class="feed-proto">TCP</span>
+                  <span class="feed-ip">192.168.1.189:80</span>
+                  <span class="feed-stat warning">T1046 SCAN (0.741)</span>
+                  <span class="feed-act">MONITOR</span>
+                </div>
+                <div class="feed-row threat" id="heroThreatFeedRow">
+                  <span class="feed-time">13:42:01.698</span>
+                  <span class="feed-proto">TCP-SYN</span>
+                  <span class="feed-ip">192.168.1.104:443</span>
+                  <span class="feed-stat threat">T1498.001 DDoS (0.998)</span>
+                  <span class="feed-act block">XDP_DROP</span>
+                </div>
+              </div>
+
+              <!-- Active Mitigation Alert Banner -->
+              <div class="soc-mitigation-alert" id="socMitigationAlert">
+                <div class="alert-icon-shield">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                </div>
+                <div class="alert-info">
+                  <div class="alert-headline">
+                    <span class="alert-badge">AUTONOMOUS eBPF/XDP HARDWARE DROP (&lt;1µs)</span>
+                    <span class="alert-timing">SHA-256 Ledger: #0492 Logged</span>
+                  </div>
+                  <div class="alert-cmd"><code>bpf_map_update_elem(&amp;iotguard_blocked_ips, 192.168.1.104) → XDP_DROP</code></div>
+                </div>
+              </div>
+
+              <!-- Interactive Quick Simulation Triggers -->
+              <div class="soc-triggers-bar">
+                <span class="triggers-label">Inject Telemetry:</span>
+                <button class="soc-trigger-btn active" data-type="normal">
+                  <span class="btn-dot green"></span> Normal Stream
+                </button>
+                <button class="soc-trigger-btn" data-type="synflood">
+                  <span class="btn-dot red"></span> SYN Flood DDoS (T1498)
+                </button>
+                <button class="soc-trigger-btn" data-type="portscan">
+                  <span class="btn-dot yellow"></span> Stealth Recon (T1046)
+                </button>
+              </div>
+            </div>
+      </div>
+    </section>
+    <section id="shap">
+      <div class="container">
+        <div class="sec-header">
+
+          <h2 class="sec-title">Why was this packet flagged?</h2>
+          <p class="sec-desc">Adjust the traffic features to see which signals raise or lower the model’s risk score.</p>
+        </div>
+
+        <div class="shap-lab-grid reveal">
+          <!-- Left: Interactive Waterfall Visualizer -->
+          <div class="waterfall">
+            <div class="wf-head">
+              <div class="wf-event">
+                <span class="wf-dot-threat"></span>
+                <strong>Event #4092</strong> · Target: 192.168.1.104 · MITRE T1498.001 DDoS SYN Flood
+              </div>
+              <div class="wf-score-box">
+                <span class="wf-score-lbl">Model Score</span>
+                <span class="wf-score">f(x) = 0.998</span>
+              </div>
+            </div>
+            <div class="wf-base-note">
+              Base expectation: <code>E[f(x)] = 0.124</code> (Clean Traffic Baseline)
+            </div>
+            <div class="wf-body">
+              <div class="wf-row" data-val="7.37">
+                <div class="wf-feat-info">
+                  <span class="wf-feature">flows_per_sec</span>
+                  <span class="wf-feat-detail">Observed: 4,821 /s</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar up"></div>
+                </div>
+                <span class="wf-val v-up">+7.37</span>
+              </div>
+              <div class="wf-row" data-val="4.01">
+                <div class="wf-feat-info">
+                  <span class="wf-feature">syn_ratio</span>
+                  <span class="wf-feat-detail">Observed: 0.982</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar up"></div>
+                </div>
+                <span class="wf-val v-up">+4.01</span>
+              </div>
+              <div class="wf-row" data-val="2.57">
+                <div class="wf-feat-info">
+                  <span class="wf-feature">bytes_total</span>
+                  <span class="wf-feat-detail">Observed: 1.42 MB</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar up"></div>
+                </div>
+                <span class="wf-val v-up">+2.57</span>
+              </div>
+              <div class="wf-row" data-val="-0.84">
+                <div class="wf-feat-info">
+                  <span class="wf-feature">http_ratio</span>
+                  <span class="wf-feat-detail">Observed: 0.021</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar down"></div>
+                </div>
+                <span class="wf-val v-down">−0.84</span>
+              </div>
+              <div class="wf-row" data-val="-0.45">
+                <div class="wf-feat-info">
+                  <span class="wf-feature">iat_mean</span>
+                  <span class="wf-feat-detail">Observed: 0.18 ms</span>
+                </div>
+                <div class="wf-track">
+                  <div class="wf-bar down"></div>
+                </div>
+                <span class="wf-val v-down">−0.45</span>
+              </div>
+            </div>
+            <div class="wf-footer">
+              <span class="wf-math-formula">
+                Formula: \( f(x) = E[f(x)] + \sum_{i=1}^{M} \phi_i(x) = 0.124 + 12.66 = 0.998 \)
+              </span>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Sensitivity Slider Experiment -->
+          <div class="shap-interactive-card">
+            <div class="sic-header">
+              <h3 class="sic-title">Interactive Sensitivity Sandbox</h3>
+              <p class="sic-desc">Drag the feature values below to watch the TreeSHAP attribution and anomaly score recompute live.</p>
+            </div>
+            <div class="sic-body">
+              <!-- Slider 1 -->
+              <div class="slider-control-group">
+                <div class="slider-label-row">
+                  <span class="slider-name">flows_per_sec (Flow Rate)</span>
+                  <span class="slider-val" id="sliderFlowsVal">4,821</span>
+                </div>
+                <input type="range" class="custom-slider" id="sliderFlows" min="50" max="6000" step="50" value="4821">
+                <div class="slider-ticks">
+                  <span>Normal (100)</span>
+                  <span>Elevated (2,000)</span>
+                  <span>Attack (6,000)</span>
+                </div>
+              </div>
+
+              <!-- Slider 2 -->
+              <div class="slider-control-group">
+                <div class="slider-label-row">
+                  <span class="slider-name">syn_ratio (SYN Flags / Total Packets)</span>
+                  <span class="slider-val" id="sliderSynVal">0.98</span>
+                </div>
+                <input type="range" class="custom-slider" id="sliderSyn" min="0.01" max="1.00" step="0.01" value="0.98">
+                <div class="slider-ticks">
+                  <span>Web Browsing (0.05)</span>
+                  <span>Burst (0.50)</span>
+                  <span>SYN Flood (1.00)</span>
+                </div>
+              </div>
+
+              <!-- Computed Model Output Box -->
+              <div class="sic-output-box">
+                <div class="sic-output-row">
+                  <span>Dynamic Model Score:</span>
+                  <span class="sic-output-score" id="dynamicScoreVal">0.998</span>
+                </div>
+                <div class="sic-output-bar">
+                  <div class="sic-output-fill" id="dynamicScoreFill" style="width: 99.8%;"></div>
+                </div>
+                <div class="sic-verdict" id="dynamicVerdict">Verdict: CRITICAL THREAT — In-Kernel eBPF/XDP Drop Active</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
     <section class="enterprise-soc-section" id="enterprise-soc">
       <div class="container">
         <div class="sec-header centered">
-          <div class="sec-label">Enterprise Control Plane</div>
+
           <h2 class="sec-title">One view of your fleet.</h2>
-          <p class="sec-desc">Monitor distributed edge sensor gateways, verify non-repudiation cryptographic ledgers, and track enterprise SLA compliance.</p>
+          <p class="sec-desc">Share a block rule across the simulated gateways or check the audit log for changes.</p>
         </div>
 
         <div class="soc-control-grid reveal">
@@ -734,14 +900,10 @@
         </div>
       </div>
     </section>
-
-    <hr class="sep">
-
-    <!-- ==================== NEW SECTION: SIEM INTEROPERABILITY & COMPLIANCE ==================== -->
     <section class="siem-section" id="siem-compliance">
       <div class="container">
         <div class="sec-header">
-          <div class="sec-label">Threat Interoperability</div>
+
           <h2 class="sec-title">Send alerts to your SIEM.</h2>
           <p class="sec-desc">Native interoperability with Splunk, Microsoft Sentinel, IBM QRadar, and ArcSight via standardized RFC 5424 Syslog, CEF:0, and OASIS STIX 2.1.</p>
         </div>
@@ -784,272 +946,10 @@
         </div>
       </div>
     </section>
-
-    <hr class="sep">
-
-    <!-- ==================== ARCHITECTURE ==================== -->
-    <section id="architecture">
-      <div class="container">
-        <div class="sec-header centered">
-          <div class="sec-label">System Architecture</div>
-          <h2 class="sec-title">From packet capture to response.</h2>
-          <p class="sec-desc">From raw streaming packet capture at the physical interface to in-kernel eBPF driver drops and cryptographic audit ledger commits.</p>
-        </div>
-
-        <!-- Animated SVG Circuit Connector Visual -->
-        <div class="arch-pipeline-container reveal">
-          <div class="arch-pipeline-steps">
-            <!-- Stage 1 -->
-            <div class="arch-card active" data-stage="1">
-              <div class="arch-step-badge">Stage 01</div>
-              <div class="arch-card-icon cyan">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-                  <path d="M1.42 9a16 16 0 0 1 21.16 0" />
-                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-                  <circle cx="12" cy="20" r="1" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">O(1) Seek Ingestion</h3>
-              <p class="arch-card-meta">Suricata eve.json / PCAP</p>
-              <p class="arch-card-desc">Incremental byte-offset seek reader streaming flow events with zero memory inflation.</p>
-            </div>
-
-            <!-- Stage 2 -->
-            <div class="arch-card" data-stage="2">
-              <div class="arch-step-badge">Stage 02</div>
-              <div class="arch-card-icon violet">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="3" />
-                  <path
-                    d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">13-Dim Extractor</h3>
-              <p class="arch-card-meta">Device Fingerprinter</p>
-              <p class="arch-card-desc">Extracts IP-agnostic behavioral vectors; classifies and routes IoT vs. IT endpoint profiles.</p>
-            </div>
-
-            <!-- Stage 3 -->
-            <div class="arch-card" data-stage="3">
-              <div class="arch-step-badge">Stage 03</div>
-              <div class="arch-card-icon green">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                  <path d="M2 17l10 5 10-5" />
-                  <path d="M2 12l10 5 10-5" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">Hybrid ML Engine</h3>
-              <p class="arch-card-meta">LightGBM + Temporal Drift</p>
-              <p class="arch-card-desc">Supervised classifier + IsolationForest + multi-window sliding sequence detector (14.2ms MTTD).</p>
-            </div>
-
-            <!-- Stage 4 -->
-            <div class="arch-card" data-stage="4">
-              <div class="arch-step-badge">Stage 04</div>
-              <div class="arch-card-icon cyan">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="M21 21l-4.35-4.35" />
-                  <path d="M11 8v6M8 11h6" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">TreeSHAP &amp; Playbooks</h3>
-              <p class="arch-card-meta">MITRE ATT&amp;CK Tagging</p>
-              <p class="arch-card-desc">Instant human-readable root cause explanations and structured 9-category remediation playbooks.</p>
-            </div>
-
-            <!-- Stage 5 -->
-            <div class="arch-card" data-stage="5">
-              <div class="arch-step-badge">Stage 05</div>
-              <div class="arch-card-icon red">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">In-Kernel eBPF &amp; Ledger</h3>
-              <p class="arch-card-meta">eBPF/XDP (&lt;1µs) + SQLite WAL</p>
-              <p class="arch-card-desc">Hardware NIC driver packet drops, relational WAL storage, and SHA-256 block-chained ledger commit.</p>
-            </div>
-          </div>
-
-          <!-- Interactive Stage Deep-Dive Inspector Panel -->
-          <div class="arch-stage-inspector" id="archInspector">
-            <div class="inspector-header">
-              <div class="inspector-title-row">
-                <span class="inspector-badge" id="inspectorBadge">STAGE 01 INSPECTOR</span>
-                <h4 class="inspector-title" id="inspectorTitle">O(1) Byte-Offset Stream Tailer</h4>
-              </div>
-              <div class="inspector-meta" id="inspectorMeta">Engine: FastCSVStreamReader | Recovery: State Offset Sync</div>
-            </div>
-            <div class="inspector-code-wrap">
-              <pre class="inspector-code" id="inspectorCode"><code># Incremental O(1) byte-offset seek reader eliminating N^2 file rescans
-class FastCSVStreamReader:
-    def __init__(self, filepath, state_path):
-        self.filepath = filepath
-        self.state_path = state_path
-        self.byte_offset = self._load_offset()
-
-    def read_new_windows(self):
-        with open(self.filepath, 'r') as f:
-            f.seek(self.byte_offset)
-            while line := f.readline():
-                if not line.endswith('\n'): break # mid-write boundary
-                yield self._parse_13_features(line)
-                self.byte_offset = f.tell()
-        self._persist_offset(self.byte_offset)</code></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <hr class="sep">
-
-    <!-- ==================== SHAP EXPLAINABILITY LAB ==================== -->
-    <section id="shap">
-      <div class="container">
-        <div class="sec-header">
-          <div class="sec-label">Explainable AI (XAI)</div>
-          <h2 class="sec-title">Why was this packet flagged?</h2>
-          <p class="sec-desc">TreeSHAP calculates exact additive Shapley feature attributions, showing precisely how each numerical signal pushed the base expectation toward an anomaly decision.</p>
-        </div>
-
-        <div class="shap-lab-grid reveal">
-          <!-- Left: Interactive Waterfall Visualizer -->
-          <div class="waterfall">
-            <div class="wf-head">
-              <div class="wf-event">
-                <span class="wf-dot-threat"></span>
-                <strong>Event #4092</strong> · Target: 192.168.1.104 · MITRE T1498.001 DDoS SYN Flood
-              </div>
-              <div class="wf-score-box">
-                <span class="wf-score-lbl">Model Score</span>
-                <span class="wf-score">f(x) = 0.998</span>
-              </div>
-            </div>
-            <div class="wf-base-note">
-              Base expectation: <code>E[f(x)] = 0.124</code> (Clean Traffic Baseline)
-            </div>
-            <div class="wf-body">
-              <div class="wf-row" data-val="7.37">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">flows_per_sec</span>
-                  <span class="wf-feat-detail">Observed: 4,821 /s</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar up"></div>
-                </div>
-                <span class="wf-val v-up">+7.37</span>
-              </div>
-              <div class="wf-row" data-val="4.01">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">syn_ratio</span>
-                  <span class="wf-feat-detail">Observed: 0.982</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar up"></div>
-                </div>
-                <span class="wf-val v-up">+4.01</span>
-              </div>
-              <div class="wf-row" data-val="2.57">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">bytes_total</span>
-                  <span class="wf-feat-detail">Observed: 1.42 MB</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar up"></div>
-                </div>
-                <span class="wf-val v-up">+2.57</span>
-              </div>
-              <div class="wf-row" data-val="-0.84">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">http_ratio</span>
-                  <span class="wf-feat-detail">Observed: 0.021</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar down"></div>
-                </div>
-                <span class="wf-val v-down">−0.84</span>
-              </div>
-              <div class="wf-row" data-val="-0.45">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">iat_mean</span>
-                  <span class="wf-feat-detail">Observed: 0.18 ms</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar down"></div>
-                </div>
-                <span class="wf-val v-down">−0.45</span>
-              </div>
-            </div>
-            <div class="wf-footer">
-              <span class="wf-math-formula">
-                Formula: \( f(x) = E[f(x)] + \sum_{i=1}^{M} \phi_i(x) = 0.124 + 12.66 = 0.998 \)
-              </span>
-            </div>
-          </div>
-
-          <!-- Right: Interactive Sensitivity Slider Experiment -->
-          <div class="shap-interactive-card">
-            <div class="sic-header">
-              <h3 class="sic-title">Interactive Sensitivity Sandbox</h3>
-              <p class="sic-desc">Drag the feature values below to watch the TreeSHAP attribution and anomaly score recompute live.</p>
-            </div>
-            <div class="sic-body">
-              <!-- Slider 1 -->
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span class="slider-name">flows_per_sec (Flow Rate)</span>
-                  <span class="slider-val" id="sliderFlowsVal">4,821</span>
-                </div>
-                <input type="range" class="custom-slider" id="sliderFlows" min="50" max="6000" step="50" value="4821">
-                <div class="slider-ticks">
-                  <span>Normal (100)</span>
-                  <span>Elevated (2,000)</span>
-                  <span>Attack (6,000)</span>
-                </div>
-              </div>
-
-              <!-- Slider 2 -->
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span class="slider-name">syn_ratio (SYN Flags / Total Packets)</span>
-                  <span class="slider-val" id="sliderSynVal">0.98</span>
-                </div>
-                <input type="range" class="custom-slider" id="sliderSyn" min="0.01" max="1.00" step="0.01" value="0.98">
-                <div class="slider-ticks">
-                  <span>Web Browsing (0.05)</span>
-                  <span>Burst (0.50)</span>
-                  <span>SYN Flood (1.00)</span>
-                </div>
-              </div>
-
-              <!-- Computed Model Output Box -->
-              <div class="sic-output-box">
-                <div class="sic-output-row">
-                  <span>Dynamic Model Score:</span>
-                  <span class="sic-output-score" id="dynamicScoreVal">0.998</span>
-                </div>
-                <div class="sic-output-bar">
-                  <div class="sic-output-fill" id="dynamicScoreFill" style="width: 99.8%;"></div>
-                </div>
-                <div class="sic-verdict" id="dynamicVerdict">Verdict: CRITICAL THREAT — In-Kernel eBPF/XDP Drop Active</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <hr class="sep">
-
-    <!-- ==================== CLI TERMINAL ==================== -->
     <section id="cli">
       <div class="container">
         <div class="sec-header">
-          <div class="sec-label">Interactive Operator Console</div>
+
           <h2 class="sec-title">Explore the command line.</h2>
           <p class="sec-desc">Test real commands against the simulated runtime. Explore system health, eBPF drop counters, cryptographic audit blocks, and fleet herd immunity.</p>
         </div>
@@ -1065,7 +965,7 @@ class FastCSVStreamReader:
             </div>
             <div class="term-title">iotguard-cli v4.0-enterprise</div>
           </div>
-          
+
           <div class="term-body" id="termBodyContainer">
             <div class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">iotguard status</span></div>
             <div class="t-output">[IoTGuard Enterprise v4.0 Status]
@@ -1099,10 +999,7 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
         </div>
       </div>
     </section>
-
-    <hr class="sep">
-
-    <!-- ==================== BENCHMARKS & MODEL COMPARISON ==================== -->
+    </div>
     <section id="benchmarks">
       <div class="container">
         <div class="sec-header">
@@ -1111,6 +1008,7 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
           <p class="sec-desc">Evaluated on the Canadian Institute for Cybersecurity (CIC-IoT-2023) and Edge-IIoTset datasets. Why LightGBM + eBPF outperforms alternative architectures.</p>
         </div>
 
+        <div class="results"><div><strong>96.39%</strong>Classification accuracy</div><div><strong>&lt; 1 µs</strong>Packet drop time</div><div><strong>293 / 293</strong>Automated tests passed</div></div>
         <div class="bench-wrap reveal">
           <table class="bench-table">
             <thead>
@@ -1208,10 +1106,6 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
         </div>
       </div>
     </section>
-
-    <hr class="sep">
-
-    <!-- ==================== FREQUENTLY ASKED QUESTIONS (FAQ) ==================== -->
     <section id="faq">
       <div class="container">
         <div class="sec-header centered">
@@ -1223,67 +1117,63 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
         <div class="faq-accordion reveal">
           <!-- FAQ 1 -->
           <div class="faq-item">
-            <button class="faq-question">
-              <span>What is in-kernel eBPF/XDP packet filtering, and why is it faster than standard firewalls?</span>
+            <button class="faq-question" aria-expanded="false">
+              <span>How does IoTGuard block packets?</span>
               <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
             <div class="faq-answer">
-              <p>Traditional firewalls (like iptables or nftables) inspect packets in userspace or after the Linux kernel allocates complex <code>sk_buff</code> socket buffers and runs connection tracking (conntrack). eBPF/XDP (eXpress Data Path) executes directly inside the network interface card (NIC) driver's receive ring before kernel memory allocation. This allows IoTGuard to drop attack traffic at line rate in under 1 microsecond (&lt;1µs), completely protecting edge CPU resources.</p>
+              <p>IoTGuard adds the source address to a blocklist. An XDP program checks incoming packets against that list in the network driver, before Linux allocates a socket buffer.</p>
             </div>
           </div>
 
           <!-- FAQ 2 -->
           <div class="faq-item">
-            <button class="faq-question">
-              <span>How does the SHA-256 cryptographic audit ledger guarantee non-repudiation?</span>
+            <button class="faq-question" aria-expanded="false">
+              <span>How can I check the audit log?</span>
               <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
             <div class="faq-answer">
-              <p>Every critical security event (operator logins, manual IP quarantines, policy modifications, federated rounds) is saved as an immutable block in a cryptographic hash chain. Each entry's hash is calculated as <code>SHA256(prev_hash + timestamp + actor + action + canonical_payload)</code>. The verification endpoint <code>/api/v1/audit/verify</code> checks the entire chain from the genesis block; any altered payload, deleted log line, or out-of-order insertion breaks the hash math and pinpoints the exact tampered index.</p>
+              <p>Use Verify Chain in the fleet demo. Each log entry includes the previous entry’s hash. Recomputing the hashes exposes changes that break the chain.</p>
             </div>
           </div>
 
           <!-- FAQ 3 -->
           <div class="faq-item">
-            <button class="faq-question">
-              <span>How does Distributed Fleet Herd Immunity work across multi-site branch gateways?</span>
+            <button class="faq-question" aria-expanded="false">
+              <span>How do sites share a block rule?</span>
               <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
             <div class="faq-answer">
-              <p>IoTGuard decouples central SOC orchestration from remote edge sensor gateways (e.g. smart homes, industrial factories, hospital VLANs). Remote agents communicate via HMAC-SHA256 signed telemetry with 60-second replay attack protection. When high-severity attacks (KILL tier) are neutralized at one location, the central control plane queues the offending IP into the Global Fleet Quarantine; remote gateways download and enforce the block in their local eBPF maps on their next heartbeat.</p>
+              <p>The gateway sends a signed update to the rest of the fleet. Each receiving gateway checks the message and its timestamp before updating its local blocklist.</p>
             </div>
           </div>
 
           <!-- FAQ 4 -->
           <div class="faq-item">
-            <button class="faq-question">
-              <span>What test coverage guarantees the stability of IoTGuard Enterprise v4.0?</span>
+            <button class="faq-question" aria-expanded="false">
+              <span>What do the automated tests cover?</span>
               <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
             <div class="faq-answer">
-              <p>IoTGuard v4.0 is backed by 22 comprehensive Pytest test suites containing <strong>293 automated unit and integration tests</strong> (100% pass rate). Tests validate SQLite WAL concurrency under multithreaded loads, eBPF map operations, HMAC replay protection, temporal sequence drift, ArcSight CEF/Syslog export formatting, and REST API RBAC permissions.</p>
+              <p>The 22 suites cover network traffic processing, detection, packet filtering, storage and alert exports. The terminal demo shows sample output for the test command.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <hr class="sep">
-
-    <!-- ==================== CTA SECTION ==================== -->
     <section class="cta-section">
       <div class="cta-glow"></div>
       <div class="container cta-inner">
         <div class="sec-label" style="text-align:center">Enterprise Open Source Release</div>
-        <h2 class="cta-title">Deploy IoTGuard Enterprise v4.0 today</h2>
+        <h2 class="cta-title">Deploy IoTGuard</h2>
         <p class="cta-desc">
           Ready for production deployment. Pull the container, mount your interface socket, and secure your IoT fleet with in-kernel eBPF defense in minutes.
         </p>

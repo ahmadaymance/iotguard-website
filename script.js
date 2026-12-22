@@ -1063,6 +1063,7 @@ paths:
         // Close all
         faqItems.forEach(i => {
           i.classList.remove('open');
+          i.querySelector('.faq-question').setAttribute('aria-expanded','false');
           const a = i.querySelector('.faq-answer');
           if (a) a.style.maxHeight = '0';
         });
@@ -1070,6 +1071,7 @@ paths:
         // Toggle selected
         if (!isOpen) {
           item.classList.add('open');
+          question.setAttribute('aria-expanded','true');
           answer.style.maxHeight = `${answer.scrollHeight + 30}px`;
           playCyberTone(400, 600, 0.08, 'sine', 0.04);
         }
