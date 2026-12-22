@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ============================================================
      8. REAL-TIME PACKET OSCILLOSCOPE CANVAS (Hero SOC Deck)
      ============================================================ */
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = window.siteMotion;
   const oscCanvas = document.getElementById('packetOscilloscope');
   let oscPhase = 0;
   let oscSpikeIntensity = 1;
@@ -389,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const simResolutionText = document.getElementById('simResolutionText');
 
   scenarioTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
+    tab.addEventListener('click', event => {
       scenarioTabs.forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
 
@@ -397,7 +397,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = scenarioData[key];
       if (!data) return;
 
-      playCyberTone(key === 'benign' ? 700 : 350, key === 'benign' ? 900 : 150, 0.12, 'triangle', 0.08);
+      if(event.isTrusted) playCyberTone(key === 'benign' ? 700 : 350, key === 'benign' ? 900 : 150, 0.12, 'triangle', 0.08);
 
       // Update Ingestion
       if (simSrcIp) simSrcIp.textContent = data.srcIp;
@@ -448,7 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (simResolutionText) simResolutionText.textContent = data.resolution;
 
-      showToast(`Simulation switched: ${tab.querySelector('.scenario-title').textContent}`);
+
     });
   });
 

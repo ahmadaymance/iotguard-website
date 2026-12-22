@@ -1,7 +1,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const all = s => [...document.querySelectorAll(s)];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = window.siteMotion;
   const lime = '#d6fa16';
   const paper = '#fafaf8';
   const ash = '#d3d3d0';
@@ -82,12 +82,49 @@
   const icons=[scanner,shield(true),fleet];
   $('#wire').innerHTML=`<svg viewBox="-220 -365 440 490" stroke="${lime}" stroke-width=".85" stroke-linejoin="round">${board(true)}${chip(true)}${pins}<g transform="translate(0 -215)"><g class="hovering">${icons.map((icon,i)=>`<g class="symbol" data-on="${i===0}">${icon}</g>`).join("")}</g></g></svg>`;
   const benefits=all('.benefits button');
-  benefits.forEach((btn,i)=>btn.onclick=()=>{
-    const open=btn.getAttribute('aria-expanded')==='true';
-    benefits.forEach(b=>b.setAttribute('aria-expanded',String(b===btn && !open)));
+  function cycle(root,items,show,interval){
+    let current=0,timer,inside=false,hover=false,focused=false;
+    function schedule(){
+      clearTimeout(timer);
+      if(inside && !hover && !focused && !document.hidden && !reduced.matches){
+        timer=setTimeout(()=>choose((current+1)%items.length),interval);
+      }
+    }
+    function choose(i){
+      current=i;
+      show(i);
+      schedule();
+    }
+    items.forEach((item,i)=>{
+      item.addEventListener('pointermove',e=>{
+        if(e.pointerType!=='mouse' || hover && current===i)return;
+        hover=true;
+        choose(i);
+      });
+      item.addEventListener('pointerleave',()=>{hover=false;schedule()});
+      item.addEventListener('focusin',e=>{
+        if(e.target.matches(':focus-visible')){focused=true;choose(i)}
+      });
+      item.addEventListener('focusout',()=>{focused=false;schedule()});
+      item.addEventListener('click',e=>{if(e.isTrusted)choose(i)});
+    });
+    const reading=root.querySelector('.decision') || root.parentElement.querySelector(':scope > .chapters');
+    if(reading){
+      reading.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule()}});
+      reading.addEventListener('pointerleave',()=>{hover=false;schedule()});
+      reading.addEventListener('focusin',()=>{focused=true;schedule()});
+      reading.addEventListener('focusout',()=>{focused=false;schedule()});
+    }
+    new IntersectionObserver(([entry])=>{inside=entry.isIntersecting;schedule()} ).observe(root);
+    document.addEventListener('visibilitychange',schedule);
+    reduced.addEventListener('change',schedule);
+    choose(0);
+  }
+  cycle($('#features'),all('.benefits article'),i=>{
+    benefits.forEach((b,j)=>b.setAttribute('aria-expanded',String(i===j)));
     all('.symbol').forEach((el,j)=>el.dataset.on=String(i===j));
     $('#wire').style.setProperty('--speed',[1.6,.55,1.1][i]+'s');
-  });
+  },5800);
 
   const racks=repeat(3,row=>repeat(3,col=>rack(col*58-73,row*55-68,60)));
   const processors=repeat(4,i=>box(i%2*84-72,Math.floor(i/2)*84-72,10,60,60,12)+
@@ -115,8 +152,8 @@
   let active=-1, pending=false, position, lastTime=0;
   function paint(now) {
     pending=false;
-    const first=chapters[0].getBoundingClientRect();
-    const target=Math.max(0,Math.min(2,(72-first.top)/first.height));
+
+    const target=selectedLayer;
     const dt=Math.min(60,now-lastTime);
     lastTime=now;
     if(position===undefined || reduced.matches || Math.abs(target-position)<.0005){
@@ -155,13 +192,38 @@
     if(!pending){pending=true;requestAnimationFrame(paint)}
   }
   reduced.addEventListener('change',follow);
-  steps.forEach((b,i)=>b.onclick=()=>{
-    const rect=chapters[i].getBoundingClientRect();
-    window.scrollBy({top:rect.top-72,behavior:reduced.matches?'instant':'smooth'});
-  });
-  addEventListener('scroll',follow,{passive:true});
-  addEventListener('resize',follow);
+  let selectedLayer=0;
+  cycle($('.pinned'),steps,i=>{
+    selectedLayer=i;
+    follow();
+  },6500);
   follow();
+
+  const runs=all('.runs button');
+  const outcomes=['Flood blocked','Botnet blocked','Scan filtered','Traffic allowed'];
+  const art=$('#flowArt');
+  const routes=repeat(9,i=>{
+    const y=42+i*31;
+    const path='M-5 '+y+' H110 Q150 '+y+' 180 '+(y*.48+86)+' L280 '+(145+i*5);
+    const exit='M320 '+(145+i*5)+' Q420 '+(145+i*5)+' 465 '+y+' H600';
+    return '<g style="--i:'+i+'"><path d="'+path+'"/><path class="incoming" d="'+path+'"/><path d="'+exit+'"/><path class="outgoing" d="'+exit+'"/></g>';
+  });
+  art.innerHTML=routes+'<g transform="translate(300 173) scale(.78)" stroke="#d3f312">'+shield(true).replaceAll('mesh','flowMesh')+'</g>';
+  const decision=$('.decision');
+  all('.decision details').forEach(row=>{
+    function expand(){
+      all('.decision details').forEach(d=>d.open=d===row);
+    }
+    row.onpointerenter=e=>{if(e.pointerType==='mouse')expand()};
+    row.querySelector('summary').onclick=e=>{e.preventDefault();expand()};
+  });
+  document.addEventListener('DOMContentLoaded',()=>cycle($('#simulator'),runs,i=>{
+    runs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    runs[i].dispatchEvent(new Event('click'));
+    art.dataset.pattern=runs[i].dataset.scenario;
+    $('#decisionTitle').textContent=outcomes[i];
+    if(!reduced.matches)decision.animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:460});
+  },7200));
 
   const visibility=new IntersectionObserver(entries=>{
     for(const entry of entries)entry.target.classList.toggle('resting',!entry.isIntersecting);

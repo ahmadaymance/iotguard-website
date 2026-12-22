@@ -3359,7 +3359,7 @@ h1 span{display:block}
 #motion:before{content:"";box-sizing:content-box;width:4px;height:12px;border-inline:2px solid}
 #motion.paused:before{width:0;height:0;border:6px solid transparent;border-right:0;border-left:9px solid;margin-left:3px}
 @keyframes enter{from{opacity:0;transform:translateY(28px)}}
-@media(prefers-reduced-motion:no-preference){
+@media screen{
   .version,h1 span,.summary,.actions,.sec-header.visible{animation:enter 1s var(--ease) backwards}
   h1 span:nth-child(2){animation-delay:.1s}
   .summary{animation-delay:.2s}
@@ -3421,7 +3421,7 @@ h1 span{display:block}
   section,.bento-section{padding-block:68px}
   .sec-header{margin-bottom:32px}
 }
-@media(prefers-reduced-motion:reduce){
+html.motion-off{
   *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .reveal{opacity:1;transform:none}
 }

@@ -1,3 +1,22 @@
+// Share one motion preference across canvas, diagrams and demo timers.
+window.siteMotion = new EventTarget();
+(() => {
+  const state=window.siteMotion;
+  const system=matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle=document.querySelector('#siteMotion');
+  function setPaused(value){
+    state.matches=value;
+    document.documentElement.classList.toggle('motion-off',value);
+    toggle.textContent=value?'▶':'Ⅱ';
+    toggle.title=value?'Play all animations':'Pause all animations';
+    toggle.setAttribute('aria-label',toggle.title);
+    state.dispatchEvent(new Event('change'));
+  }
+  state.toggle=()=>setPaused(!state.matches);
+  toggle.onclick=state.toggle;
+  system.onchange=()=>setPaused(system.matches);
+  setPaused(system.matches && new URLSearchParams(location.search).get('motion')!=='on');
+})();
 // A projection of braided traffic streams. Each packet follows the same
 // continuous curve as its strand, even while the camera and phase change.
 (() => {
@@ -5,7 +24,7 @@
   const ctx = canvas.getContext('2d');
   const motion = document.querySelector('#motion');
   const chapter = document.querySelector('#chapter');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = window.siteMotion;
   const labels = ['01 / Network traffic', '02 / Threat detection', '03 / Packet blocking'];
   let paused = reduced.matches, visible = false, frame, previous = 0;
   let time = 0, scene = 0, width, height, mobile;
@@ -150,8 +169,8 @@
   }
   document.querySelector('#previous').onclick=()=>select(-1);
   document.querySelector('#next').onclick=()=>select(1);
-  motion.onclick=()=>{paused=!paused;refresh()};
-  reduced.onchange=()=>{paused=reduced.matches;refresh()};
+  motion.onclick=reduced.toggle;
+  reduced.addEventListener('change',()=>{paused=reduced.matches;refresh()});
   document.addEventListener('visibilitychange',refresh);
   canvas.parentElement.addEventListener('pointermove',event=>{
     pointer=event.clientY/innerHeight*2-1;

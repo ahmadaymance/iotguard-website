@@ -43,6 +43,7 @@
       </div>
 
       <div class="nav-actions">
+        <button id="siteMotion" aria-label="Pause all animations">Ⅱ</button>
         <!-- Audio FX Toggle -->
         <button class="nav-icon-btn" id="audioToggle" title="Toggle sound effects" aria-label="Toggle Audio">
           <svg class="audio-on-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -282,175 +283,29 @@ class FastCSVStreamReader:
       <div class="container">
         <div class="sec-header centered">
 
-          <h2 class="sec-title">Simulate an attack</h2>
-          <p class="sec-desc">Choose a simulated attack to see how IoTGuard scores the traffic, explains its decision and responds.</p>
+          <h2 class="sec-title">Watch IoTGuard respond</h2>
+          <p class="sec-desc">Follow four simulated traffic patterns through IoTGuard. Select one to inspect the decision.</p>
         </div>
 
-        <!-- Attack Scenario Selector Tabs -->
-        <div class="sim-scenario-tabs">
-          <button class="scenario-tab active" data-scenario="synflood">
-            <span class="scenario-icon red"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg></span>
-            <div class="scenario-text">
-              <span class="scenario-title">DDoS SYN Flood</span>
-              <span class="scenario-sub">MITRE T1498.001 · 5,000 pkts/s</span>
-            </div>
-          </button>
-          <button class="scenario-tab" data-scenario="mirai">
-            <span class="scenario-icon yellow"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7h16v13H4zM12 3v4M8 12v3m8-3v3M1 12v4m22-4v4"/></svg></span>
-            <div class="scenario-text">
-              <span class="scenario-title">Mirai IoT Botnet C2</span>
-              <span class="scenario-sub">MITRE T1071.001 · Telnet Brute</span>
-            </div>
-          </button>
-          <button class="scenario-tab" data-scenario="portscan">
-            <span class="scenario-icon purple"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0"/></svg></span>
-            <div class="scenario-text">
-              <span class="scenario-title">Stealth Recon Scan</span>
-              <span class="scenario-sub">MITRE T1046 · Temporal Drift</span>
-            </div>
-          </button>
-          <button class="scenario-tab" data-scenario="benign">
-            <span class="scenario-icon green"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-8 9 8v10H3zM9 21v-7h6v7"/></svg></span>
-            <div class="scenario-text">
-              <span class="scenario-title">Smart Home Telemetry</span>
-              <span class="scenario-sub">Benign MQTT burst (Safe Baseline)</span>
-            </div>
-          </button>
+        <div class="runs" role="group" aria-label="Traffic scenarios">
+          <button class="scenario-tab" data-scenario="synflood"><b>01</b><span class="scenario-title">SYN flood</span></button>
+          <button class="scenario-tab" data-scenario="mirai"><b>02</b><span class="scenario-title">Mirai botnet</span></button>
+          <button class="scenario-tab" data-scenario="portscan"><b>03</b><span class="scenario-title">Port scan</span></button>
+          <button class="scenario-tab" data-scenario="benign"><b>04</b><span class="scenario-title">Smart home</span></button>
         </div>
-
-        <!-- Interactive Reaction Workbench -->
-        <div class="sim-workbench reveal">
-          <!-- Step 1: Ingress Packet Stream -->
-          <div class="sim-card">
-            <div class="sim-card-header">
-              <div class="sim-step-num">01</div>
-              <div class="sim-step-meta">
-                <span class="sim-step-name">Flow Ingestion &amp; Drift</span>
-                <span class="sim-step-desc">O(1) Seek Tailer &amp; Suricata</span>
-              </div>
-              <span class="sim-status-tag" id="simStep1Tag">Captured</span>
-            </div>
-            <div class="sim-card-body">
-              <div class="sim-stat-group">
-                <div class="sim-metric-row">
-                  <span class="sim-metric-name">Source Address</span>
-                  <span class="sim-metric-val code" id="simSrcIp">192.168.1.104</span>
-                </div>
-                <div class="sim-metric-row">
-                  <span class="sim-metric-name">Flows / Second</span>
-                  <span class="sim-metric-val highlighted" id="simFlowsSec">4,821 /s</span>
-                </div>
-                <div class="sim-metric-row">
-                  <span class="sim-metric-name">SYN Flag Ratio</span>
-                  <span class="sim-metric-val" id="simSynRatio">0.982</span>
-                </div>
-                <div class="sim-metric-row">
-                  <span class="sim-metric-name">MITRE TTP Tag</span>
-                  <span class="sim-metric-val mitre-tag" id="simMitreTag">T1498.001 Impact</span>
-                </div>
-              </div>
-              <div class="sim-progress-track">
-                <div class="sim-progress-bar" id="simPacketRateBar" style="width: 95%;"></div>
-              </div>
-            </div>
+        <div class="experiment">
+          <div class="flow-stage">
+            <div class="flow-caption"><span>Incoming traffic</span><span>Protected devices</span></div>
+            <svg id="flowArt" viewBox="0 0 600 330" aria-hidden="true"></svg>
+            <div class="flow-caption"><span id="simFlowsSec"></span><span id="simFirewallActionTag"></span></div>
           </div>
-
-          <!-- Step 2: LightGBM Anomaly Score Gauge -->
-          <div class="sim-card featured">
-            <div class="sim-card-header">
-              <div class="sim-step-num">02</div>
-              <div class="sim-step-meta">
-                <span class="sim-step-name">Hybrid Model Engine</span>
-                <span class="sim-step-desc">LightGBM + Temporal Drift</span>
-              </div>
-              <span class="sim-status-tag critical" id="simScoreVerdict">CRITICAL</span>
-            </div>
-            <div class="sim-card-body centered">
-              <!-- Circular Score Gauge -->
-              <div class="score-dial-wrap">
-                <svg class="score-dial-svg" viewBox="0 0 120 120">
-                  <circle class="score-dial-track" cx="60" cy="60" r="50"></circle>
-                  <circle class="score-dial-fill" id="simScoreDialFill" cx="60" cy="60" r="50"></circle>
-                </svg>
-                <div class="score-dial-center">
-                  <span class="score-dial-val" id="simScoreVal">0.998</span>
-                  <span class="score-dial-lbl">Threat Score</span>
-                </div>
-              </div>
-              <div class="score-verdict-text" id="simVerdictSummary">
-                High-confidence anomaly detected. Threshold &gt; 0.90 exceeded.
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 3: Real-Time SHAP Attribution -->
-          <div class="sim-card">
-            <div class="sim-card-header">
-              <div class="sim-step-num">03</div>
-              <div class="sim-step-meta">
-                <span class="sim-step-name">TreeSHAP &amp; Playbook</span>
-                <span class="sim-step-desc">XAI Root-Cause Attribution</span>
-              </div>
-              <span class="sim-status-tag">Additive</span>
-            </div>
-            <div class="sim-card-body">
-              <div class="sim-shap-bars" id="simShapList">
-                <div class="sim-shap-item">
-                  <div class="sim-shap-top">
-                    <span class="feat-name">flows_per_sec</span>
-                    <span class="feat-val pos">+7.37</span>
-                  </div>
-                  <div class="sim-shap-track">
-                    <div class="sim-shap-fill pos" style="width: 88%;"></div>
-                  </div>
-                </div>
-                <div class="sim-shap-item">
-                  <div class="sim-shap-top">
-                    <span class="feat-name">syn_ratio</span>
-                    <span class="feat-val pos">+4.01</span>
-                  </div>
-                  <div class="sim-shap-track">
-                    <div class="sim-shap-fill pos" style="width: 58%;"></div>
-                  </div>
-                </div>
-                <div class="sim-shap-item">
-                  <div class="sim-shap-top">
-                    <span class="feat-name">bytes_total</span>
-                    <span class="feat-val pos">+2.57</span>
-                  </div>
-                  <div class="sim-shap-track">
-                    <div class="sim-shap-fill pos" style="width: 38%;"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 4: Autonomous Mitigation Action -->
-          <div class="sim-card">
-            <div class="sim-card-header">
-              <div class="sim-step-num">04</div>
-              <div class="sim-step-meta">
-                <span class="sim-step-name">In-Kernel Active Defense</span>
-                <span class="sim-step-desc">eBPF/XDP Line-Rate Drop</span>
-              </div>
-              <span class="sim-status-tag success" id="simFirewallActionTag">XDP_DROP (&lt;1µs)</span>
-            </div>
-            <div class="sim-card-body">
-              <div class="sim-rule-box">
-                <div class="rule-box-header">
-                  <span>KERNEL BPF MAP EXECUTION</span>
-                  <span class="rule-time" id="simExecutionTime">&lt;1µs NIC Drop</span>
-                </div>
-                <pre class="rule-code" id="simRuleCode"><code>bpf_map_update_elem(&amp;iotguard_blocked_ips, 192.168.1.104)</code></pre>
-              </div>
-              <div class="sim-resolution-pill" id="simResolutionPill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span id="simResolutionText">Packets dropped at NIC ring. SHA-256 ledger committed.</span>
-              </div>
-            </div>
+          <div class="decision">
+            <h3 id="decisionTitle"></h3>
+            <p id="simResolutionText"></p>
+            <details open><summary>Threat score <strong id="simScoreVal"></strong></summary><p id="simVerdictSummary"></p></details>
+            <details><summary>Traffic source</summary><p><span id="simSrcIp"></span> · <span id="simMitreTag"></span></p><p>SYN ratio <span id="simSynRatio"></span> · Mean packet size <span id="simMeanBytes"></span></p></details>
+            <details><summary>What influenced the score?</summary><div id="simShapList"></div></details>
+            <details><summary>Response <span id="simExecutionTime"></span></summary><code id="simRuleCode"></code></details>
           </div>
         </div>
       </div>
