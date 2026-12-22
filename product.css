@@ -394,3 +394,6 @@ html.motion-off *{animation-play-state:paused!important}
   .benefits{grid-auto-rows:minmax(215px,auto);grid-template-rows:repeat(3,minmax(215px,1fr))}
   .benefits article{padding-block:20px}
 }
+.demo-stage{display:flow-root;overflow:clip}
+.demo-stage section[hidden]{display:none}
+.lab .demo-nav a{transition:color .32s,background-color .32s,border-color .32s}

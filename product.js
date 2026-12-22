@@ -273,16 +273,71 @@
   visibility.observe($('#stack'));
   const panels=all('.lab section');
   const links=all('.demo-nav a');
+  const lab=$('.lab');
+  const stage=document.createElement('div');
+  stage.className='demo-stage';
+  panels[0].before(stage);
+  stage.append(...panels);
+  let current=0, timer, hoverTimer, inView=false, hovering=false, touching=false;
+  let resizeAnimation, entrance;
+  function scheduleDemo(){
+    clearTimeout(timer);
+    const focus=document.activeElement;
+    const interacting=lab.contains(focus) &&
+      focus.matches('input,textarea,select,[contenteditable],:focus-visible');
+    if(!inView || hovering || touching || interacting || reduced.matches || document.hidden)return;
+    timer=setTimeout(()=>showDemo(links[(current+1)%links.length].hash),10000);
+  }
   function showDemo(hash) {
     const selected=panels.find(p=>'#'+p.id===hash);
     if(!selected)return;
-    const changed=selected.hidden;
+    current=links.findIndex(link=>link.hash===hash);
+    const animate=selected.hidden && inView && !reduced.matches;
+    const before=animate ? stage.getBoundingClientRect().height : 0;
+    if(selected.hidden){
+      resizeAnimation?.cancel();
+      entrance?.cancel();
+    }
     panels.forEach(p=>p.hidden=p!==selected);
-    if(changed && !reduced.matches)selected.animate([{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.7,.3,1)'});
+    if(animate){
+      const after=stage.getBoundingClientRect().height;
+      const timing={duration:620,easing:'cubic-bezier(.22,.75,.2,1)'};
+      resizeAnimation=stage.animate([{height:before+'px'},{height:after+'px'}],timing);
+      entrance=selected.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],timing);
+    }
     links.forEach(link=>link.setAttribute('aria-current',String(link.hash===hash)));
+    scheduleDemo();
   }
   showDemo('#simulator');
   showDemo(location.hash);
+  // Keep the chosen demo open while moving from a tab to its controls.
+  lab.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse'){hovering=true;scheduleDemo()}
+  });
+  lab.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse'){hovering=false;scheduleDemo()}
+  });
+  links.forEach(link=>{
+    link.addEventListener('pointerenter',e=>{
+      if(e.pointerType==='mouse')hoverTimer=setTimeout(()=>showDemo(link.hash),110);
+    });
+    link.addEventListener('pointerleave',()=>clearTimeout(hoverTimer));
+  });
+  lab.addEventListener('pointerdown',()=>{touching=true;scheduleDemo()});
+  function releaseDemo(){
+    if(touching){touching=false;scheduleDemo()}
+  }
+  window.addEventListener('pointerup',releaseDemo);
+  window.addEventListener('pointercancel',releaseDemo);
+  lab.addEventListener('focusin',scheduleDemo);
+  lab.addEventListener('focusout',()=>queueMicrotask(scheduleDemo));
+  lab.addEventListener('input',scheduleDemo);
+  reduced.addEventListener('change',scheduleDemo);
+  document.addEventListener('visibilitychange',scheduleDemo);
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;
+    scheduleDemo();
+  }).observe($('.demo-nav'));
   document.addEventListener('click',event=>{
     const link=event.target.closest('a[href^="#"]');
     if(link && !event.ctrlKey && !event.metaKey)showDemo(link.hash);
