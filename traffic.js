@@ -57,12 +57,12 @@ window.siteMotion = new EventTarget();
     const middle = mobile ? .61 : .72;
     ctx.clearRect(0,0,width,height);
     const haze = ctx.createRadialGradient(width*middle,height*.54,0,width*middle,height*.54,width*.54);
-    haze.addColorStop(0,'#243506');
-    haze.addColorStop(1,'#050704');
+    haze.addColorStop(0,'#103e68');
+    haze.addColorStop(1,'#060d1b');
     ctx.fillStyle = haze;
     ctx.fillRect(0,0,width,height);
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = '#dfff86';
+    ctx.fillStyle = '#b8f2ff';
     for(const [x,y,r] of dust) {
       ctx.globalAlpha = .45*r*r;
       ctx.fillRect(((x+time*.009*r)%1)*width,(y+.018*sin(x*23+t))*height,r*1.8,r*1.8);
@@ -86,9 +86,9 @@ window.siteMotion = new EventTarget();
       const strand = strands[i];
       const {start,speed,bright,group} = strand;
       const flagged = group===0;
-      const signal = 'rgb('+Math.round(210+45*alertMix)+','+Math.round(255-175*alertMix)+',40)';
+      const signal = 'rgb('+Math.round(112+143*alertMix)+','+Math.round(222-109*alertMix)+','+Math.round(255-186*alertMix)+')';
       const stop = flagged ? 1-.24*blockMix : 1;
-      ctx.strokeStyle = flagged ? signal : group===1 ? '#8ee34b' : '#d2ff31';
+      ctx.strokeStyle = flagged ? signal : group===1 ? '#608fff' : '#70deff';
       ctx.lineWidth = bright>.94 ? 1.1 : .6;
       ctx.globalAlpha = .045+.28*bright**4;
       ctx.beginPath();
@@ -102,7 +102,7 @@ window.siteMotion = new EventTarget();
         ctx.fillStyle='#ff7145';
         ctx.fillRect(stop*width-2,yAt(stop,strand)-2,4,4);
       }
-      ctx.fillStyle = flagged ? signal : '#e1ff65';
+      ctx.fillStyle = flagged ? signal : '#b8f2ff';
       // Short luminous dashes mark the moving packets.
       for(let k=0;k<6;k++){
         const x=(start+k*.167+time*speed)%1;
@@ -126,9 +126,9 @@ window.siteMotion = new EventTarget();
     ctx.globalCompositeOperation='source-over';
     ctx.globalAlpha=1;
     const veil=mobile ? ctx.createLinearGradient(0,0,0,height) : ctx.createLinearGradient(0,0,width,0);
-    veil.addColorStop(0,'#050704f5');
-    veil.addColorStop(mobile ? .48 : .31,'#050704cf');
-    veil.addColorStop(mobile ? .68 : .59,'#05070400');
+    veil.addColorStop(0,'#060d1bf5');
+    veil.addColorStop(mobile ? .48 : .31,'#060d1bcf');
+    veil.addColorStop(mobile ? .68 : .59,'#060d1b00');
     ctx.fillStyle=veil;
     ctx.fillRect(0,0,width,height);
   }

@@ -2,10 +2,10 @@
   const $ = s => document.querySelector(s);
   const all = s => [...document.querySelectorAll(s)];
   const reduced = window.siteMotion;
-  const lime = '#d6fa16';
-  const paper = '#fafaf8';
-  const ash = '#d3d3d0';
-  const black = '#080908';
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  const paper = '#f4f8ff';
+  const ash = '#c6d7e9';
+  const black = '#060d1b';
   // Shared isometric projection. Heights are measured up from each board.
   const point = (x,y,z) => [x-y, .55*(x+y)-z];
   function face(points,color) {
@@ -14,7 +14,7 @@
   function box(x,y,z,w,d,h,color=paper,outline=false) {
     const a=x+w,b=y+d,c=z+h;
     return face([[x,b,z],[a,b,z],[a,b,c],[x,b,c]],outline?black:ash)
-      +face([[a,b,z],[a,y,z],[a,y,c],[a,b,c]],outline?black:'#b4b5b1')
+      +face([[a,b,z],[a,y,z],[a,y,c],[a,b,c]],outline?black:'#93aac3')
       +face([[x,y,c],[a,y,c],[a,b,c],[x,b,c]],color);
   }
   const repeat = (n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -36,14 +36,14 @@
     for(let j=-32;j<=32;j+=8) {
       g+=box(j,39,18,3,8,3,fill,wire)+box(39,j,18,8,3,3,fill,wire);
     }
-    return g+'<text transform="matrix(1 .55 -1 .55 0 -25)" fill="'+(wire?lime:black)+'" stroke="none" text-anchor="middle" font-family="monospace" font-size="17">IoTGuard</text>';
+    return g+'<text transform="matrix(1 .55 -1 .55 0 -25)" fill="'+(wire?accent:black)+'" stroke="none" text-anchor="middle" font-family="monospace" font-size="17">IoTGuard</text>';
   }
   function rack(x,y,h) {
     return box(x,y,10,29,24,h)+repeat(5,i=>{
       const z=15+i*(h-9)/5;
       return face([[x+3,y+24,z],[x+26,y+24,z],[x+26,y+24,z+5],[x+3,y+24,z+5]],'#454744')
-        +repeat(3,j=>box(x+5+j*5,y+24,z+1,3,1,3,j===0?lime:paper))
-        +'<circle class="led" style="--i:'+(i+x+y)%11+'" cx="'+(x-y-1)+'" cy="'+(.55*(x+y+47)-z-2)+'" r="1.7" fill="'+lime+'" stroke="none"/>';
+        +repeat(3,j=>box(x+5+j*5,y+24,z+1,3,1,3,j===0?accent:paper))
+        +'<circle class="led" style="--i:'+(i+x+y)%11+'" cx="'+(x-y-1)+'" cy="'+(.55*(x+y+47)-z-2)+'" r="1.7" fill="'+accent+'" stroke="none"/>';
     })+repeat(6,i=>box(x+29,y+3+i*3,18,1,1,h-16,ash));
   }
   function shield(wire) {
@@ -56,31 +56,31 @@
       <path d="${shape}" fill="${wire?black:paper}"/>
       <g clip-path="url(#${id})">
         <path opacity=".22" d="${repeat(22,i=>'M-90 '+(i*10-100)+'h180 M'+(i*10-100)+' -110v220')}"/>
-        ${repeat(24,i=>'<rect class="bit" style="--i:'+i+'" x="'+((i*37%15-7)*10)+'" y="'+((i*47%17-8)*10)+'" width="10" height="10" fill="'+lime+'"/>')}
+        ${repeat(24,i=>'<rect class="bit" style="--i:'+i+'" x="'+((i*37%15-7)*10)+'" y="'+((i*47%17-8)*10)+'" width="10" height="10" fill="'+accent+'"/>')}
       </g>
-      <path class="check" pathLength="100" d="M-40 -6L-10 24 41 -36" stroke="${wire?lime:black}" stroke-width="10" fill="none"/>
+      <path class="check" pathLength="100" d="M-40 -6L-10 24 41 -36" stroke="${wire?accent:black}" stroke-width="10" fill="none"/>
     </g>`;
   }
-  const pins=repeat(5,i=>'<path class="pulse" style="--i:'+i+'" d="M'+(i*12-24)+' -50v-140" stroke="'+lime+'" stroke-width="2" stroke-dasharray="7 21"/>');
+  const pins=repeat(5,i=>'<path class="pulse" style="--i:'+i+'" d="M'+(i*12-24)+' -50v-140" stroke="'+accent+'" stroke-width="2" stroke-dasharray="7 21"/>');
   const scanner = '<g transform="matrix(.91 .4 0 1 0 0)"><circle r="107" fill="black"/>'+
     repeat(4,i=>'<circle r="'+(22+i*28)+'" fill="none"/>')+
     repeat(48,i=>'<path d="M0 -99v6" transform="rotate('+i*7.5+')"/>')+
     '<path d="M-105 0H105M0 -105V105" opacity=".55"/><g class="sweep">'+
-    repeat(36,i=>'<path d="M0 0V-104A104 104 0 0 0 -5.5 -103.85Z" transform="rotate('+(-3*i)+')" fill="'+lime+'" opacity="'+(.45*(1-i/36)**2)+'" stroke="none"/>')+
-    '<path d="M0 0V-104" stroke-width="2.6"/><circle cy="-104" r="3" fill="'+lime+'"/></g>'+
+    repeat(36,i=>'<path d="M0 0V-104A104 104 0 0 0 -5.5 -103.85Z" transform="rotate('+(-3*i)+')" fill="'+accent+'" opacity="'+(.45*(1-i/36)**2)+'" stroke="none"/>')+
+    '<path d="M0 0V-104" stroke-width="2.6"/><circle cy="-104" r="3" fill="'+accent+'"/></g>'+
     [[18,62],[79,78],[126,40],[181,88],[227,55],[278,31],[316,79]].map(([angle,r])=>{
       // Match each echo to the beam's bearing on its four-second sweep.
       const a=angle*Math.PI/180;
       return '<g transform="translate('+r*Math.sin(a)+' '+(-r*Math.cos(a))+')" style="--delay:'+((angle/360-1)*4)+'s">'+
-        '<circle class="echo" fill="none" r="6"/><rect class="target" x="-4" y="-4" width="8" height="8" fill="'+lime+'"/></g>';
+        '<circle class="echo" fill="none" r="6"/><rect class="target" x="-4" y="-4" width="8" height="8" fill="'+accent+'"/></g>';
     }).join('')+'</g>';
   const fleet = repeat(3,i=>{
     const x=[0,-105,105][i],y=[-55,48,48][i];
     return '<path class="pulse" stroke-dasharray="5 5" d="M0 18L'+x+' '+y+'"/><g transform="translate('+x+' '+y+') scale(.47)">'+
-      box(-60,-60,0,120,120,19,black,true)+repeat(3,j=>box(-43,-43,19+j*31,86,86,27,black,true)+repeat(5,k=>box(k*13-34,43,27+j*31,7,1,6,lime,true)))+'</g>';
+      box(-60,-60,0,120,120,19,black,true)+repeat(3,j=>box(-43,-43,19+j*31,86,86,27,black,true)+repeat(5,k=>box(k*13-34,43,27+j*31,7,1,6,accent,true)))+'</g>';
   });
   const icons=[scanner,shield(true),fleet];
-  $('#wire').innerHTML=`<svg viewBox="-220 -365 440 490" stroke="${lime}" stroke-width=".85" stroke-linejoin="round">${board(true)}${chip(true)}${pins}<g transform="translate(0 -215)"><g class="hovering">${icons.map((icon,i)=>`<g class="symbol" data-on="${i===0}">${icon}</g>`).join("")}</g></g></svg>`;
+  $('#wire').innerHTML=`<svg viewBox="-220 -365 440 490" stroke="${accent}" stroke-width=".85" stroke-linejoin="round">${board(true)}${chip(true)}${pins}<g transform="translate(0 -215)"><g class="hovering">${icons.map((icon,i)=>`<g class="symbol" data-on="${i===0}">${icon}</g>`).join("")}</g></g></svg>`;
   const benefits=all('.benefits button');
   function progressClock(advance){
     const bar=document.createElement('span');
@@ -160,18 +160,18 @@
 
   const racks=repeat(3,row=>repeat(3,col=>rack(col*58-73,row*55-68,60)));
   const processors=repeat(4,i=>box(i%2*84-72,Math.floor(i/2)*84-72,10,60,60,12)+
-    repeat(16,j=>box(i%2*84-66+j%4*13,Math.floor(i/2)*84-66+Math.floor(j/4)*13,22,9,9,4,j===i*4?lime:ash)));
+    repeat(16,j=>box(i%2*84-66+j%4*13,Math.floor(i/2)*84-66+Math.floor(j/4)*13,22,9,9,4,j===i*4?accent:ash)));
   function linksAbove(level){
     const starts=level===2 ? [[-24,-49],[0,-62],[24,-49]] :
       [[-166,-9],[-148,-3],[148,-3],[166,-9]];
     return starts.map(([x,y],i)=>{
       const d='M'+x+' '+y+'V0';
-      return '<g class="bus" style="--i:'+(i+3*level)+'"><path d="'+d+'" opacity=".34"/><path class="packet" d="'+d+'"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+lime+'"/></g>';
+      return '<g class="bus" style="--i:'+(i+3*level)+'"><path d="'+d+'" opacity=".34"/><path class="packet" d="'+d+'"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+accent+'"/></g>';
     }).join('');
   }
   const layers=[board()+racks,board()+processors,board()+chip(),shield(false)].map((g,i)=>
     '<g class="drift" style="--level:'+i+'">'+g+(i<3?linksAbove(i):'')+'</g>');
-  $('#stack').innerHTML=`<svg viewBox="-255 -630 510 780" stroke="#171817" stroke-width=".68" stroke-linejoin="round">${layers.map((g,i)=>'<g class="layer" data-level="'+i+'">'+g+(i===3?'':'<path class="indicator" d="M-200 -9L0 101 200 -9V0L0 110 -200 0Z" fill="'+lime+'"/>')+'</g>').join('')}</svg>`;
+  $('#stack').innerHTML=`<svg viewBox="-255 -630 510 780" stroke="#171817" stroke-width=".68" stroke-linejoin="round">${layers.map((g,i)=>'<g class="layer" data-level="'+i+'">'+g+(i===3?'':'<path class="indicator" d="M-200 -9L0 101 200 -9V0L0 110 -200 0Z" fill="'+accent+'"/>')+'</g>').join('')}</svg>`;
   const chapters=all('.chapters article'), steps=all('.steps button');
 
   const levels=all('.layer');
@@ -246,21 +246,21 @@
     $('#rate').textContent=['1,240','5,120','1,890'][i];
     const entry=['MQTT · 192.168.1.45 · Pass','TCP SYN · 192.168.1.104 · Drop','TCP · 192.168.1.189 · Filter'][i];
     $('#packetLog').innerHTML=['CoAP · 192.168.1.72 · Pass',entry,'MQTT · 192.168.1.16 · Pass'].map(row=>'<p>'+row+'</p>').join('');
-    signal.style.stroke=[lime,'#ff8064','#ffd66b'][i];
+    signal.style.stroke=[accent,'#ff8064','#ffd66b'][i];
     $('#trafficResult').textContent=['Allowed · Routine sensor updates pass through the gateway.','Blocked · IoTGuard drops the flood at the network driver.','Filtered · Repeated connection attempts across ports trigger a filter.'][i];
     redraw();
   },7000);
 
   $('#scale').innerHTML=repeat(80,i=>'<line x1="220" y1="14" x2="220" y2="48" transform="rotate('+(-90+i*180/79)+' 220 220)"/>');
-  $('#network').innerHTML='<g transform="translate(240 195)" stroke="#d3f312" stroke-width="1">'+
+  $('#network').innerHTML='<g transform="translate(240 195)" stroke="var(--accent)" stroke-width="1">'+
     repeat(4,i=>{
       const x=i%2?165:-165,y=i<2?-105:105;
       return '<path class="route" d="M0 0L'+x+' '+y+'"/><g transform="translate('+x+' '+y+')">'+
-        repeat(3,k=>box(-28,-28,k*14,56,56,12,black,true)+box(15,28,k*14+3,7,1,5,lime,true))+
+        repeat(3,k=>box(-28,-28,k*14,56,56,12,black,true)+box(15,28,k*14+3,7,1,5,accent,true))+
         '<text y="55" text-anchor="middle" stroke="none" fill="white" font-family="monospace">0'+(i+1)+'</text></g>';
     })+'<g transform="scale(.64)">'+shield(true).replaceAll('mesh','hub')+'</g></g>';
   $('#fleetBroadcastBtn').addEventListener('click',()=>{
-    if(!reduced.matches)all('.route').forEach(el=>el.animate([{strokeWidth:7,stroke:'white'},{strokeWidth:1,stroke:lime}],{duration:1050}));
+    if(!reduced.matches)all('.route').forEach(el=>el.animate([{strokeWidth:7,stroke:'white'},{strokeWidth:1,stroke:accent}],{duration:1050}));
   });
   document.addEventListener('DOMContentLoaded',()=>{
     all('.siem-tab').forEach(tab=>{
@@ -281,7 +281,7 @@
     const exit='M320 '+(145+i*5)+' Q420 '+(145+i*5)+' 465 '+y+' H600';
     return '<g style="--i:'+i+'"><path d="'+path+'"/><path class="incoming" d="'+path+'"/><path d="'+exit+'"/><path class="outgoing" d="'+exit+'"/></g>';
   });
-  art.innerHTML=routes+'<g transform="translate(300 173) scale(.78)" stroke="#d3f312">'+shield(true).replaceAll('mesh','flowMesh')+'</g>';
+  art.innerHTML=routes+'<g transform="translate(300 173) scale(.78)" stroke="var(--accent)">'+shield(true).replaceAll('mesh','flowMesh')+'</g>';
   const decision=$('.decision');
   all('.decision details').forEach(row=>{
     function expand(){
