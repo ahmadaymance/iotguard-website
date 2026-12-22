@@ -401,3 +401,24 @@ html.motion-off *{animation-play-state:paused!important}
 @media(max-width:800px){.lab .demo-nav{row-gap:7px}}
 .demo-stage section[hidden]{display:none}
 .lab .demo-nav a{transition:color .32s,background-color .32s,border-color .32s}
+
+/* A signal travels around the shield and pulses at the network node. */
+.guard-sweep{stroke-dasharray:13 87;animation:guardTrace 3.6s ease-in-out infinite}
+.guard-wave,.guard-node{transform-origin:30px 30.5px}
+.guard-wave{animation:guardWave 3.6s ease-out infinite}
+.guard-node{animation:guardPulse 3.6s ease-in-out infinite}
+@keyframes guardTrace{
+  0%{stroke-dashoffset:0;opacity:0}
+  18%,55%{opacity:.92}
+  80%,100%{stroke-dashoffset:-100;opacity:0}
+}
+@keyframes guardPulse{
+  0%,34%,68%,100%{transform:scale(1)}
+  46%{transform:scale(1.24);fill:white}
+}
+@keyframes guardWave{
+  0%,42%{transform:scale(.9);opacity:0}
+  47%{opacity:.9}
+  84%,100%{transform:scale(2.15);opacity:0}
+}
+html.motion-off :is(.guard-wave,.guard-sweep){visibility:hidden}
