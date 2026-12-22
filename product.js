@@ -59,13 +59,23 @@
     </g>`;
   }
   const pins=repeat(5,i=>'<path class="pulse" style="--i:'+i+'" d="M'+(i*12-24)+' -50v-140" stroke="'+lime+'" stroke-width="2" stroke-dasharray="7 21"/>');
-  $('#wire').innerHTML=`<svg viewBox="-220 -365 440 490" stroke="${lime}" stroke-width=".85" stroke-linejoin="round">${board(true)}${chip(true)}${pins}<g transform="translate(0 -215)"><g class="hovering">${shield(true)}</g></g></svg>`;
+  const scanner = '<g transform="matrix(.91 .4 0 1 0 0)"><circle r="107" fill="black"/>'+
+    repeat(4,i=>'<circle r="'+(22+i*28)+'" fill="none"/>')+
+    repeat(48,i=>'<path d="M0 -99v6" transform="rotate('+i*7.5+')"/>')+
+    '<path d="M-105 0H105M0 -105V105" opacity=".55"/><g class="sweep"><path d="M0 0L0 -104A104 104 0 0 0 -90 -52Z" fill="'+lime+'" fill-opacity=".16" stroke="none"/><path d="M0 0V-104" stroke-width="3"/></g>'+
+    repeat(7,i=>'<rect class="bit" style="--i:'+i+'" x="'+(Math.cos(i*5)*68)+'" y="'+(Math.sin(i*3)*51)+'" width="9" height="9" fill="'+lime+'"/>')+'</g>';
+  const fleet = repeat(3,i=>{
+    const x=[0,-105,105][i],y=[-55,48,48][i];
+    return '<path class="pulse" stroke-dasharray="5 5" d="M0 18L'+x+' '+y+'"/><g transform="translate('+x+' '+y+') scale(.47)">'+
+      box(-60,-60,0,120,120,19,black,true)+repeat(3,j=>box(-43,-43,19+j*31,86,86,27,black,true)+repeat(5,k=>box(k*13-34,43,27+j*31,7,1,6,lime,true)))+'</g>';
+  });
+  const icons=[scanner,shield(true),fleet];
+  $('#wire').innerHTML=`<svg viewBox="-220 -365 440 490" stroke="${lime}" stroke-width=".85" stroke-linejoin="round">${board(true)}${chip(true)}${pins}<g transform="translate(0 -215)"><g class="hovering">${icons.map((icon,i)=>`<g class="symbol" data-on="${i===0}">${icon}</g>`).join("")}</g></g></svg>`;
   const benefits=all('.benefits button');
   benefits.forEach((btn,i)=>btn.onclick=()=>{
     const open=btn.getAttribute('aria-expanded')==='true';
     benefits.forEach(b=>b.setAttribute('aria-expanded',String(b===btn && !open)));
-    const symbol=$('#wire svg');
-    if(!reduced.matches) symbol.animate([{transform:'translateY(0)'},{transform:'translateY(-14px)'},{transform:'translateY(0)'}],{duration:540});
+    all('.symbol').forEach((el,j)=>el.dataset.on=String(i===j));
     $('#wire').style.setProperty('--speed',[1.6,.55,1.1][i]+'s');
   });
 
@@ -77,27 +87,39 @@
   const chapters=all('.chapters article'), steps=all('.steps button');
 
   const levels=all('.layer');
-  let active=-1;
-  function follow() {
-    const center=innerWidth<=720 ? innerHeight*.75 : innerHeight*.5+36;
-    const distance=chapters.map(el=>{
-      const rect=el.getBoundingClientRect();
-      return Math.abs(rect.top+rect.height*(innerWidth<=720 ? .78 : .5)-center);
-    });
-    const index=distance.indexOf(Math.min(...distance));
-    if(index===active)return;
-    active=index;
-    steps.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
-    chapters.forEach((a,i)=>a.classList.toggle('current',i===active));
+  const poses=[[0,233,314,492],[0,124,310,494],[0,115,188,467]];
+  let active=-1, pending=false;
+  function paint() {
+    pending=false;
+    const first=chapters[0].getBoundingClientRect();
+    const mobile=innerWidth<=720;
+    const progress=Math.max(0,Math.min(2,(72-first.top)/first.height));
+    const index=Math.round(progress);
+    if(index!==active){
+      active=index;
+      steps.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+      chapters.forEach((a,i)=>a.classList.toggle('current',i===active));
+      levels.forEach((el,i)=>el.classList.toggle('selected',i===active));
+    }
+    const from=Math.min(1,Math.floor(progress));
+    const fraction=progress-from;
     levels.forEach((el,i)=>{
-      const lift=[[0,242,312,474],[0,129,332,494],[0,117,197,475]][active][i];
+      const t=Math.max(0,Math.min(1,(fraction-.05*i)/.85));
+      const eased=t*t*(3-2*t);
+      const lift=reduced.matches?poses[index][i]:poses[from][i]+(poses[from+1][i]-poses[from][i])*eased;
       el.style.transform='translateY(-'+lift+'px)';
-      el.classList.toggle('selected',i===active);
     });
+    if(!mobile && !reduced.matches){
+      $('#stack').style.transform='translateX('+Math.sin(progress*Math.PI)*2+'%)';
+    }else $('#stack').style.transform='';
   }
+  function follow(){
+    if(!pending){pending=true;requestAnimationFrame(paint)}
+  }
+  reduced.addEventListener('change',follow);
   steps.forEach((b,i)=>b.onclick=()=>{
     const rect=chapters[i].getBoundingClientRect();
-    window.scrollBy({top:rect.top+rect.height/2-innerHeight/2-36,behavior:reduced.matches?'instant':'smooth'});
+    window.scrollBy({top:rect.top-72,behavior:reduced.matches?'instant':'smooth'});
   });
   addEventListener('scroll',follow,{passive:true});
   addEventListener('resize',follow);
@@ -108,7 +130,9 @@
   function showDemo(hash) {
     const selected=panels.find(p=>'#'+p.id===hash);
     if(!selected)return;
+    const changed=selected.hidden;
     panels.forEach(p=>p.hidden=p!==selected);
+    if(changed && !reduced.matches)selected.animate([{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.7,.3,1)'});
     links.forEach(link=>link.setAttribute('aria-current',String(link.hash===hash)));
   }
   showDemo('#simulator');

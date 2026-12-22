@@ -8,7 +8,7 @@
   <meta name="description"
     content="IoTGuard Enterprise v4.0 is an edge-native, in-kernel AI intrusion detection and autonomous prevention engine (IDS/IPS). Powered by LightGBM, TreeSHAP, eBPF/XDP line-rate filtering (<1µs), cryptographic SHA-256 audit ledgers, MITRE ATT&CK integration, and distributed fleet herd immunity.">
   <link rel="icon" type="image/jpeg" href="logo.jpg">
-  
+
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <script src="traffic.js" defer></script>
   <link rel="stylesheet" href="styles.css">
@@ -81,7 +81,7 @@
     </div>
     <a href="#features" class="nav-link">Capabilities</a>
     <a href="#monitor" class="nav-link">Traffic monitor</a>
-    <a href="#simulator" class="nav-link">Live Simulator</a>
+    <a href="#simulator" class="nav-link">Simulator</a>
     <a href="#enterprise-soc" class="nav-link">SOC Control Plane</a>
     <a href="#siem-compliance" class="nav-link">SIEM &amp; Compliance</a>
     <a href="#architecture" class="nav-link">Architecture</a>
@@ -110,7 +110,7 @@
         <div class="stage-foot">
           <a class="explore" href="#features"><span aria-hidden="true">↓</span> Scroll to explore</a>
           <div class="player" role="group" aria-label="Network animation">
-            <span id="chapter" aria-live="polite">01 / Network traffic</span>
+            <span id="chapter" aria-live="off">01 / Network traffic</span>
             <button id="previous" aria-label="Previous scene">←</button>
             <button id="motion" aria-label="Pause animation"></button>
             <button id="next" aria-label="Next scene">→</button>
@@ -985,7 +985,7 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
           </div>
 
           <div class="term-cmds">
-            <span class="term-cmds-label">Enterprise Commands:</span>
+            <span class="term-cmds-label">Commands</span>
             <button class="cmd-chip" data-cmd="status">status</button>
             <button class="cmd-chip" data-cmd="simulate">simulate</button>
             <button class="cmd-chip" data-cmd="fleet">fleet</button>
@@ -1004,8 +1004,8 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
       <div class="container">
         <div class="sec-header">
           <div class="sec-label">Empirical Evaluation</div>
-          <h2 class="sec-title">How the models compare.</h2>
-          <p class="sec-desc">Evaluated on the Canadian Institute for Cybersecurity (CIC-IoT-2023) and Edge-IIoTset datasets. Why LightGBM + eBPF outperforms alternative architectures.</p>
+          <h2 class="sec-title">Model performance</h2>
+          <p class="sec-desc">Compare classification quality, inference time and memory use across four models.</p>
         </div>
 
         <div class="results"><div><strong>96.39%</strong>Classification accuracy</div><div><strong>&lt; 1 µs</strong>Packet drop time</div><div><strong>293 / 293</strong>Automated tests passed</div></div>
@@ -1019,15 +1019,15 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
                 <th>Inference Latency</th>
                 <th>RAM Footprint</th>
                 <th>Defense Driver</th>
-                <th>Status</th>
+
               </tr>
             </thead>
             <tbody>
               <tr class="pick">
                 <td>
                   <div class="model-name-cell">
-                    <strong>IoTGuard v4.0 (LightGBM + eBPF)</strong>
-                    <span class="badge-pick">ENTERPRISE CHOICE</span>
+                    <strong>IoTGuard · LightGBM</strong>
+
                   </div>
                 </td>
                 <td><span class="bench-bar-wrap">96.39% <span class="bench-bar"><span class="bench-bar-fill"
@@ -1037,7 +1037,7 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
                 <td><strong class="highlight-val">1.78 ms</strong></td>
                 <td>48.2 MB</td>
                 <td><span class="badge-tag green">eBPF/XDP (&lt;1µs)</span></td>
-                <td class="t-green">Active Production</td>
+
               </tr>
               <tr>
                 <td>
@@ -1052,7 +1052,6 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
                 <td>4.12 ms</td>
                 <td>112.4 MB</td>
                 <td><span class="badge-tag yellow">nftables (12ms)</span></td>
-                <td>Evaluated</td>
               </tr>
               <tr>
                 <td>
@@ -1067,12 +1066,11 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
                 <td>8.45 ms</td>
                 <td>210.0 MB</td>
                 <td><span class="badge-tag yellow">iptables</span></td>
-                <td>Evaluated</td>
               </tr>
               <tr>
                 <td>
                   <div class="model-name-cell">
-                    <strong>MLP Neural Network (4 Layers)</strong>
+                    <strong>MLP (4 Layers)</strong>
                   </div>
                 </td>
                 <td><span class="bench-bar-wrap">91.15% <span class="bench-bar"><span class="bench-bar-fill"
@@ -1082,35 +1080,19 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
                 <td>12.30 ms</td>
                 <td>340.0 MB</td>
                 <td><span class="badge-tag red">Too heavy for Edge</span></td>
-                <td>Discarded</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <!-- Architectural Callout -->
-        <div class="why-lightgbm-card reveal">
-          <div class="why-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
-          </div>
-          <div class="why-content">
-            <h4>Why IoTGuard Enterprise v4.0 Wins on Edge Gateways:</h4>
-            <p>
-              Neural networks demand dedicated GPU hardware or high vector compute overhead, pushing packet detection latency beyond 12ms. IoTGuard leverages LightGBM's leaf-wise histogram trees compiling to bare-metal conditional branches (&lt;1.78ms), and pairs it directly with in-kernel eBPF/XDP packet filtering at the network card driver level (&lt;1µs). With SQLite WAL relational storage, SHA-256 cryptographic audit chaining, and MITRE ATT&amp;CK mapping, IoTGuard delivers enterprise-grade SecOps capability on low-cost edge gateways.
-            </p>
-          </div>
-        </div>
-      </div>
+              </div>
     </section>
     <section id="faq">
       <div class="container">
         <div class="sec-header centered">
           <div class="sec-label">Technical Deep Dive</div>
-          <h2 class="sec-title">Frequently asked questions.</h2>
+          <h2 class="sec-title">Questions about IoTGuard</h2>
           <p class="sec-desc">Common architecture, deployment, and security questions regarding IoTGuard Enterprise v4.0.</p>
         </div>
 
@@ -1170,18 +1152,14 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
       </div>
     </section>
     <section class="cta-section">
-      <div class="cta-glow"></div>
-      <div class="container cta-inner">
-        <div class="sec-label" style="text-align:center">Enterprise Open Source Release</div>
-        <h2 class="cta-title">Deploy IoTGuard</h2>
-        <p class="cta-desc">
-          Ready for production deployment. Pull the container, mount your interface socket, and secure your IoT fleet with in-kernel eBPF defense in minutes.
-        </p>
-
-        <!-- Copyable Deployment Snippet -->
+      <div class="launch">
+        <div><h2>Deploy IoTGuard</h2>
+          <p>Start with Docker Compose or explore the source on GitHub.</p>
+          <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener">View on GitHub ↗</a>
+        </div>
         <div class="cta-snippet-card">
           <div class="snippet-header">
-            <span>DOCKER DEPLOYMENT ONE-LINER (v4.0 ENTERPRISE)</span>
+            <span>Docker Compose</span>
             <button class="snippet-copy-btn" id="copyDockerBtn" title="Copy command to clipboard">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
@@ -1193,22 +1171,6 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
           <pre class="snippet-code"><code>git clone https://github.com/A7medico/iotguard && cd iotguard && docker compose up -d</code></pre>
         </div>
 
-        <div class="cta-btns">
-          <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener" class="btn-glow">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-            </svg>
-            Explore Repo on GitHub
-          </a>
-          <a href="#simulator" class="btn-ghost">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="4 17 10 11 4 5" />
-              <line x1="12" y1="19" x2="20" y2="19" />
-            </svg>
-            Test Live Simulator
-          </a>
-        </div>
       </div>
     </section>
 
@@ -1218,21 +1180,16 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
   <footer class="footer">
     <div class="container footer-grid">
       <div class="footer-col-brand">
-        <div class="footer-brand-wrap">
-          <div class="brand-mark">
-            <img src="logo.jpg" alt="IoTGuard" class="brand-logo-img">
-          </div>
-          <span class="footer-brand-name">IoTGuard Enterprise</span>
-        </div>
-        <p class="footer-about">
-          Autonomous in-kernel intrusion detection and prevention engine for IoT &amp; edge networks. Senior Capstone Project in Computer Engineering · Release v4.0.
-        </p>
-        <div class="footer-status-pill">
-          <span class="status-indicator-dot"></span>
-          <span>Engine Status: v4.0 Enterprise Production Ready</span>
-        </div>
+        <a href="#hero" class="brand">
+        <svg width="30" height="34" viewBox="0 0 30 34" fill="none" aria-hidden="true">
+          <path d="M15 2 28 7v8c0 8-5 13-13 17C7 28 2 23 2 15V7Z" stroke="#dcfa28" stroke-width="2.5"/>
+          <path d="m9 13 6-3 6 3v4l-6 6-6-6z" fill="#dcfa28"/>
+        </svg>
+        <span class="wordmark">IoTGuard</span>
+      </a>
+        <p class="footer-about">IoT security at the edge.</p>
+        <a class="return" href="#hero">Back to top ↑</a>
       </div>
-
       <div class="footer-col">
         <h5 class="footer-col-title">Capabilities</h5>
         <ul class="footer-links-list">
@@ -1247,7 +1204,7 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
       <div class="footer-col">
         <h5 class="footer-col-title">Engineering</h5>
         <ul class="footer-links-list">
-          <li><a href="#cli">Interactive CLI (293 Tests)</a></li>
+          <li><a href="#cli">Terminal</a></li>
           <li><a href="#shap">TreeSHAP Explainability</a></li>
           <li><a href="#benchmarks">Benchmark Matrix</a></li>
           <li><a href="#faq">Architecture FAQ</a></li>
@@ -1262,7 +1219,7 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
           <div class="author-role">Computer Engineering Senior Project</div>
           <div class="author-links">
             <a href="https://a7medico.github.io" target="_blank" rel="noopener" class="author-link">Portfolio Website ↗</a>
-            <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener" class="author-link">IoTGuard GitHub Repository ↗</a>
+            <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener" class="author-link">GitHub ↗</a>
           </div>
         </div>
       </div>
@@ -1270,7 +1227,7 @@ Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
 
     <div class="container footer-bottom-bar">
       <div class="footer-copy">
-        &copy; 2026 IoTGuard Enterprise v4.0. Built for High-Performance Edge Security.
+        &copy; 2026 IoTGuard Enterprise v4.0.
       </div>
       <div class="footer-bottom-links">
         <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener">GitHub</a>

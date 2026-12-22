@@ -224,9 +224,9 @@ document.addEventListener('DOMContentLoaded', () => {
         else oscCtx.lineTo(x, y);
       }
 
-      oscCtx.strokeStyle = isThreat ? '#f43f5e' : '#82baff';
+      oscCtx.strokeStyle = isThreat ? '#f43f5e' : '#d3f312';
       oscCtx.lineWidth = isThreat ? 2 : 1.8;
-      oscCtx.shadowColor = isThreat ? '#f43f5e' : '#82baff';
+      oscCtx.shadowColor = isThreat ? '#f43f5e' : '#d3f312';
       oscCtx.shadowBlur = 10;
       oscCtx.stroke();
       oscCtx.shadowBlur = 0;

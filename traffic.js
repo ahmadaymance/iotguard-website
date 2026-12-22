@@ -10,6 +10,7 @@
   let paused = reduced.matches, visible = false, frame, previous = 0;
   let time = 0, scene = 0, width, height, mobile;
   let pointer = 0, offset = 0;
+  let elapsed=0, alertMix=0, blockMix=0;
   const {sin, cos, PI} = Math;
 
   // Seed the strands so pausing or resizing never scrambles the picture.
@@ -65,9 +66,10 @@
     for(let i=0;i<count;i++) {
       const strand = strands[i];
       const {start,speed,bright,group} = strand;
-      const flagged = scene>0 && group===0;
-      const stop = flagged && scene===2 ? .76 : 1;
-      ctx.strokeStyle = flagged ? '#ff5028' : group===1 ? '#8ee34b' : '#d2ff31';
+      const flagged = group===0;
+      const signal = 'rgb('+Math.round(210+45*alertMix)+','+Math.round(255-175*alertMix)+',40)';
+      const stop = flagged ? 1-.24*blockMix : 1;
+      ctx.strokeStyle = flagged ? signal : group===1 ? '#8ee34b' : '#d2ff31';
       ctx.lineWidth = bright>.94 ? 1.1 : .6;
       ctx.globalAlpha = .045+.28*bright**4;
       ctx.beginPath();
@@ -76,7 +78,12 @@
         ctx.lineTo(x*width,yAt(x,strand));
       }
       ctx.stroke();
-      ctx.fillStyle = flagged ? '#ff6134' : '#e1ff65';
+      if (flagged && blockMix>.1) {
+        ctx.globalAlpha = blockMix*(.55+.4*sin(time*5+start));
+        ctx.fillStyle='#ff7145';
+        ctx.fillRect(stop*width-2,yAt(stop,strand)-2,4,4);
+      }
+      ctx.fillStyle = flagged ? signal : '#e1ff65';
       // Short luminous dashes mark the moving packets.
       for(let k=0;k<6;k++){
         const x=(start+k*.167+time*speed)%1;
@@ -109,7 +116,14 @@
 
   function tick(now) {
     if(now-previous>=30){
-      time+=Math.min(64,now-previous)/1000;
+      const dt=Math.min(64,now-previous)/1000;
+      time+=dt;
+      elapsed+=dt;
+      if(elapsed>=8) select(1);
+      const ease=1-Math.exp(-5*dt);
+      alertMix+=((scene===0?0:1)-alertMix)*ease;
+      blockMix+=((scene===2?1:0)-blockMix)*ease;
+      chapter.style.setProperty('--progress',elapsed/8);
       previous=now;
       offset+=(pointer-offset)*.07;
       draw();
@@ -125,6 +139,12 @@
   }
   function select(delta) {
     scene=(scene+delta+labels.length)%labels.length;
+    elapsed=0;
+    if(paused){
+      alertMix=scene===0?0:1;
+      blockMix=scene===2?1:0;
+    }
+    chapter.style.setProperty('--progress',0);
     chapter.textContent=labels[scene];
     draw();
   }
