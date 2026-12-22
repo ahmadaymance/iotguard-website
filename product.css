@@ -249,8 +249,9 @@ html.motion-off{
 .story .steps{display:grid}
 .story #stack{width:min(37vw,47svh,480px)}
 .benefits article{position:relative;cursor:pointer}
-.benefits article:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
-.benefits article:has([aria-expanded=true]):after{transform:scaleX(1)}
+.benefits article .demo-progress{bottom:0}
+.story .steps button{position:relative;overflow:visible}
+.story .steps .demo-progress{bottom:-6px}
 .benefits button:focus-visible{outline:1px solid var(--accent);outline-offset:6px}
 .runs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 34px}
 #simulator .runs button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:26px;padding:0 1.6vw 8px;border:0;border-left:1px solid #505050;background:none;box-shadow:none;color:#989994;border-radius:0;transition:color .4s,border-color .4s}

@@ -82,17 +82,49 @@
   const icons=[scanner,shield(true),fleet];
   $('#wire').innerHTML=`<svg viewBox="-220 -365 440 490" stroke="${lime}" stroke-width=".85" stroke-linejoin="round">${board(true)}${chip(true)}${pins}<g transform="translate(0 -215)"><g class="hovering">${icons.map((icon,i)=>`<g class="symbol" data-on="${i===0}">${icon}</g>`).join("")}</g></g></svg>`;
   const benefits=all('.benefits button');
+  function progressClock(advance){
+    const bar=document.createElement('span');
+    bar.className='demo-progress';
+    bar.setAttribute('aria-hidden','true');
+    let animation;
+    return target=>{
+      animation?.cancel();
+      target.append(bar);
+      animation=bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+        {duration:3000,easing:'linear',fill:'both'});
+      animation.onfinish=event=>{
+        if(event.target===animation)advance();
+      };
+      return animation;
+    };
+  }
   function cycle(root,items,show,interval){
+    const advance=()=>choose((current+1)%items.length);
+    const clock=interval==null ? progressClock(advance) : null;
+    let overSection=false;
+    if(clock){
+      root.addEventListener('pointerenter',e=>{
+        if(e.pointerType==='mouse'){overSection=true;schedule()}
+      });
+      root.addEventListener('pointerleave',()=>{overSection=false;schedule()});
+    }
     let current=0,timer,inside=false,hover=false,focused=false;
     function schedule(){
+      if(clock){
+        if(inside && !hover && !overSection && !focused && !document.hidden && !reduced.matches)timer.play();
+        else timer.pause();
+        return;
+      }
       clearTimeout(timer);
       if(inside && !hover && !focused && !document.hidden && !reduced.matches){
-        timer=setTimeout(()=>choose((current+1)%items.length),interval);
+        timer=setTimeout(advance,interval);
       }
     }
     function choose(i){
+      if(clock && timer && current===i){schedule();return}
       current=i;
       show(i);
+      if(clock)timer=clock(items[i]);
       schedule();
     }
     items.forEach((item,i)=>{
@@ -108,7 +140,7 @@
       item.addEventListener('focusout',()=>{focused=false;schedule()});
       item.addEventListener('click',e=>{if(e.isTrusted)choose(i)});
     });
-    const reading=root.querySelector('.decision') || root.parentElement.querySelector(':scope > .chapters');
+    const reading=root.querySelector('.decision') || root.querySelector(':scope > .chapters');
     if(reading){
       reading.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule()}});
       reading.addEventListener('pointerleave',()=>{hover=false;schedule()});
@@ -124,7 +156,7 @@
     benefits.forEach((b,j)=>b.setAttribute('aria-expanded',String(i===j)));
     all('.symbol').forEach((el,j)=>el.dataset.on=String(i===j));
     $('#wire').style.setProperty('--speed',[1.6,.55,1.1][i]+'s');
-  },5800);
+  });
 
   const racks=repeat(3,row=>repeat(3,col=>rack(col*58-73,row*55-68,60)));
   const processors=repeat(4,i=>box(i%2*84-72,Math.floor(i/2)*84-72,10,60,60,12)+
@@ -182,7 +214,7 @@
     frame=requestAnimationFrame(paint);
   }
   paint(0);
-  cycle($('.pinned'),steps,selectLayer,6500);
+  cycle($('.story'),steps,selectLayer);
 
   // Render the traffic samples as a scrolling, continuous signal.
   const scope=$('#scope');
@@ -278,9 +310,7 @@
   stage.className='demo-stage';
   panels[0].before(stage);
   stage.append(...panels);
-  const progressBar=document.createElement('span');
-  progressBar.className='demo-progress';
-  progressBar.setAttribute('aria-hidden','true');
+  const demoClock=progressClock(()=>showDemo(links[(current+1)%links.length].hash));
   let current=-1, timer, hoverTimer, inView=false, hovering=false, touching=false;
   let resizeAnimation, entrance;
   function scheduleDemo(){
@@ -299,14 +329,7 @@
     const next=links.findIndex(link=>link.hash===hash);
     if(current!==next){
       current=next;
-      timer?.cancel();
-      links[current].append(progressBar);
-      // Use the fill animation itself as the clock so pauses preserve elapsed time.
-      timer=progressBar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
-        {duration:3000,easing:'linear',fill:'both'});
-      timer.onfinish=event=>{
-        if(event.target===timer)showDemo(links[(current+1)%links.length].hash);
-      };
+      timer=demoClock(links[current]);
     }
     const animate=selected.hidden && inView && !reduced.matches;
     const before=animate ? stage.getBoundingClientRect().height : 0;
