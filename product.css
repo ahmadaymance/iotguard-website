@@ -10,10 +10,8 @@ body{overflow-x:clip}
 #wire{width:90%;max-width:420px;margin:38px auto 0}
 #wire svg,#stack svg{width:100%;display:block;overflow:visible}
 .hovering{animation:levitate 5s ease-in-out infinite}
-.bit{animation:bits 3s steps(1) infinite;animation-delay:calc(var(--i)*-.37s)}
 .pulse{animation:signal var(--speed,1.6s) linear infinite;animation-delay:calc(var(--i)*-.21s)}
 @keyframes signal{to{stroke-dashoffset:56}}
-@keyframes bits{0%,72%{opacity:0}73%{opacity:1}90%{opacity:.4}}
 @keyframes levitate{50%{transform:translateY(-13px)}}
 .benefits{display:grid;grid-template-rows:repeat(3,1fr)}
 .benefits article{padding:2.4vw;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid #494949}
@@ -33,7 +31,6 @@ body{overflow-x:clip}
 .pinned,.chapters{grid-area:1/1}
 .pinned{height:calc(100svh - 72px);position:sticky;top:72px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #stack{width:min(37vw,54svh);margin-left:13%}
-.layer{transition:transform 1s cubic-bezier(.16,.8,.2,1),opacity .65s}
 .steps{position:absolute;right:0;display:grid;gap:12px;pointer-events:auto;z-index:2}
 .steps button{font:14px var(--mono);width:44px;height:44px;color:white;border:1px solid #555;transition:.35s}
 .steps button[aria-pressed=true],.steps button:hover{background:var(--accent);color:black;border-color:var(--accent)}
@@ -218,3 +215,27 @@ body{overflow-x:clip}
 #chapter{position:relative}
 #chapter:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:1px;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0))}
 @media(prefers-reduced-motion:reduce){#chapter:after{display:none}}
+/* Signal paths share their board's local coordinate system. */
+.bus,.packet,.trace{fill:none;stroke:var(--accent);stroke-width:1.4}
+.packet{stroke-width:3;stroke-dasharray:9 64;animation:uplink 1.7s linear infinite;animation-delay:calc(var(--i)*-.39s)}
+.trace{stroke-width:2.5;stroke-dasharray:20 180;animation:flow 2.8s linear infinite;animation-delay:calc(var(--i)*-.49s)}
+.led{animation:activity 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.43s)}
+.drift{animation:float-board 5.6s ease-in-out infinite;animation-delay:calc(var(--level)*-.8s)}
+.layer:last-child .drift{animation-name:float-shield}
+.bit{animation:discovery 4.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.34s)}
+.echo,.target{animation:echo 4s linear var(--delay) infinite}
+.target{animation-name:detect}
+.check{stroke-dasharray:100 100;animation:confirm 5.6s ease-in-out infinite}
+.resting *{animation-play-state:paused!important}
+@keyframes uplink{to{stroke-dashoffset:-73}}
+@keyframes flow{from{stroke-dashoffset:20}to{stroke-dashoffset:-180}}
+@keyframes activity{0%,30%,60%,100%{opacity:.12}38%,49%,78%{opacity:1}}
+@keyframes float-board{50%{transform:translateY(-7px)}}
+@keyframes float-shield{50%{transform:translateY(-17px)}}
+@keyframes discovery{0%,48%,100%{opacity:.06}68%,80%{opacity:.95}}
+@keyframes echo{0%{opacity:.9;transform:scale(.6)}27%,100%{opacity:0;transform:scale(3.4)}}
+@keyframes detect{0%,10%{opacity:1}65%,98%{opacity:.18}100%{opacity:1}}
+@keyframes confirm{0%,72%{stroke-dashoffset:0;opacity:1}81%{stroke-dashoffset:0;opacity:0}82%{stroke-dashoffset:100;opacity:0}86%{opacity:1}100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){
+  .echo,.trace{display:none}
+}

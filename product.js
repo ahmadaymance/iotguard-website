@@ -23,7 +23,9 @@
     for(let i=-80;i<=80;i+=10){
       for(const side of [0,1]){
         const path=[[i,89,10],[i,70,10],[i*.65,54,10],[i*.65,31,10]];
-        drawing+='<polyline fill="none" opacity=".48" points="'+path.map(([x,y,z])=>point(side?y:x,side?x:y,z)).join(' ')+'"/>';
+        const points=path.map(([x,y,z])=>point(side?y:x,side?x:y,z)).join(' ');
+        drawing+='<polyline fill="none" opacity=".48" points="'+points+'"/>';
+        if(i%30===0) drawing+='<polyline class="trace" style="--i:'+(i/30+side*3)+'" pathLength="100" points="'+points+'"/>';
       }
     }
     return drawing;
@@ -40,7 +42,8 @@
     return box(x,y,10,29,24,h)+repeat(5,i=>{
       const z=15+i*(h-9)/5;
       return face([[x+3,y+24,z],[x+26,y+24,z],[x+26,y+24,z+5],[x+3,y+24,z+5]],'#454744')
-        +repeat(3,j=>box(x+5+j*5,y+24,z+1,3,1,3,j===0?lime:paper));
+        +repeat(3,j=>box(x+5+j*5,y+24,z+1,3,1,3,j===0?lime:paper))
+        +'<circle class="led" style="--i:'+(i+x+y)%11+'" cx="'+(x-y-1)+'" cy="'+(.55*(x+y+47)-z-2)+'" r="1.7" fill="'+lime+'" stroke="none"/>';
     })+repeat(6,i=>box(x+29,y+3+i*3,18,1,1,h-16,ash));
   }
   function shield(wire) {
@@ -55,15 +58,22 @@
         <path opacity=".22" d="${repeat(22,i=>'M-90 '+(i*10-100)+'h180 M'+(i*10-100)+' -110v220')}"/>
         ${repeat(24,i=>'<rect class="bit" style="--i:'+i+'" x="'+((i*37%15-7)*10)+'" y="'+((i*47%17-8)*10)+'" width="10" height="10" fill="'+lime+'"/>')}
       </g>
-      <path d="M-40 -6L-10 24 41 -36" stroke="${wire?lime:black}" stroke-width="10" fill="none"/>
+      <path class="check" pathLength="100" d="M-40 -6L-10 24 41 -36" stroke="${wire?lime:black}" stroke-width="10" fill="none"/>
     </g>`;
   }
   const pins=repeat(5,i=>'<path class="pulse" style="--i:'+i+'" d="M'+(i*12-24)+' -50v-140" stroke="'+lime+'" stroke-width="2" stroke-dasharray="7 21"/>');
   const scanner = '<g transform="matrix(.91 .4 0 1 0 0)"><circle r="107" fill="black"/>'+
     repeat(4,i=>'<circle r="'+(22+i*28)+'" fill="none"/>')+
     repeat(48,i=>'<path d="M0 -99v6" transform="rotate('+i*7.5+')"/>')+
-    '<path d="M-105 0H105M0 -105V105" opacity=".55"/><g class="sweep"><path d="M0 0L0 -104A104 104 0 0 0 -90 -52Z" fill="'+lime+'" fill-opacity=".16" stroke="none"/><path d="M0 0V-104" stroke-width="3"/></g>'+
-    repeat(7,i=>'<rect class="bit" style="--i:'+i+'" x="'+(Math.cos(i*5)*68)+'" y="'+(Math.sin(i*3)*51)+'" width="9" height="9" fill="'+lime+'"/>')+'</g>';
+    '<path d="M-105 0H105M0 -105V105" opacity=".55"/><g class="sweep">'+
+    repeat(36,i=>'<path d="M0 0V-104A104 104 0 0 0 -5.5 -103.85Z" transform="rotate('+(-3*i)+')" fill="'+lime+'" opacity="'+(.45*(1-i/36)**2)+'" stroke="none"/>')+
+    '<path d="M0 0V-104" stroke-width="2.6"/><circle cy="-104" r="3" fill="'+lime+'"/></g>'+
+    [[18,62],[79,78],[126,40],[181,88],[227,55],[278,31],[316,79]].map(([angle,r])=>{
+      // Match each echo to the beam's bearing on its four-second sweep.
+      const a=angle*Math.PI/180;
+      return '<g transform="translate('+r*Math.sin(a)+' '+(-r*Math.cos(a))+')" style="--delay:'+((angle/360-1)*4)+'s">'+
+        '<circle class="echo" fill="none" r="6"/><rect class="target" x="-4" y="-4" width="8" height="8" fill="'+lime+'"/></g>';
+    }).join('')+'</g>';
   const fleet = repeat(3,i=>{
     const x=[0,-105,105][i],y=[-55,48,48][i];
     return '<path class="pulse" stroke-dasharray="5 5" d="M0 18L'+x+' '+y+'"/><g transform="translate('+x+' '+y+') scale(.47)">'+
@@ -82,18 +92,40 @@
   const racks=repeat(3,row=>repeat(3,col=>rack(col*58-73,row*55-68,60)));
   const processors=repeat(4,i=>box(i%2*84-72,Math.floor(i/2)*84-72,10,60,60,12)+
     repeat(16,j=>box(i%2*84-66+j%4*13,Math.floor(i/2)*84-66+Math.floor(j/4)*13,22,9,9,4,j===i*4?lime:ash)));
-  const layers=[board()+racks,board()+processors,board()+chip(),shield(false)];
+  function linksAbove(level){
+    const starts=level===2 ? [[-24,-49],[0,-62],[24,-49]] :
+      [[-166,-9],[-148,-3],[148,-3],[166,-9]];
+    return starts.map(([x,y],i)=>{
+      const d='M'+x+' '+y+'V0';
+      return '<g class="bus" style="--i:'+(i+3*level)+'"><path d="'+d+'" opacity=".34"/><path class="packet" d="'+d+'"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+lime+'"/></g>';
+    }).join('');
+  }
+  const layers=[board()+racks,board()+processors,board()+chip(),shield(false)].map((g,i)=>
+    '<g class="drift" style="--level:'+i+'">'+g+(i<3?linksAbove(i):'')+'</g>');
   $('#stack').innerHTML=`<svg viewBox="-255 -630 510 780" stroke="#171817" stroke-width=".68" stroke-linejoin="round">${layers.map((g,i)=>'<g class="layer" data-level="'+i+'">'+g+(i===3?'':'<path class="indicator" d="M-200 -9L0 101 200 -9V0L0 110 -200 0Z" fill="'+lime+'"/>')+'</g>').join('')}</svg>`;
   const chapters=all('.chapters article'), steps=all('.steps button');
 
   const levels=all('.layer');
+  const buses=levels.map(el=>[...el.querySelectorAll('.bus path')]);
+  levels.forEach(el=>{
+    const edge=el.querySelector('.indicator');
+    if(edge)el.querySelector('.drift').append(edge);
+  });
   const poses=[[0,233,314,492],[0,124,310,494],[0,115,188,467]];
-  let active=-1, pending=false;
-  function paint() {
+  let active=-1, pending=false, position, lastTime=0;
+  function paint(now) {
     pending=false;
     const first=chapters[0].getBoundingClientRect();
-    const mobile=innerWidth<=720;
-    const progress=Math.max(0,Math.min(2,(72-first.top)/first.height));
+    const target=Math.max(0,Math.min(2,(72-first.top)/first.height));
+    const dt=Math.min(60,now-lastTime);
+    lastTime=now;
+    if(position===undefined || reduced.matches || Math.abs(target-position)<.0005){
+      position=target;
+    }else{
+      position+=(target-position)*(1-Math.exp(-dt/88));
+      follow();
+    }
+    const progress=position;
     const index=Math.round(progress);
     if(index!==active){
       active=index;
@@ -103,15 +135,21 @@
     }
     const from=Math.min(1,Math.floor(progress));
     const fraction=progress-from;
-    levels.forEach((el,i)=>{
+    const heights=levels.map((el,i)=>{
       const t=Math.max(0,Math.min(1,(fraction-.05*i)/.85));
       const eased=t*t*(3-2*t);
       const lift=reduced.matches?poses[index][i]:poses[from][i]+(poses[from+1][i]-poses[from][i])*eased;
       el.style.transform='translateY(-'+lift+'px)';
+      return lift;
     });
-    if(!mobile && !reduced.matches){
-      $('#stack').style.transform='translateX('+Math.sin(progress*Math.PI)*2+'%)';
-    }else $('#stack').style.transform='';
+    buses.forEach((paths,i)=>{
+      const gap=heights[i+1]-heights[i];
+      paths.forEach(path=>{
+        const [x,y]=path.getAttribute('d').slice(1).split('V')[0].split(' ');
+        const end=i===2 ? 77-gap : 56-Math.abs(Number(x))*.55-gap;
+        path.setAttribute('d','M'+x+' '+y+'V'+end);
+      });
+    });
   }
   function follow(){
     if(!pending){pending=true;requestAnimationFrame(paint)}
@@ -125,6 +163,11 @@
   addEventListener('resize',follow);
   follow();
 
+  const visibility=new IntersectionObserver(entries=>{
+    for(const entry of entries)entry.target.classList.toggle('resting',!entry.isIntersecting);
+  });
+  visibility.observe($('#wire'));
+  visibility.observe($('#stack'));
   const panels=all('.lab section');
   const links=all('.demo-nav a');
   function showDemo(hash) {
