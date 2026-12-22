@@ -173,116 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateClock, 1000);
   }
 
-  let isAttackMode = false;
-
-  /* ============================================================
-     8. REAL-TIME PACKET OSCILLOSCOPE CANVAS (Hero SOC Deck)
-     ============================================================ */
   const reducedMotion = window.siteMotion;
-  const oscCanvas = document.getElementById('packetOscilloscope');
-  let oscPhase = 0;
-  let oscSpikeIntensity = 1;
-
-  if (oscCanvas) {
-    const oscCtx = oscCanvas.getContext('2d');
-
-    function drawOscilloscope() {
-      const w = oscCanvas.parentElement.clientWidth;
-      const h = 85;
-      if (oscCanvas.width !== w) oscCanvas.width = w;
-      if (oscCanvas.height !== h) oscCanvas.height = h;
-
-      oscCtx.clearRect(0, 0, w, h);
-
-      // Grid line
-      oscCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
-      oscCtx.lineWidth = 1;
-      oscCtx.beginPath();
-      oscCtx.moveTo(0, h / 2);
-      oscCtx.lineTo(w, h / 2);
-      oscCtx.stroke();
-
-      // Wave
-      oscCtx.beginPath();
-      oscPhase += 0.08;
-
-      const isThreat = isAttackMode || oscSpikeIntensity > 2;
-
-      for (let x = 0; x < w; x++) {
-        let y = h / 2;
-        if (isThreat) {
-          // Chaotic high frequency burst
-          y += Math.sin((x * 0.08) + oscPhase) * (24 * oscSpikeIntensity * 0.4);
-          y += (Math.random() - 0.5) * 16;
-        } else {
-          // Smooth benign flow wave
-          y += Math.sin((x * 0.03) + oscPhase) * 12;
-          y += Math.sin((x * 0.07) - oscPhase * 0.5) * 6;
-        }
-
-        if (x === 0) oscCtx.moveTo(x, y);
-        else oscCtx.lineTo(x, y);
-      }
-
-      oscCtx.strokeStyle = isThreat ? '#f43f5e' : '#d3f312';
-      oscCtx.lineWidth = isThreat ? 2 : 1.8;
-      oscCtx.shadowColor = isThreat ? '#f43f5e' : '#d3f312';
-      oscCtx.shadowBlur = 10;
-      oscCtx.stroke();
-      oscCtx.shadowBlur = 0;
-
-      if (!reducedMotion.matches) frame = requestAnimationFrame(drawOscilloscope);
-    }
-    let frame;
-    function refreshScope() {
-      cancelAnimationFrame(frame);
-      if (oscCanvas.getBoundingClientRect().bottom > 0 && oscCanvas.getBoundingClientRect().top < innerHeight) {
-        drawOscilloscope();
-      }
-    }
-    new IntersectionObserver(refreshScope).observe(oscCanvas);
-    reducedMotion.addEventListener('change', refreshScope);
-    document.querySelector('.soc-triggers-bar').addEventListener('click', refreshScope);
-  }
-
-  /* Quick SOC Simulation Triggers */
-  const socTriggerBtns = document.querySelectorAll('.soc-trigger-btn');
-  const oscThroughputTag = document.getElementById('oscThroughputTag');
-  const heroThreatFeedRow = document.getElementById('heroThreatFeedRow');
-
-  socTriggerBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      socTriggerBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const type = btn.dataset.type;
-
-      playCyberTone(600, 300, 0.08, 'sine', 0.06);
-
-      if (type === 'synflood') {
-        isAttackMode = true;
-        oscSpikeIntensity = 3.2;
-        if (oscThroughputTag) oscThroughputTag.textContent = '5,120 pkt/s';
-        if (heroThreatFeedRow) heroThreatFeedRow.style.display = 'grid';
-        showToast('Injected SYN Flood attack pattern (MITRE T1498.001)');
-      } else if (type === 'portscan') {
-        isAttackMode = true;
-        oscSpikeIntensity = 2.1;
-        if (oscThroughputTag) oscThroughputTag.textContent = '1,890 pkt/s';
-        if (heroThreatFeedRow) heroThreatFeedRow.style.display = 'grid';
-        showToast('Injected Reconnaissance pattern (MITRE T1046)');
-      } else {
-        isAttackMode = false;
-        oscSpikeIntensity = 1;
-        if (oscThroughputTag) oscThroughputTag.textContent = '1,240 pkt/s';
-        if (heroThreatFeedRow) heroThreatFeedRow.style.display = 'none';
-        showToast('Reset to benign telemetry stream');
-      }
-    });
-  });
-
-  /* ============================================================
-     9. INTERACTIVE ATTACK SIMULATOR & DEFENSE LAB (v4.0 UPDATED)
-     ============================================================ */
   const scenarioData = {
     synflood: {
       srcIp: '192.168.1.104:443',
@@ -611,11 +502,9 @@ int xdp_drop_ip(struct xdp_md *ctx) {
         const nodes = fleetNodesGrid.querySelectorAll('.fleet-node-card');
         nodes.forEach((n, i) => {
           setTimeout(() => {
-            n.style.borderColor = 'var(--red)';
-            n.style.boxShadow = '0 0 20px rgba(244, 63, 94, 0.35)';
             const herdStatus = n.querySelector('.node-herd-status');
             if (herdStatus) {
-              herdStatus.textContent = 'Sync: Pushed 192.168.1.104 to local eBPF map ✓';
+              herdStatus.textContent = 'Blocked ✓';
               herdStatus.style.color = 'var(--accent)';
             }
           }, i * 150);
@@ -627,7 +516,7 @@ int xdp_drop_ip(struct xdp_md *ctx) {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="20 6 9 17 4 12" />
           </svg>
-          Herd Immunity Active
+          Broadcast again ↗
         `;
         showToast('Herd Immunity Push Completed: Attacker blocked across all 4 remote gateways!');
         playCyberTone(800, 1200, 0.12, 'sine', 0.08);
@@ -677,13 +566,13 @@ paths:
   const siemCodePreview = document.getElementById('siemCodePreview');
 
   siemTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
+    tab.addEventListener('click', event => {
       siemTabs.forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       const key = tab.dataset.siem;
       if (siemCodePreview && siemSnippets[key]) {
         siemCodePreview.textContent = siemSnippets[key];
-        playCyberTone(600, 750, 0.06, 'sine', 0.04);
+        if(event.isTrusted) playCyberTone(600, 750, 0.06, 'sine', 0.04);
       }
     });
   });
@@ -716,26 +605,12 @@ paths:
     if (dynamicScoreVal) dynamicScoreVal.textContent = totalScore.toFixed(3);
     if (dynamicScoreFill) dynamicScoreFill.style.width = `${(totalScore * 100).toFixed(1)}%`;
 
-    if (dynamicVerdict) {
-      if (totalScore >= 0.85) {
-        dynamicVerdict.textContent = 'Verdict: CRITICAL THREAT — Kernel Mitigation Triggered';
-        dynamicVerdict.textContent = 'Verdict: CRITICAL THREAT — In-Kernel eBPF/XDP Drop Active';
-        dynamicVerdict.style.color = 'var(--red)';
-        if (dynamicScoreVal) dynamicScoreVal.style.color = 'var(--red)';
-      } else if (totalScore >= 0.65) {
-        dynamicVerdict.textContent = 'Verdict: SUSPICIOUS ANOMALY — Monitoring Window Active';
-        dynamicVerdict.style.color = 'var(--yellow)';
-        if (dynamicScoreVal) dynamicScoreVal.style.color = 'var(--yellow)';
-      } else {
-        dynamicVerdict.textContent = 'Verdict: CLEAN TRAFFIC — Normal Operation';
-        dynamicVerdict.textContent = 'Verdict: CLEAN TRAFFIC — Normal Baseline';
-        dynamicVerdict.style.color = 'var(--green)';
-        if (dynamicScoreVal) dynamicScoreVal.style.color = 'var(--green)';
-      }
-    }
+    dynamicVerdict.textContent=totalScore>=.85?'Block source':totalScore>=.65?'Monitor traffic':'Allow traffic';
+    document.querySelectorAll('#scale line').forEach((tick,i)=>tick.classList.toggle('lit',i<totalScore*80));
   }
 
   if (sliderFlows && sliderSyn) {
+    updateSensitivity();
     sliderFlows.addEventListener('input', updateSensitivity);
     sliderSyn.addEventListener('input', updateSensitivity);
   }

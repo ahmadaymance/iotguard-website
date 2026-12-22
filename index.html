@@ -310,154 +310,27 @@ class FastCSVStreamReader:
         </div>
       </div>
     </section>
-    <section class="monitor" id="monitor">
-      <div class="container">
-        <div class="sec-header centered reveal">
+    <section class="studio" id="monitor">
+      <header><h2>Follow the traffic</h2><p>Switch between simulated traffic patterns to see what IoTGuard lets through and what it stops.</p></header>
 
-          <h2 class="sec-title">Watch packets move through the kernel.</h2>
-          <p class="sec-desc">Switch between simulated traffic patterns to see what gets through. <strong id="threatCounter">2,418,924</strong> flows inspected.</p>
-        </div>
-            <div class="soc-deck" id="socDeck">
-              <!-- SOC Header -->
-              <div class="soc-deck-header">
-                <div class="soc-deck-dots">
-                  <span class="dot red"></span>
-                  <span class="dot yellow"></span>
-                  <span class="dot green"></span>
-                </div>
-                <div class="soc-deck-status">
-                  <span class="soc-status-pulse"></span>
-                  <span class="soc-status-text">eBPF/XDP DRIVER: ACTIVE</span>
-                  <span class="soc-status-sep">|</span>
-                  <span class="soc-status-sub">SLA: MET (MTTD: 14.2ms)</span>
-                </div>
-                <div class="soc-deck-clock" id="liveUtcClock">18:45:34 UTC</div>
-              </div>
-
-              <!-- Enterprise SLA Performance Strip -->
-              <div class="soc-sla-strip">
-                <div class="sla-tile">
-                  <span class="sla-kpi">14.2 ms</span>
-                  <span class="sla-lbl">MTTD (&lt;100ms Target)</span>
-                  <span class="sla-badge pass">MET</span>
-                </div>
-                <div class="sla-tile">
-                  <span class="sla-kpi">3.8 ms</span>
-                  <span class="sla-lbl">MTTR (&lt;50ms Target)</span>
-                  <span class="sla-badge pass">MET</span>
-                </div>
-                <div class="sla-tile">
-                  <span class="sla-kpi">98.4%</span>
-                  <span class="sla-lbl">Fleet Immunity Index</span>
-                  <span class="sla-badge optimal">OPTIMAL</span>
-                </div>
-                <div class="sla-tile">
-                  <span class="sla-kpi" id="xdpDropCounter">4,821</span>
-                  <span class="sla-lbl">In-Kernel XDP Drops</span>
-                  <span class="sla-badge hardware">&lt;1µs NIC</span>
-                </div>
-              </div>
-
-              <!-- Real-Time Packet Oscilloscope Canvas -->
-              <div class="soc-oscilloscope-wrap">
-                <div class="oscilloscope-label-bar">
-                  <span class="osc-title">Network throughput</span>
-                  <span class="osc-tag" id="oscThroughputTag">1,240 pkt/s</span>
-                </div>
-                <canvas id="packetOscilloscope" height="85"></canvas>
-                <div class="oscilloscope-grid-lines"></div>
-              </div>
-
-              <!-- Live Packet Feed Terminal -->
-              <div class="soc-stream-feed" id="socStreamFeed">
-                <div class="feed-row benign">
-                  <span class="feed-time">13:42:01.012</span>
-                  <span class="feed-proto">MQTT</span>
-                  <span class="feed-ip">192.168.1.45:1883</span>
-                  <span class="feed-stat benign">SAFE (0.012)</span>
-                  <span class="feed-act">PASS</span>
-                </div>
-                <div class="feed-row benign">
-                  <span class="feed-time">13:42:01.214</span>
-                  <span class="feed-proto">CoAP</span>
-                  <span class="feed-ip">192.168.1.72:5683</span>
-                  <span class="feed-stat benign">SAFE (0.024)</span>
-                  <span class="feed-act">PASS</span>
-                </div>
-                <div class="feed-row warning">
-                  <span class="feed-time">13:42:01.442</span>
-                  <span class="feed-proto">TCP</span>
-                  <span class="feed-ip">192.168.1.189:80</span>
-                  <span class="feed-stat warning">T1046 SCAN (0.741)</span>
-                  <span class="feed-act">MONITOR</span>
-                </div>
-                <div class="feed-row threat" id="heroThreatFeedRow">
-                  <span class="feed-time">13:42:01.698</span>
-                  <span class="feed-proto">TCP-SYN</span>
-                  <span class="feed-ip">192.168.1.104:443</span>
-                  <span class="feed-stat threat">T1498.001 DDoS (0.998)</span>
-                  <span class="feed-act block">XDP_DROP</span>
-                </div>
-              </div>
-
-              <!-- Active Mitigation Alert Banner -->
-              <div class="soc-mitigation-alert" id="socMitigationAlert">
-                <div class="alert-icon-shield">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <polyline points="9 12 11 14 15 10" />
-                  </svg>
-                </div>
-                <div class="alert-info">
-                  <div class="alert-headline">
-                    <span class="alert-badge">AUTONOMOUS eBPF/XDP HARDWARE DROP (&lt;1µs)</span>
-                    <span class="alert-timing">SHA-256 Ledger: #0492 Logged</span>
-                  </div>
-                  <div class="alert-cmd"><code>bpf_map_update_elem(&amp;iotguard_blocked_ips, 192.168.1.104) → XDP_DROP</code></div>
-                </div>
-              </div>
-
-              <!-- Interactive Quick Simulation Triggers -->
-              <div class="soc-triggers-bar">
-                <span class="triggers-label">Inject Telemetry:</span>
-                <button class="soc-trigger-btn active" data-type="normal">
-                  <span class="btn-dot green"></span> Normal Stream
-                </button>
-                <button class="soc-trigger-btn" data-type="synflood">
-                  <span class="btn-dot red"></span> SYN Flood DDoS (T1498)
-                </button>
-                <button class="soc-trigger-btn" data-type="portscan">
-                  <span class="btn-dot yellow"></span> Stealth Recon (T1046)
-                </button>
-              </div>
-            </div>
-      </div>
+      <div class="scope-top"><div><strong id="rate">1,240</strong> packets / s</div><time id="liveUtcClock"></time></div>
+      <svg id="scope" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="patterns"><button data-mode="0">Normal traffic</button><button data-mode="1">SYN flood</button><button data-mode="2">Port scan</button></div>
+      <p id="trafficResult"></p>
+      <details><summary>Traffic statistics</summary><p><span id="threatCounter">2,418,924</span> flows inspected · <span id="xdpDropCounter">4,821</span> XDP drops · 14.2 ms mean detection time · 3.8 ms mean response time</p><div id="packetLog" aria-label="Sample packet decisions"></div></details>
     </section>
-    <section id="shap">
-      <div class="container">
-        <div class="sec-header">
+    <section class="studio" id="shap">
+      <header><h2>What raises the risk score?</h2><p>Move either slider to see how connection volume and SYN flags affect a simulated score.</p></header>
 
-          <h2 class="sec-title">Why was this packet flagged?</h2>
-          <p class="sec-desc">Adjust the traffic features to see which signals raise or lower the model’s risk score.</p>
+      <div class="spread">
+        <div class="meter"><svg id="scale" viewBox="0 0 440 240" aria-hidden="true"></svg><strong id="dynamicScoreVal"></strong><span id="dynamicVerdict"></span></div>
+        <div class="tuning">
+          <label>Flows per second <output id="sliderFlowsVal"></output><input type="range" id="sliderFlows" min="50" max="6000" step="50" value="4800"></label>
+          <label>SYN flag ratio <output id="sliderSynVal"></output><input type="range" id="sliderSyn" min=".01" max="1" step=".01" value=".98"></label>
+          <p>Scores from 0.65 trigger monitoring. At 0.85, IoTGuard blocks the source in this demo.</p>
         </div>
-
-        <div class="shap-lab-grid reveal">
-          <!-- Left: Interactive Waterfall Visualizer -->
-          <div class="waterfall">
-            <div class="wf-head">
-              <div class="wf-event">
-                <span class="wf-dot-threat"></span>
-                <strong>Event #4092</strong> · Target: 192.168.1.104 · MITRE T1498.001 DDoS SYN Flood
-              </div>
-              <div class="wf-score-box">
-                <span class="wf-score-lbl">Model Score</span>
-                <span class="wf-score">f(x) = 0.998</span>
-              </div>
-            </div>
-            <div class="wf-base-note">
-              Base expectation: <code>E[f(x)] = 0.124</code> (Clean Traffic Baseline)
-            </div>
-            <div class="wf-body">
+      </div>
+      <details class="waterfall"><summary>Explore a recorded SYN flood example</summary><p>These five signals contributed to the sample decision. Positive values raised the score.</p><div class="wf-body">
               <div class="wf-row" data-val="7.37">
                 <div class="wf-feat-info">
                   <span class="wf-feature">flows_per_sec</span>
@@ -509,84 +382,44 @@ class FastCSVStreamReader:
                 <span class="wf-val v-down">−0.45</span>
               </div>
             </div>
-            <div class="wf-footer">
-              <span class="wf-math-formula">
-                Formula: \( f(x) = E[f(x)] + \sum_{i=1}^{M} \phi_i(x) = 0.124 + 12.66 = 0.998 \)
-              </span>
-            </div>
-          </div>
-
-          <!-- Right: Interactive Sensitivity Slider Experiment -->
-          <div class="shap-interactive-card">
-            <div class="sic-header">
-              <h3 class="sic-title">Interactive Sensitivity Sandbox</h3>
-              <p class="sic-desc">Drag the feature values below to watch the TreeSHAP attribution and anomaly score recompute live.</p>
-            </div>
-            <div class="sic-body">
-              <!-- Slider 1 -->
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span class="slider-name">flows_per_sec (Flow Rate)</span>
-                  <span class="slider-val" id="sliderFlowsVal">4,821</span>
-                </div>
-                <input type="range" class="custom-slider" id="sliderFlows" min="50" max="6000" step="50" value="4821">
-                <div class="slider-ticks">
-                  <span>Normal (100)</span>
-                  <span>Elevated (2,000)</span>
-                  <span>Attack (6,000)</span>
-                </div>
-              </div>
-
-              <!-- Slider 2 -->
-              <div class="slider-control-group">
-                <div class="slider-label-row">
-                  <span class="slider-name">syn_ratio (SYN Flags / Total Packets)</span>
-                  <span class="slider-val" id="sliderSynVal">0.98</span>
-                </div>
-                <input type="range" class="custom-slider" id="sliderSyn" min="0.01" max="1.00" step="0.01" value="0.98">
-                <div class="slider-ticks">
-                  <span>Web Browsing (0.05)</span>
-                  <span>Burst (0.50)</span>
-                  <span>SYN Flood (1.00)</span>
-                </div>
-              </div>
-
-              <!-- Computed Model Output Box -->
-              <div class="sic-output-box">
-                <div class="sic-output-row">
-                  <span>Dynamic Model Score:</span>
-                  <span class="sic-output-score" id="dynamicScoreVal">0.998</span>
-                </div>
-                <div class="sic-output-bar">
-                  <div class="sic-output-fill" id="dynamicScoreFill" style="width: 99.8%;"></div>
-                </div>
-                <div class="sic-verdict" id="dynamicVerdict">Verdict: CRITICAL THREAT — In-Kernel eBPF/XDP Drop Active</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+            </details>
     </section>
-    <section class="enterprise-soc-section" id="enterprise-soc">
-      <div class="container">
-        <div class="sec-header centered">
+    <section class="studio" id="enterprise-soc">
+      <header><h2>One rule, four gateways</h2><p>Broadcast a simulated block rule and follow it from IoTGuard to each connected site.</p></header>
 
-          <h2 class="sec-title">One view of your fleet.</h2>
-          <p class="sec-desc">Share a block rule across the simulated gateways or check the audit log for changes.</p>
-        </div>
-
-        <div class="soc-control-grid reveal">
-          <!-- Left: Live MITRE ATT&CK Tactic Matrix -->
-          <div class="soc-card mitre-matrix-card">
-            <div class="soc-card-header">
-              <div class="soc-card-title-group">
-                <span class="soc-card-badge">TACTIC MATRIX</span>
-                <h3 class="soc-card-title">MITRE ATT&amp;CK® Live Threat Heatmap</h3>
+      <div class="spread"><svg id="network" viewBox="0 0 480 370" aria-label="Four gateways linked to IoTGuard"></svg>
+      <div id="fleetNodesGrid"><div class="fleet-node-card"><span>01</span><div><b>Smart Home Gateway</b><small>CPU: 8.2% · RAM: 38MB · XDP Drops: 1,420</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>02</span><div><b>Factory Floor IIoT Edge</b><small>CPU: 14.5% · RAM: 44MB · XDP Drops: 2,890</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>03</span><div><b>Substation Industrial Grid</b><small>CPU: 6.1% · RAM: 36MB · XDP Drops: 511</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>04</span><div><b>Hospital IoT Medical VLAN</b><small>CPU: 9.8% · RAM: 42MB · XDP Drops: 0 (Zero False Drops)</small></div><span class="node-herd-status">Synced</span></div><button id="fleetBroadcastBtn">Broadcast block rule ↗</button></div></div>
+      <details><summary>Audit log</summary><div class="audit-chain-stream" id="auditChainStream">
+                <div class="audit-block verified">
+                  <div class="block-top">
+                    <span class="block-idx">BLOCK #0492</span>
+                    <span class="block-action">XDP_QUARANTINE_SYNC</span>
+                    <span class="block-status">VERIFIED</span>
+                  </div>
+                  <div class="block-hash"><code>Hash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></div>
+                  <div class="block-meta">Actor: Engine · Target: 192.168.1.104 · PrevHash: Linked ✓</div>
+                </div>
+                <div class="audit-block verified">
+                  <div class="block-top">
+                    <span class="block-idx">BLOCK #0491</span>
+                    <span class="block-action">HERD_IMMUNITY_BROADCAST</span>
+                    <span class="block-status">VERIFIED</span>
+                  </div>
+                  <div class="block-hash"><code>Hash: 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92</code></div>
+                  <div class="block-meta">Actor: SOC_ANALYST · Fleet: 4 Nodes Synced · PrevHash: Linked ✓</div>
+                </div>
+                <div class="audit-block verified">
+                  <div class="block-top">
+                    <span class="block-idx">BLOCK #0490</span>
+                    <span class="block-action">POLICY_UPDATE</span>
+                    <span class="block-status">VERIFIED</span>
+                  </div>
+                  <div class="block-hash"><code>Hash: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945</code></div>
+                  <div class="block-meta">Actor: ADMIN · Threshold: 0.90 (Conservative) · PrevHash: Linked ✓</div>
+                </div>
               </div>
-              <span class="live-status-pill green">● Active Sync</span>
-            </div>
-            <div class="soc-card-body">
-              <div class="mitre-tactic-grid">
+              <button id="verifyChainBtn">Verify chain</button><p id="auditVerificationResult"></p></details>
+      <details><summary>MITRE ATT&amp;CK activity</summary><div class="mitre-tactic-grid">
                 <div class="mitre-tactic-col">
                   <div class="tactic-header">TA0043 Recon</div>
                   <div class="tactic-cell active">T1046 Network Scan</div>
@@ -623,236 +456,20 @@ class FastCSVStreamReader:
                 <span class="legend-item"><span class="legend-dot active"></span> Monitored Technique</span>
                 <span class="legend-item"><span class="legend-dot idle"></span> Baseline Coverage</span>
               </div>
-            </div>
-          </div>
-
-          <!-- Right: Cryptographic SHA-256 Audit Ledger Live Verifier -->
-          <div class="soc-card audit-verifier-card">
-            <div class="soc-card-header">
-              <div class="soc-card-title-group">
-                <span class="soc-card-badge">NON-REPUDIATION</span>
-                <h3 class="soc-card-title">Cryptographic SHA-256 Audit Ledger</h3>
-              </div>
-              <button class="verify-chain-btn" id="verifyChainBtn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                Verify Hash Chain
-              </button>
-            </div>
-            <div class="soc-card-body">
-              <div class="audit-chain-stream" id="auditChainStream">
-                <div class="audit-block verified">
-                  <div class="block-top">
-                    <span class="block-idx">BLOCK #0492</span>
-                    <span class="block-action">XDP_QUARANTINE_SYNC</span>
-                    <span class="block-status">VERIFIED</span>
-                  </div>
-                  <div class="block-hash"><code>Hash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></div>
-                  <div class="block-meta">Actor: Engine · Target: 192.168.1.104 · PrevHash: Linked ✓</div>
-                </div>
-                <div class="audit-block verified">
-                  <div class="block-top">
-                    <span class="block-idx">BLOCK #0491</span>
-                    <span class="block-action">HERD_IMMUNITY_BROADCAST</span>
-                    <span class="block-status">VERIFIED</span>
-                  </div>
-                  <div class="block-hash"><code>Hash: 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92</code></div>
-                  <div class="block-meta">Actor: SOC_ANALYST · Fleet: 4 Nodes Synced · PrevHash: Linked ✓</div>
-                </div>
-                <div class="audit-block verified">
-                  <div class="block-top">
-                    <span class="block-idx">BLOCK #0490</span>
-                    <span class="block-action">POLICY_UPDATE</span>
-                    <span class="block-status">VERIFIED</span>
-                  </div>
-                  <div class="block-hash"><code>Hash: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945</code></div>
-                  <div class="block-meta">Actor: ADMIN · Threshold: 0.90 (Conservative) · PrevHash: Linked ✓</div>
-                </div>
-              </div>
-              <div class="audit-verification-status-bar" id="auditVerificationResult">
-                <span class="verified-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2L3 6v7q0 5 9 9 9-4 9-9V6zM8 12l3 3 5-6"/></svg></span>
-                <span>Cryptographic Chain Integrity: <strong>100% VALID (492/492 Blocks Unbroken)</strong></span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Distributed Fleet Remote Sensor Gateways -->
-        <div class="fleet-gateways-container reveal">
-          <div class="fleet-gateways-header">
-            <div>
-              <h4 class="fleet-title">Distributed Fleet Gateways (HMAC-SHA256 Signed Telemetry)</h4>
-              <p class="fleet-sub">Automated Global Herd Immunity: Severe attacker IP quarantines propagate instantly to all edge branch routers.</p>
-            </div>
-            <button class="fleet-quarantine-btn" id="fleetBroadcastBtn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              Simulate Fleet Herd Immunity Push
-            </button>
-          </div>
-
-          <div class="fleet-nodes-grid" id="fleetNodesGrid">
-            <div class="fleet-node-card">
-              <div class="fleet-node-top">
-                <span class="node-site">Smart Home Gateway</span>
-                <span class="node-status online">ONLINE</span>
-              </div>
-              <div class="node-id"><code>node_smart_home_01</code></div>
-              <div class="node-metrics">
-                <span>CPU: 8.2%</span>
-                <span>RAM: 38MB</span>
-                <span>XDP Drops: 1,420</span>
-              </div>
-              <div class="node-herd-status">Sync: Fleet Blocklist Active ✓</div>
-            </div>
-
-            <div class="fleet-node-card">
-              <div class="fleet-node-top">
-                <span class="node-site">Factory Floor IIoT Edge</span>
-                <span class="node-status online">ONLINE</span>
-              </div>
-              <div class="node-id"><code>node_factory_edge_04</code></div>
-              <div class="node-metrics">
-                <span>CPU: 14.5%</span>
-                <span>RAM: 44MB</span>
-                <span>XDP Drops: 2,890</span>
-              </div>
-              <div class="node-herd-status">Sync: Fleet Blocklist Active ✓</div>
-            </div>
-
-            <div class="fleet-node-card">
-              <div class="fleet-node-top">
-                <span class="node-site">Substation Industrial Grid</span>
-                <span class="node-status online">ONLINE</span>
-              </div>
-              <div class="node-id"><code>node_substation_grid_02</code></div>
-              <div class="node-metrics">
-                <span>CPU: 6.1%</span>
-                <span>RAM: 36MB</span>
-                <span>XDP Drops: 511</span>
-              </div>
-              <div class="node-herd-status">Sync: Fleet Blocklist Active ✓</div>
-            </div>
-
-            <div class="fleet-node-card">
-              <div class="fleet-node-top">
-                <span class="node-site">Hospital IoT Medical VLAN</span>
-                <span class="node-status online">ONLINE</span>
-              </div>
-              <div class="node-id"><code>node_hospital_vlan_07</code></div>
-              <div class="node-metrics">
-                <span>CPU: 9.8%</span>
-                <span>RAM: 42MB</span>
-                <span>XDP Drops: 0 (Zero False Drops)</span>
-              </div>
-              <div class="node-herd-status">Sync: Fleet Blocklist Active ✓</div>
-            </div>
-          </div>
-        </div>
-      </div>
+            </details>
     </section>
-    <section class="siem-section" id="siem-compliance">
-      <div class="container">
-        <div class="sec-header">
+    <section class="studio" id="siem-compliance">
+      <header><h2>Send alerts to your SIEM</h2><p>Choose an export format to inspect a sample event, or open the API specification.</p></header>
 
-          <h2 class="sec-title">Send alerts to your SIEM.</h2>
-          <p class="sec-desc">Native interoperability with Splunk, Microsoft Sentinel, IBM QRadar, and ArcSight via standardized RFC 5424 Syslog, CEF:0, and OASIS STIX 2.1.</p>
-        </div>
-
-        <div class="siem-tabs-container reveal">
-          <div class="siem-tab-bar">
-            <button class="siem-tab active" data-siem="cef">ArcSight CEF:0</button>
-            <button class="siem-tab" data-siem="syslog">RFC 5424 Syslog</button>
-            <button class="siem-tab" data-siem="stix">OASIS STIX 2.1</button>
-            <button class="siem-tab" data-siem="openapi">OpenAPI 3.1 &amp; Swagger</button>
-          </div>
-
-          <div class="siem-preview-box">
-            <pre class="siem-code-preview" id="siemCodePreview"><code>CEF:0|IoTGuard|Enterprise-IDS|4.0|T1498.001|DDoS SYN Flood|8|src=192.168.1.104 dst=10.0.0.1 proto=TCP act=XDP_DROP cat=DDoS-SYN cfp1=0.998 cs1=flows_per_sec (+7.37) cs2=syn_ratio (+4.01) rt=1762354921000</code></pre>
-          </div>
-        </div>
-
-        <!-- Regulatory Framework Badges -->
-        <div class="compliance-badges-grid reveal stagger">
-          <div class="compliance-card">
-            <div class="comp-badge-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h20M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 2q-9 10 0 20 9-10 0-20"/></svg></div>
-            <div class="comp-title">NIS2 Directive</div>
-            <div class="comp-desc">EU 2022/2555 Art. 21 incident prevention, rapid anomaly detection, and automated mitigation.</div>
-          </div>
-          <div class="compliance-card">
-            <div class="comp-badge-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2L3 6v7q0 5 9 9 9-4 9-9V6zM8 12l3 3 5-6"/></svg></div>
-            <div class="comp-title">EU Cyber Resilience Act</div>
-            <div class="comp-desc">Mandatory security requirements for hardware and connected IoT products across their lifecycle.</div>
-          </div>
-          <div class="compliance-card">
-            <div class="comp-badge-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>
-            <div class="comp-title">ISO/IEC 27001:2022</div>
-            <div class="comp-desc">Control A.8.16 (Monitoring activities) &amp; Control A.8.23 (Information leakage prevention).</div>
-          </div>
-          <div class="compliance-card">
-            <div class="comp-badge-icon"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2h10l4 4v16H5zM9 11h6m-6 5h6"/></svg></div>
-            <div class="comp-title">SOC 2 Type II Non-Repudiation</div>
-            <div class="comp-desc">Tamper-evident block-chained cryptographic audit trails supporting independent forensics.</div>
-          </div>
-        </div>
-      </div>
+      <div class="spread formats"><div><button class="siem-tab" data-siem="cef">ArcSight CEF <span>↗</span></button><button class="siem-tab" data-siem="syslog">Syslog <span>↗</span></button><button class="siem-tab" data-siem="stix">STIX 2.1 <span>↗</span></button><button class="siem-tab" data-siem="openapi">OpenAPI <span>↗</span></button></div>
+      <pre id="siemCodePreview"></pre></div>
+      <details><summary>Standards and reporting</summary><p><b>NIS2 Directive</b> EU 2022/2555 Art. 21 incident prevention, rapid anomaly detection, and automated mitigation.</p><p><b>EU Cyber Resilience Act</b> Mandatory security requirements for hardware and connected IoT products across their lifecycle.</p><p><b>ISO/IEC 27001:2022</b> Control A.8.16 (Monitoring activities) &amp; Control A.8.23 (Information leakage prevention).</p><p><b>SOC 2 Type II Non-Repudiation</b> Tamper-evident block-chained cryptographic audit trails supporting independent forensics.</p></details>
     </section>
-    <section id="cli">
-      <div class="container">
-        <div class="sec-header">
+    <section class="studio" id="cli">
+      <header><h2>IoTGuard terminal</h2><p>Select a command or type one below. This simulated console runs in your browser.</p></header>
 
-          <h2 class="sec-title">Explore the command line.</h2>
-          <p class="sec-desc">Test real commands against the simulated runtime. Explore system health, eBPF drop counters, cryptographic audit blocks, and fleet herd immunity.</p>
-        </div>
-
-        <div class="terminal reveal">
-          <div class="term-bar">
-            <div class="term-dots"><span></span><span></span><span></span></div>
-            <div class="term-tabs">
-              <button class="term-tab active" data-tab="cli">Console</button>
-              <button class="term-tab" data-tab="audit">SHA-256 Audit Ledger</button>
-              <button class="term-tab" data-tab="fleet">Fleet Status (4 Nodes)</button>
-              <button class="term-tab" data-tab="test">Pytest (293/293)</button>
-            </div>
-            <div class="term-title">iotguard-cli v4.0-enterprise</div>
-          </div>
-
-          <div class="term-body" id="termBodyContainer">
-            <div class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">iotguard status</span></div>
-            <div class="t-output">[IoTGuard Enterprise v4.0 Status]
-Status:        OPERATIONAL (All 5 pipeline stages armed)
-Driver:        In-Kernel eBPF/XDP (&lt;1µs NIC Drop) + nftables fallback
-Storage:       SQLite WAL Engine (iotguard_enterprise.db) · Connection Pool Active
-Audit Ledger:  SHA-256 Hash Chain: VERIFIED (492 entries, 0 broken links)
-Fleet Plane:   HMAC-SHA256 Authenticated · 4/4 Gateways Synced
-SLA Telemetry: MTTD = 14.2 ms [MET] | MTTR = 3.8 ms [MET] | Immunity = 98.4%
-Test Suite:    22 Suites · 293 / 293 passing (100% pass rate in 13.8s)</div>
-            <div id="cliOutput"></div>
-            <div class="t-input-row">
-              <span class="t-prompt">$</span>
-              <input type="text" class="t-input" id="cliInput" placeholder="Type a command (try 'status', 'fleet', 'audit', 'test', 'help')..." autocomplete="off"
-                spellcheck="false">
-            </div>
-          </div>
-
-          <div class="term-cmds">
-            <span class="term-cmds-label">Commands</span>
-            <button class="cmd-chip" data-cmd="status">status</button>
-            <button class="cmd-chip" data-cmd="simulate">simulate</button>
-            <button class="cmd-chip" data-cmd="fleet">fleet</button>
-            <button class="cmd-chip" data-cmd="audit">audit</button>
-            <button class="cmd-chip" data-cmd="test">test (293)</button>
-            <button class="cmd-chip" data-cmd="mitre">mitre</button>
-            <button class="cmd-chip" data-cmd="ebpf">ebpf</button>
-            <button class="cmd-chip" data-cmd="clear">clear</button>
-            <button class="cmd-chip" data-cmd="help">help</button>
-          </div>
-        </div>
-      </div>
+      <div class="console-layout"><div class="commands"><button class="cmd-chip" data-cmd="status">status</button><button class="cmd-chip" data-cmd="simulate">simulate</button><button class="cmd-chip" data-cmd="fleet">fleet</button><button class="cmd-chip" data-cmd="audit">audit</button><button class="cmd-chip" data-cmd="test">test</button><button class="cmd-chip" data-cmd="mitre">mitre</button><button class="cmd-chip" data-cmd="ebpf">ebpf</button><button class="cmd-chip" data-cmd="clear">clear</button><button class="cmd-chip" data-cmd="help">help</button></div>
+      <div id="termBodyContainer"><div id="cliOutput"></div><label class="prompt">$ iotguard <input id="cliInput" aria-label="Command" autocomplete="off" spellcheck="false" placeholder="Type help"></label></div></div>
     </section>
     </div>
     <section id="benchmarks">

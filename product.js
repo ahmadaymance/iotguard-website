@@ -149,36 +149,19 @@
     if(edge)el.querySelector('.drift').append(edge);
   });
   const poses=[[0,233,314,492],[0,124,310,494],[0,115,188,467]];
-  let active=-1, pending=false, position, lastTime=0;
-  function paint(now) {
-    pending=false;
-
-    const target=selectedLayer;
-    const dt=Math.min(60,now-lastTime);
-    lastTime=now;
-    if(position===undefined || reduced.matches || Math.abs(target-position)<.0005){
-      position=target;
-    }else{
-      position+=(target-position)*(1-Math.exp(-dt/88));
-      follow();
-    }
-    const progress=position;
-    const index=Math.round(progress);
-    if(index!==active){
-      active=index;
-      steps.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
-      chapters.forEach((a,i)=>a.classList.toggle('current',i===active));
-      levels.forEach((el,i)=>el.classList.toggle('selected',i===active));
-    }
-    const from=Math.min(1,Math.floor(progress));
-    const fraction=progress-from;
-    const heights=levels.map((el,i)=>{
-      const t=Math.max(0,Math.min(1,(fraction-.05*i)/.85));
-      const eased=t*t*(3-2*t);
-      const lift=reduced.matches?poses[index][i]:poses[from][i]+(poses[from+1][i]-poses[from][i])*eased;
+  // Interpolate from the displayed pose, including when a hover interrupts a move.
+  let heights=[...poses[0]], origin=heights, started, frame, selected=0;
+  function paint(now){
+    started ??=now;
+    const progress=reduced.matches?1:Math.min(1,(now-started)/1350);
+    heights=levels.map((el,i)=>{
+      const t=Math.max(0,Math.min(1,(progress-.035*i)/.895));
+      const ease=t*t*t*(10+t*(-15+6*t));
+      const lift=origin[i]+(poses[selected][i]-origin[i])*ease;
       el.style.transform='translateY(-'+lift+'px)';
       return lift;
     });
+    if(progress<1)frame=requestAnimationFrame(paint);
     buses.forEach((paths,i)=>{
       const gap=heights[i+1]-heights[i];
       paths.forEach(path=>{
@@ -188,16 +171,74 @@
       });
     });
   }
-  function follow(){
-    if(!pending){pending=true;requestAnimationFrame(paint)}
+  function selectLayer(i){
+    selected=i;
+    origin=heights;
+    started=null;
+    cancelAnimationFrame(frame);
+    steps.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    chapters.forEach((a,j)=>a.classList.toggle('current',i===j));
+    levels.forEach((el,j)=>el.classList.toggle('selected',i===j));
+    frame=requestAnimationFrame(paint);
   }
-  reduced.addEventListener('change',follow);
-  let selectedLayer=0;
-  cycle($('.pinned'),steps,i=>{
-    selectedLayer=i;
-    follow();
-  },6500);
-  follow();
+  paint(0);
+  cycle($('.pinned'),steps,selectLayer,6500);
+
+  // Render the traffic samples as a scrolling, continuous signal.
+  const scope=$('#scope');
+  scope.innerHTML=repeat(5,i=>'<path stroke="#30322e" d="M0 '+(5+i*50)+'h1000"/>')+
+    '<path id="signal" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+  const signal=$('#signal');
+  let phase=0, mode=0, visible=false, last=0, loop;
+  function draw(now){
+    if(!reduced.matches)phase+=Math.min(50,now-last)*.004;
+    last=now;
+    let d='';
+    for(let x=0;x<=1000;x+=2){
+      const t=x*.026+phase;
+      const burst=Math.pow(Math.max(0,Math.cos(t*.6)),10);
+      const amplitude=[15,67,15+burst*60][mode];
+      const y=105+amplitude*(Math.sin(t)+.26*Math.sin(3*t)+.13*Math.cos(13*t)) + 8*Math.sin(t*.47);
+      d+=(x?'L':'M')+x+' '+y.toFixed(1);
+    }
+    signal.setAttribute('d',d);
+    if(visible&&!reduced.matches&&!document.hidden)loop=requestAnimationFrame(draw);
+  }
+  function redraw(){cancelAnimationFrame(loop);draw(performance.now())}
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;redraw()}).observe(scope);
+  reduced.addEventListener('change',redraw);
+  document.addEventListener('visibilitychange',redraw);
+  cycle($('#monitor'),all('.patterns button'),i=>{
+    mode=i;
+    all('.patterns button').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+    $('#rate').textContent=['1,240','5,120','1,890'][i];
+    const entry=['MQTT · 192.168.1.45 · Pass','TCP SYN · 192.168.1.104 · Drop','TCP · 192.168.1.189 · Filter'][i];
+    $('#packetLog').innerHTML=['CoAP · 192.168.1.72 · Pass',entry,'MQTT · 192.168.1.16 · Pass'].map(row=>'<p>'+row+'</p>').join('');
+    signal.style.stroke=[lime,'#ff8064','#ffd66b'][i];
+    $('#trafficResult').textContent=['Allowed · Routine sensor updates pass through the gateway.','Blocked · IoTGuard drops the flood at the network driver.','Filtered · Repeated connection attempts across ports trigger a filter.'][i];
+    redraw();
+  },7000);
+
+  $('#scale').innerHTML=repeat(80,i=>'<line x1="220" y1="14" x2="220" y2="48" transform="rotate('+(-90+i*180/79)+' 220 220)"/>');
+  $('#network').innerHTML='<g transform="translate(240 195)" stroke="#d3f312" stroke-width="1">'+
+    repeat(4,i=>{
+      const x=i%2?165:-165,y=i<2?-105:105;
+      return '<path class="route" d="M0 0L'+x+' '+y+'"/><g transform="translate('+x+' '+y+')">'+
+        repeat(3,k=>box(-28,-28,k*14,56,56,12,black,true)+box(15,28,k*14+3,7,1,5,lime,true))+
+        '<text y="55" text-anchor="middle" stroke="none" fill="white" font-family="monospace">0'+(i+1)+'</text></g>';
+    })+'<g transform="scale(.64)">'+shield(true).replaceAll('mesh','hub')+'</g></g>';
+  $('#fleetBroadcastBtn').addEventListener('click',()=>{
+    if(!reduced.matches)all('.route').forEach(el=>el.animate([{strokeWidth:7,stroke:'white'},{strokeWidth:1,stroke:lime}],{duration:1050}));
+  });
+  document.addEventListener('DOMContentLoaded',()=>{
+    all('.siem-tab').forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        if(!reduced.matches)$('#siemCodePreview').animate([{opacity:.1,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:400});
+      });
+    });
+    $('.siem-tab').click();
+    $('.commands button').click();
+  });
 
   const runs=all('.runs button');
   const outcomes=['Flood blocked','Botnet blocked','Scan filtered','Traffic allowed'];

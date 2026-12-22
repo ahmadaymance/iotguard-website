@@ -306,3 +306,91 @@ html.motion-off{
 @media(max-width:440px){.nav-cta span{display:none}.nav-inner,.nav-actions{gap:4px}.nav-cta{padding:8px}}
 html.motion-off{scroll-behavior:auto}
 html.motion-off *{animation-play-state:paused!important}
+
+/* Continuous illustration motion */
+#wire .symbol{transition:transform .94s cubic-bezier(.22,.65,.25,1),opacity .52s}
+#wire .symbol[data-on=false]{transform:translateY(22px) scale(.92)}
+#wire .symbol[data-on=true]{transition-delay:.18s}
+#wire .hovering{animation:orbit 7s ease-in-out infinite}
+@keyframes orbit{0%,100%{transform:translate(-3px,1px)}50%{transform:translate(4px,-16px)}}
+#stack .drift{animation-duration:6s;animation-delay:calc(var(--level)*-1.15s)}
+#stack .layer{filter:none}
+#stack .indicator{transition:opacity .85s}
+.story .chapters article{transition:opacity .44s,visibility .44s,transform .65s var(--ease)}
+.story .chapters article.current{transition-delay:.32s}
+.story .chapters article.current :is(h3,p,a){animation:none}
+#wire .pulse{animation-duration:1.8s}
+#wire .symbol:last-child .pulse{animation:sync-path 1.4s linear infinite}
+@keyframes sync-path{to{stroke-dashoffset:40}}
+/* Product demonstrations */
+.studio header,.spread,.console-layout{display:grid;grid-template-columns:1.08fr 1fr;gap:6vw;align-items:center}
+.studio header{margin:12px 0 54px}
+.studio h2{font:480 clamp(34px,3.8vw,72px)/1.03 var(--font);letter-spacing:-.065em;text-wrap:balance}
+.studio p{font:400 clamp(16px,1.28vw,21px)/1.45 var(--font);color:#c2c4bd;letter-spacing:-.02em}
+.studio details{border-top:1px solid #454642;margin-top:38px;padding-top:18px;background:none!important;box-shadow:none!important;border-radius:0!important}
+.studio summary{cursor:pointer;font:15px var(--mono);color:var(--accent)}
+.studio details[open] summary{margin-bottom:20px}
+.studio details p{margin:16px 0}
+.studio button{color:white;font:500 15px var(--mono);transition:color .3s,transform .4s}
+.studio button:hover{color:var(--accent)}
+.scope-top,.patterns{display:flex;align-items:baseline;justify-content:space-between;font:14px var(--mono)}
+.scope-top strong,.meter strong{font:420 clamp(58px,7.5vw,120px)/1 var(--font);letter-spacing:-.07em}
+#scope{width:100%;height:clamp(170px,18vw,280px);display:block;margin:22px 0}
+.patterns{justify-content:flex-start;gap:4vw}
+.patterns button{padding:12px 0;border-bottom:1px solid transparent}
+.patterns button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+#trafficResult{margin-top:22px}
+.meter{position:relative;text-align:center}
+#scale{display:block;width:100%;stroke:#282a25;stroke-width:4}
+#scale line{transition:stroke .32s}
+#scale .lit{stroke:var(--accent)}
+.meter strong{position:absolute;inset:48% 0 auto;font-size:clamp(40px,5.8vw,95px)}
+#dynamicVerdict{display:block;font:16px var(--mono);color:var(--accent)}
+.tuning label{display:block;font-size:20px;margin-bottom:34px}
+.tuning output{float:right;color:var(--accent);font-family:var(--mono)}
+.tuning input{display:block;width:100%;accent-color:var(--accent);margin-top:20px;cursor:pointer}
+#network{width:100%}
+.route{stroke-dasharray:6 9;animation:transmit 1.8s linear infinite}
+@keyframes transmit{to{stroke-dashoffset:-90}}
+#fleetNodesGrid .fleet-node-card{border:0;border-top:1px solid #41433e;border-radius:0;background:none;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:20px 0;color:#ddd;transform:none}
+#fleetNodesGrid b{font:500 18px var(--font)}
+#fleetNodesGrid small{display:block;margin-top:6px;color:#aaa;font:12px var(--mono)}
+#fleetNodesGrid .node-herd-status{border:none;background:none;padding:0;margin:0;color:var(--accent);font:12px var(--mono)}
+#verifyChainBtn,#fleetBroadcastBtn{background:var(--accent);color:black;padding:14px 20px;margin-top:14px}
+.formats{grid-template-columns:1fr 1.4fr}
+.formats .siem-tab{display:flex;justify-content:space-between;width:100%;background:none!important;border:none;border-bottom:1px solid #333!important;padding:20px 0;font:450 clamp(24px,2.6vw,50px)/1 var(--font);letter-spacing:-.05em;color:#aaa}
+.formats .siem-tab.active{color:var(--accent)}
+.formats button span{transition:transform .35s}
+.formats button.active span{transform:rotate(45deg)}
+#siemCodePreview,#termBodyContainer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:410px;overflow:auto;font:15px/1.7 var(--mono);color:#e3e6dd;min-width:0;scrollbar-color:#666 transparent}
+#siemCodePreview{color:var(--accent)}
+.console-layout{grid-template-columns:1fr 3fr;align-items:start}
+.commands{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.commands .cmd-chip{background:none;border:0;border-top:1px solid #444;padding:15px 0;text-align:left;border-radius:0}
+.commands .cmd-chip:hover{transform:translateX(4px)}
+#termBodyContainer{height:350px;white-space:normal;border-left:1px solid #444;padding-left:3vw}
+#cliOutput>div{animation:enter .5s var(--ease)}
+#cliOutput :is(.t-output,.t-cmd){font:inherit;white-space:pre-wrap;color:#e3e6dd}
+.prompt{display:flex;gap:8px;color:var(--accent)}
+#cliInput{flex:1;min-width:0;background:none;color:white;border:0;font:inherit;caret-color:var(--accent)}
+@media(max-width:820px){
+  .studio header,.spread,.console-layout{grid-template-columns:minmax(0,1fr);gap:24px}
+  .studio header{margin-bottom:32px}
+  .scope-top{flex-wrap:wrap;gap:16px}
+  .patterns button,.scope-top{font-size:12px}
+  .meter,#network{width:min(100%,380px);margin:auto}
+  .meter strong{font-size:clamp(42px,12vw,66px)}
+  .commands{grid-template-columns:repeat(3,1fr)}
+  #termBodyContainer{border:0;padding:0}
+  #siemCodePreview,#termBodyContainer{font-size:13px}
+  #fleetNodesGrid .fleet-node-card{gap:8px}
+}
+#packetLog p{font:14px var(--mono);border-top:1px solid #333;padding:14px 0;margin:0}
+#wire svg{animation:wire-breathe 9s ease-in-out infinite}
+@keyframes wire-breathe{50%{transform:translateY(-5px) scale(1.025)}}
+#stack svg{animation:stack-breathe 10s ease-in-out infinite}
+@keyframes stack-breathe{50%{transform:translateY(-6px) scale(1.018)}}
+@media(min-width:721px){
+  .benefits{grid-auto-rows:minmax(215px,auto);grid-template-rows:repeat(3,minmax(215px,1fr))}
+  .benefits article{padding-block:20px}
+}
