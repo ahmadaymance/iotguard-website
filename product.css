@@ -395,5 +395,8 @@ html.motion-off *{animation-play-state:paused!important}
   .benefits article{padding-block:20px}
 }
 .demo-stage{display:flow-root;overflow:clip}
+.lab .demo-nav a{position:relative}
+.demo-progress{position:absolute;left:0;right:0;bottom:-7px;height:3px;background:var(--accent);transform-origin:left;pointer-events:none}
+@media(max-width:800px){.lab .demo-nav{row-gap:7px}}
 .demo-stage section[hidden]{display:none}
 .lab .demo-nav a{transition:color .32s,background-color .32s,border-color .32s}

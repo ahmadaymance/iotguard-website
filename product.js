@@ -278,20 +278,36 @@
   stage.className='demo-stage';
   panels[0].before(stage);
   stage.append(...panels);
-  let current=0, timer, hoverTimer, inView=false, hovering=false, touching=false;
+  const progressBar=document.createElement('span');
+  progressBar.className='demo-progress';
+  progressBar.setAttribute('aria-hidden','true');
+  let current=-1, timer, hoverTimer, inView=false, hovering=false, touching=false;
   let resizeAnimation, entrance;
   function scheduleDemo(){
-    clearTimeout(timer);
     const focus=document.activeElement;
     const interacting=lab.contains(focus) &&
       focus.matches('input,textarea,select,[contenteditable],:focus-visible');
-    if(!inView || hovering || touching || interacting || reduced.matches || document.hidden)return;
-    timer=setTimeout(()=>showDemo(links[(current+1)%links.length].hash),10000);
+    if(!inView || hovering || touching || interacting || reduced.matches || document.hidden){
+      timer.pause();
+    }else{
+      timer.play();
+    }
   }
   function showDemo(hash) {
     const selected=panels.find(p=>'#'+p.id===hash);
     if(!selected)return;
-    current=links.findIndex(link=>link.hash===hash);
+    const next=links.findIndex(link=>link.hash===hash);
+    if(current!==next){
+      current=next;
+      timer?.cancel();
+      links[current].append(progressBar);
+      // Use the fill animation itself as the clock so pauses preserve elapsed time.
+      timer=progressBar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+        {duration:3000,easing:'linear',fill:'both'});
+      timer.onfinish=event=>{
+        if(event.target===timer)showDemo(links[(current+1)%links.length].hash);
+      };
+    }
     const animate=selected.hidden && inView && !reduced.matches;
     const before=animate ? stage.getBoundingClientRect().height : 0;
     if(selected.hidden){
