@@ -82,77 +82,11 @@
   const icons=[scanner,shield(true),fleet];
   $('#wire').innerHTML=`<svg viewBox="-220 -365 440 490" stroke="${accent}" stroke-width=".85" stroke-linejoin="round">${board(true)}${chip(true)}${pins}<g transform="translate(0 -215)"><g class="hovering">${icons.map((icon,i)=>`<g class="symbol" data-on="${i===0}">${icon}</g>`).join("")}</g></g></svg>`;
   const benefits=all('.benefits button');
-  function progressClock(advance){
-    const bar=document.createElement('span');
-    bar.className='demo-progress';
-    bar.setAttribute('aria-hidden','true');
-    let animation;
-    return target=>{
-      animation?.cancel();
-      target.append(bar);
-      animation=bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
-        {duration:3000,easing:'linear',fill:'both'});
-      animation.onfinish=event=>{
-        if(event.target===animation)advance();
-      };
-      return animation;
-    };
+  function choices(items,show){
+    items.forEach((item,i)=>item.addEventListener('click',e=>{if(e.isTrusted)show(i)}));
+    show(0);
   }
-  function cycle(root,items,show,interval){
-    const advance=()=>choose((current+1)%items.length);
-    const clock=interval==null ? progressClock(advance) : null;
-    let overSection=false;
-    if(clock){
-      root.addEventListener('pointerenter',e=>{
-        if(e.pointerType==='mouse'){overSection=true;schedule()}
-      });
-      root.addEventListener('pointerleave',()=>{overSection=false;schedule()});
-    }
-    let current=0,timer,inside=false,hover=false,focused=false;
-    function schedule(){
-      if(clock){
-        if(inside && !hover && !overSection && !focused && !document.hidden && !reduced.matches)timer.play();
-        else timer.pause();
-        return;
-      }
-      clearTimeout(timer);
-      if(inside && !hover && !focused && !document.hidden && !reduced.matches){
-        timer=setTimeout(advance,interval);
-      }
-    }
-    function choose(i){
-      if(clock && timer && current===i){schedule();return}
-      current=i;
-      show(i);
-      if(clock)timer=clock(items[i]);
-      schedule();
-    }
-    items.forEach((item,i)=>{
-      item.addEventListener('pointermove',e=>{
-        if(e.pointerType!=='mouse' || hover && current===i)return;
-        hover=true;
-        choose(i);
-      });
-      item.addEventListener('pointerleave',()=>{hover=false;schedule()});
-      item.addEventListener('focusin',e=>{
-        if(e.target.matches(':focus-visible')){focused=true;choose(i)}
-      });
-      item.addEventListener('focusout',()=>{focused=false;schedule()});
-      item.addEventListener('click',e=>{if(e.isTrusted)choose(i)});
-    });
-    const reading=root.querySelector('.decision') || root.querySelector(':scope > .chapters');
-    if(reading){
-      reading.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule()}});
-      reading.addEventListener('pointerleave',()=>{hover=false;schedule()});
-      reading.addEventListener('focusin',()=>{focused=true;schedule()});
-      reading.addEventListener('focusout',()=>{focused=false;schedule()});
-    }
-    new IntersectionObserver(([entry])=>{inside=entry.isIntersecting;schedule()} ).observe(root);
-    document.addEventListener('visibilitychange',schedule);
-    reduced.addEventListener('change',schedule);
-    choose(0);
-  }
-  cycle($('#features'),all('.benefits article'),i=>{
+  choices(all('.benefits article'),i=>{
     benefits.forEach((b,j)=>b.setAttribute('aria-expanded',String(i===j)));
     all('.symbol').forEach((el,j)=>el.dataset.on=String(i===j));
     $('#wire').style.setProperty('--speed',[1.6,.55,1.1][i]+'s');
@@ -171,7 +105,7 @@
   }
   const layers=[board()+racks,board()+processors,board()+chip(),shield(false)].map((g,i)=>
     '<g class="drift" style="--level:'+i+'">'+g+(i<3?linksAbove(i):'')+'</g>');
-  $('#stack').innerHTML=`<svg viewBox="-255 -630 510 780" stroke="#171817" stroke-width=".68" stroke-linejoin="round">${layers.map((g,i)=>'<g class="layer" data-level="'+i+'">'+g+(i===3?'':'<path class="indicator" d="M-200 -9L0 101 200 -9V0L0 110 -200 0Z" fill="'+accent+'"/>')+'</g>').join('')}</svg>`;
+  $('#stack').innerHTML=`<svg viewBox="-255 -630 510 780" stroke="#171817" stroke-width=".68" stroke-linejoin="round">${layers.map((g,i)=>'<g class="layer" data-level="'+i+'">'+g+(i===3?'':'<path class="indicator" d="M-200 -9L0 101 200 -9V0L0 110 -200 0Z" fill="'+accent+'"/><path class="wave" d="M-200 -9L0 -119 200 -9 0 101Z" fill="none" stroke="'+accent+'"/>')+'</g>').join('')}</svg>`;
   const chapters=all('.chapters article'), steps=all('.steps button');
 
   const levels=all('.layer');
@@ -181,21 +115,57 @@
     if(edge)el.querySelector('.drift').append(edge);
   });
   const poses=[[0,233,314,492],[0,124,310,494],[0,115,188,467]];
-  // Interpolate from the displayed pose, including when a hover interrupts a move.
+  // Interpolate from the displayed pose, including when a click interrupts a move.
   let heights=[...poses[0]], origin=heights, started, frame, selected=0;
+  // Camera shots over the pinned scroll: position, zoom, height in focus, how far open.
+  const shots=[[0,.86,-130,0],[.15,1,-240,1],[.26,1.42,-40,1],[.4,1.42,-40,1],[.5,1.45,-130,1],
+    [.66,1.45,-130,1],[.76,1.25,-300,1],[.88,1.25,-300,1],[1,1.05,-140,0]];
+  const closed=[0,88,132,262], story=$('.story'), pinned=$('.pinned'), model=$('#stack'), giant=$('.giant'), words=all('.giant span');
+  let open=1;
+  const travel=()=>story.offsetHeight-pinned.offsetHeight;
+  function film(){
+    if(reduced.matches){
+      open=1;
+      model.style.transform='';
+      pose();
+      return;
+    }
+    const box=story.getBoundingClientRect();
+    if(box.bottom<0 || box.top>innerHeight)return;
+    const at=Math.max(0,Math.min(1,-box.top/travel()));
+    const next=Math.max(1,shots.findIndex(shot=>shot[0]>=at));
+    const [from,to]=[shots[next-1],shots[next]];
+    const t=(at-from[0])/(to[0]-from[0]), ease=t*t*(3-2*t);
+    const [,zoom,focus,opened]=from.map((v,i)=>v+(to[i]-v)*ease);
+    const small=innerWidth<=720, scale=small?1+(zoom-1)*.4:zoom;
+    open=opened;
+    model.style.transform='translateX('+(small?0:Math.max(0,scale-1)*22)+'vw) scale('+scale+') translateY('+
+      -(focus+240)*model.offsetHeight/780+'px)';
+    // Hold each giant word behind its own chapter and slide between them.
+    const slide=(a,b)=>{const t=Math.max(0,Math.min(1,(at-a)/(b-a)));return t*t*(3-2*t)};
+    const word=slide(.38,.5)+slide(.65,.77), [a,b]=[words[Math.floor(word)],words[Math.ceil(word)]];
+    const centre=el=>el.offsetLeft+el.offsetWidth/2;
+    giant.style.transform='translateX('+(innerWidth/2-centre(a)-(centre(b)-centre(a))*(word%1)-at*60)+'px)';
+    const step=at<.44?0:at<.71?1:2;
+    if(step!==selected)selectLayer(step);
+    pose();
+  }
   function paint(now){
     started ??=now;
     const progress=reduced.matches?1:Math.min(1,(now-started)/1350);
     heights=levels.map((el,i)=>{
       const t=Math.max(0,Math.min(1,(progress-.035*i)/.895));
       const ease=t*t*t*(10+t*(-15+6*t));
-      const lift=origin[i]+(poses[selected][i]-origin[i])*ease;
-      el.style.transform='translateY(-'+lift+'px)';
-      return lift;
+      return origin[i]+(poses[selected][i]-origin[i])*ease;
     });
     if(progress<1)frame=requestAnimationFrame(paint);
+    pose();
+  }
+  function pose(){
+    const shown=heights.map((h,i)=>closed[i]+(h-closed[i])*open);
+    levels.forEach((el,i)=>el.style.transform='translateY(-'+shown[i]+'px)');
     buses.forEach((paths,i)=>{
-      const gap=heights[i+1]-heights[i];
+      const gap=shown[i+1]-shown[i];
       paths.forEach(path=>{
         const [x,y]=path.getAttribute('d').slice(1).split('V')[0].split(' ');
         const end=i===2 ? 77-gap : 56-Math.abs(Number(x))*.55-gap;
@@ -214,7 +184,42 @@
     frame=requestAnimationFrame(paint);
   }
   paint(0);
-  cycle($('.story'),steps,selectLayer);
+  selectLayer(0);
+  steps.forEach((step,i)=>step.addEventListener('click',()=>{
+    if(reduced.matches)selectLayer(i);
+    else scrollTo({top:scrollY+story.getBoundingClientRect().top+[.33,.58,.82][i]*travel(),behavior:'smooth'});
+  }));
+  addEventListener('scroll',film,{passive:true});
+  addEventListener('resize',film);
+  reduced.addEventListener('change',film);
+  film();
+
+  // Packet ribbon: drifts on its own and surges with the scroll.
+  const ribbon=$('#ribbon');
+  const log=[['MQTT 192.168.1.45',1],['TCP SYN 192.168.1.104',0],['CoAP 192.168.1.72',1],['Telnet 192.168.1.66',0],
+    ['HTTPS 192.168.1.20',1],['Port scan 192.168.1.189',0]];
+  ribbon.innerHTML=repeat(2,row=>{
+    const items=[...log.slice(row*3),...log.slice(0,row*3)].map(([text,ok])=>'<span class="'+(ok?'pass':'drop')+'">'+text+'</span>').join('');
+    return '<div class="row"><div>'+items+'</div><div>'+items+'</div></div>';
+  });
+  const rows=all('#ribbon .row');
+  let ribbonAt=0, speed=0, lastScroll=scrollY, lastTime=0, ribbonFrame, ribbonVisible=false;
+  function drift(now){
+    const dt=Math.min(50,now-lastTime);
+    lastTime=now;
+    speed+=((scrollY-lastScroll)-speed)*.12;
+    lastScroll=scrollY;
+    ribbonAt=(ribbonAt+dt*.0022+speed*.035+50)%50;
+    rows.forEach((row,i)=>row.style.transform='translateX('+(i?ribbonAt-50:-ribbonAt)+'%) skewX('+Math.max(-14,Math.min(14,-speed*.35))+'deg)');
+    ribbonFrame=requestAnimationFrame(drift);
+  }
+  function runRibbon(){
+    cancelAnimationFrame(ribbonFrame);
+    lastScroll=scrollY;
+    if(ribbonVisible && !reduced.matches)ribbonFrame=requestAnimationFrame(drift);
+  }
+  new IntersectionObserver(([entry])=>{ribbonVisible=entry.isIntersecting;runRibbon()}).observe(ribbon);
+  reduced.addEventListener('change',runRibbon);
 
   // Render the traffic samples as a scrolling, continuous signal.
   const scope=$('#scope');
@@ -240,16 +245,16 @@
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;redraw()}).observe(scope);
   reduced.addEventListener('change',redraw);
   document.addEventListener('visibilitychange',redraw);
-  cycle($('#monitor'),all('.patterns button'),i=>{
+  choices(all('.patterns button'),i=>{
     mode=i;
     all('.patterns button').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
     $('#rate').textContent=['1,240','5,120','1,890'][i];
-    const entry=['MQTT · 192.168.1.45 · Pass','TCP SYN · 192.168.1.104 · Drop','TCP · 192.168.1.189 · Filter'][i];
+    const entry=['MQTT · 192.168.1.45 · Pass','TCP SYN · 192.168.1.104 · Drop','TCP · 192.168.1.189 · Drop'][i];
     $('#packetLog').innerHTML=['CoAP · 192.168.1.72 · Pass',entry,'MQTT · 192.168.1.16 · Pass'].map(row=>'<p>'+row+'</p>').join('');
     signal.style.stroke=[accent,'#ff8064','#ffd66b'][i];
-    $('#trafficResult').textContent=['Allowed · Routine sensor updates pass through the gateway.','Blocked · IoTGuard drops the flood at the network driver.','Filtered · Repeated connection attempts across ports trigger a filter.'][i];
+    $('#trafficResult').textContent=['Allowed · Routine sensor updates pass through the gateway.','Blocked · IoTGuard drops the flood at the network driver.','Blocked · Repeated connection attempts across ports get the source blocked.'][i];
     redraw();
-  },7000);
+  });
 
   $('#scale').innerHTML=repeat(80,i=>'<line x1="220" y1="14" x2="220" y2="48" transform="rotate('+(-90+i*180/79)+' 220 220)"/>');
   $('#network').innerHTML='<g transform="translate(240 195)" stroke="var(--accent)" stroke-width="1">'+
@@ -273,7 +278,7 @@
   });
 
   const runs=all('.runs button');
-  const outcomes=['Flood blocked','Botnet blocked','Scan filtered','Traffic allowed'];
+  const outcomes=['Flood blocked','Botnet blocked','Scan blocked','Traffic allowed'];
   const art=$('#flowArt');
   const routes=repeat(9,i=>{
     const y=42+i*31;
@@ -281,22 +286,66 @@
     const exit='M320 '+(145+i*5)+' Q420 '+(145+i*5)+' 465 '+y+' H600';
     return '<g style="--i:'+i+'"><path d="'+path+'"/><path class="incoming" d="'+path+'"/><path d="'+exit+'"/><path class="outgoing" d="'+exit+'"/></g>';
   });
-  art.innerHTML=routes+'<g transform="translate(300 173) scale(.78)" stroke="var(--accent)">'+shield(true).replaceAll('mesh','flowMesh')+'</g>';
+  const impacts=repeat(9,i=>'<g class="impact" style="--i:'+i+'" transform="translate('+(238+Math.abs(i-4)*2)+' '+(96+i*18)+')"><circle r="13"/><path d="M-4 -4L-17 -11M-6 0H-21M-4 4L-17 11"/></g>');
+  art.innerHTML=routes+'<g transform="translate(300 173)" stroke="var(--accent)"><g id="guard"><g transform="scale(.78)">'+shield(true).replaceAll('mesh','flowMesh')+'</g></g></g>'+impacts;
+  const score=$('#simScoreVal'), experiment=$('.experiment');
+  let counting;
+  function countScore(){
+    cancelAnimationFrame(counting);
+    const target=Number(score.textContent), began=performance.now();
+    (function step(now){
+      const t=Math.min(1,Math.max(0,now-began)/900);
+      score.textContent=(target*(1-(1-t)**4)).toFixed(3);
+      if(t<1)counting=requestAnimationFrame(step);
+    })(began);
+  }
   const decision=$('.decision');
-  all('.decision details').forEach(row=>{
-    function expand(){
-      all('.decision details').forEach(d=>d.open=d===row);
-    }
-    row.onpointerenter=e=>{if(e.pointerType==='mouse')expand()};
-    row.querySelector('summary').onclick=e=>{e.preventDefault();expand()};
-  });
-  document.addEventListener('DOMContentLoaded',()=>cycle($('#simulator'),runs,i=>{
+  document.addEventListener('DOMContentLoaded',()=>choices(runs,i=>{
     runs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
     runs[i].dispatchEvent(new Event('click'));
     art.dataset.pattern=runs[i].dataset.scenario;
     $('#decisionTitle').textContent=outcomes[i];
-    if(!reduced.matches)decision.animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:460});
-  },7200));
+    experiment.dataset.verdict=runs[i].dataset.scenario==='benign'?'allowed':'blocked';
+    if(reduced.matches)return;
+    // The verdict colour floods out from the shield, then the result wipes over it.
+    decision.animate([{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 100%)',offset:.22},{clipPath:'inset(0)'}],{duration:760,easing:'cubic-bezier(.7,0,.15,1)'});
+    $('#guard').animate([{transform:'scale(1.22)'},{transform:'scale(.95)',offset:.45},{transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.8,.3,1)'});
+    countScore();
+  }));
+
+  // Replay every recorded attack, read from the results table. Red comes in, blue is caught.
+  const days=$('#days');
+  let order=0;
+  days.innerHTML=all('.bench-table tbody tr').map(row=>{
+    const [attacks,caught]=[1,2].map(i=>Number(row.cells[i].textContent));
+    return '<div class="day"><span>'+row.cells[0].textContent.replace(/ \d{4}$/,'')+'</span><div>'+
+      repeat(attacks,i=>'<b class="'+(i<caught?'caught':'missed')+'" style="--i:'+(order++)+'"></b>')+'</div></div>';
+  }).join('');
+  const attacks=all('#days b');
+  let replayFrame;
+  function tally(count){
+    const caught=attacks.slice(0,count).filter(el=>el.className==='caught').length;
+    $('#caught').textContent=caught;
+    $('#missed').textContent=count-caught;
+  }
+  function replay(){
+    cancelAnimationFrame(replayFrame);
+    days.classList.remove('run');
+    if(reduced.matches){tally(attacks.length);return}
+    days.offsetWidth; // restarts the CSS animations
+    days.classList.add('run');
+    const began=performance.now();
+    (function step(now){
+      const count=Math.max(0,Math.min(attacks.length,Math.floor((now-began-520)/42)+1));
+      tally(count);
+      if(count<attacks.length)replayFrame=requestAnimationFrame(step);
+    })(began);
+  }
+  $('#replayAgain').onclick=replay;
+  reduced.addEventListener('change',()=>{if(reduced.matches)replay()});
+  new IntersectionObserver(([entry],observer)=>{
+    if(entry.isIntersecting){observer.disconnect();replay()}
+  },{threshold:.5}).observe(days);
 
   const visibility=new IntersectionObserver(entries=>{
     for(const entry of entries)entry.target.classList.toggle('resting',!entry.isIntersecting);
@@ -305,33 +354,15 @@
   visibility.observe($('#stack'));
   const panels=all('.lab section');
   const links=all('.demo-nav a');
-  const lab=$('.lab');
   const stage=document.createElement('div');
   stage.className='demo-stage';
   panels[0].before(stage);
   stage.append(...panels);
-  const demoClock=progressClock(()=>showDemo(links[(current+1)%links.length].hash));
-  let current=-1, timer, hoverTimer, inView=false, hovering=false, touching=false;
   let resizeAnimation, entrance;
-  function scheduleDemo(){
-    const focus=document.activeElement;
-    const interacting=lab.contains(focus) &&
-      focus.matches('input,textarea,select,[contenteditable],:focus-visible');
-    if(!inView || hovering || touching || interacting || reduced.matches || document.hidden){
-      timer.pause();
-    }else{
-      timer.play();
-    }
-  }
   function showDemo(hash) {
     const selected=panels.find(p=>'#'+p.id===hash);
     if(!selected)return;
-    const next=links.findIndex(link=>link.hash===hash);
-    if(current!==next){
-      current=next;
-      timer=demoClock(links[current]);
-    }
-    const animate=selected.hidden && inView && !reduced.matches;
+    const animate=selected.hidden && !reduced.matches;
     const before=animate ? stage.getBoundingClientRect().height : 0;
     if(selected.hidden){
       resizeAnimation?.cancel();
@@ -345,38 +376,9 @@
       entrance=selected.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],timing);
     }
     links.forEach(link=>link.setAttribute('aria-current',String(link.hash===hash)));
-    scheduleDemo();
   }
   showDemo('#simulator');
   showDemo(location.hash);
-  // Keep the chosen demo open while moving from a tab to its controls.
-  lab.addEventListener('pointerenter',e=>{
-    if(e.pointerType==='mouse'){hovering=true;scheduleDemo()}
-  });
-  lab.addEventListener('pointerleave',e=>{
-    if(e.pointerType==='mouse'){hovering=false;scheduleDemo()}
-  });
-  links.forEach(link=>{
-    link.addEventListener('pointerenter',e=>{
-      if(e.pointerType==='mouse')hoverTimer=setTimeout(()=>showDemo(link.hash),110);
-    });
-    link.addEventListener('pointerleave',()=>clearTimeout(hoverTimer));
-  });
-  lab.addEventListener('pointerdown',()=>{touching=true;scheduleDemo()});
-  function releaseDemo(){
-    if(touching){touching=false;scheduleDemo()}
-  }
-  window.addEventListener('pointerup',releaseDemo);
-  window.addEventListener('pointercancel',releaseDemo);
-  lab.addEventListener('focusin',scheduleDemo);
-  lab.addEventListener('focusout',()=>queueMicrotask(scheduleDemo));
-  lab.addEventListener('input',scheduleDemo);
-  reduced.addEventListener('change',scheduleDemo);
-  document.addEventListener('visibilitychange',scheduleDemo);
-  new IntersectionObserver(([entry])=>{
-    inView=entry.isIntersecting;
-    scheduleDemo();
-  }).observe($('.demo-nav'));
   document.addEventListener('click',event=>{
     const link=event.target.closest('a[href^="#"]');
     if(link && !event.ctrlKey && !event.metaKey)showDemo(link.hash);

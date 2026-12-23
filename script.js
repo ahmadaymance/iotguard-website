@@ -90,26 +90,22 @@ document.addEventListener('DOMContentLoaded', () => {
      4. NAVBAR SCROLL EFFECT & ACTIVE LINK TRACKING
      ============================================================ */
   const navbar = document.getElementById('navbar');
-  const sections = document.querySelectorAll('section[id]');
   const navLinks = document.querySelectorAll('.nav-links .nav-link');
+  // The simulator link stands for the whole demo area.
+  const navTargets = [...navLinks].map(link => {
+    const target = document.querySelector(link.hash);
+    return target.closest('.lab') || target;
+  });
 
   function handleScroll() {
     if (navbar) {
       navbar.classList.toggle('scrolled', window.scrollY > 40);
     }
 
-    const scrollY = window.scrollY + 140;
-    sections.forEach(sec => {
-      const top = sec.offsetTop;
-      const height = sec.offsetHeight;
-      const id = sec.id;
-      if (scrollY >= top && scrollY < top + height) {
-        navLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-        });
-      }
-    });
+    const current = navTargets.findLastIndex(target => target.getBoundingClientRect().top <= 140);
+    navLinks.forEach((link, i) => link.classList.toggle('active', i === current));
   }
+  handleScroll();
   window.addEventListener('scroll', handleScroll, { passive: true });
 
   /* ============================================================
@@ -128,6 +124,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && mobileDrawer.classList.contains('open')) hamburgerBtn.click();
     });
+    matchMedia('(min-width:1121px)').addEventListener('change', event => {
+      if (event.matches && mobileDrawer.classList.contains('open')) hamburgerBtn.click();
+    });
     mobileDrawer.querySelectorAll('.nav-link').forEach(link => {
       link.addEventListener('click', () => {
         mobileDrawer.classList.remove('open');
@@ -136,27 +135,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.style.overflow = '';
       });
     });
-  }
-
-  /* ============================================================
-     6. LIVE THREAT COUNTER & XDP DROPS TICKER
-     ============================================================ */
-  const threatCounter = document.getElementById('threatCounter');
-  const xdpDropCounter = document.getElementById('xdpDropCounter');
-  let currentThreatCount = 2418924;
-  let currentXdpDrops = 4821;
-
-  if (threatCounter) {
-    setInterval(() => {
-      const inc = Math.floor(Math.random() * 5) + 1;
-      currentThreatCount += inc;
-      threatCounter.textContent = currentThreatCount.toLocaleString();
-
-      if (xdpDropCounter && Math.random() < 0.3) {
-        currentXdpDrops += 1;
-        xdpDropCounter.textContent = currentXdpDrops.toLocaleString();
-      }
-    }, 1800);
   }
 
   /* Live UTC Clock in SOC Header */
@@ -185,16 +163,16 @@ document.addEventListener('DOMContentLoaded', () => {
       scoreVal: '0.998',
       verdictTag: 'CRITICAL',
       verdictClass: 'critical',
-      verdictSummary: 'High-confidence DDoS SYN flood detected. In-kernel eBPF/XDP line-rate drop active (<1µs).',
+      verdictSummary: 'One device opens thousands of connections and never finishes them.',
       shap: [
-        { name: 'flows_per_sec', val: '+7.37', width: '92%', type: 'pos' },
+        { name: 'flows', val: '+7.37', width: '92%', type: 'pos' },
         { name: 'syn_ratio', val: '+4.01', width: '62%', type: 'pos' },
         { name: 'bytes_total', val: '+2.57', width: '40%', type: 'pos' }
       ],
-      rule: 'bpf_map_update_elem(&iotguard_blocked_ips, 192.168.1.104) → XDP_DROP',
-      execTime: '<1µs eBPF/XDP',
-      actionTag: 'XDP_DROP (<1µs)',
-      resolution: 'Packets dropped at hardware NIC ring. SHA-256 block committed.'
+      rule: 'Add 192.168.1.104 to the kernel blocklist',
+      execTime: 'XDP',
+      actionTag: 'Source blocked',
+      resolution: 'The score is above 0.95, so IoTGuard blocks the source at once.'
     },
     mirai: {
       srcIp: '192.168.1.72:23',
@@ -203,19 +181,19 @@ document.addEventListener('DOMContentLoaded', () => {
       meanBytes: '48.0 B',
       mitreTag: 'T1071.001 C2 / T1110 Brute',
       barPercent: '75%',
-      scoreVal: '0.942',
+      scoreVal: '0.968',
       verdictTag: 'CRITICAL',
       verdictClass: 'critical',
-      verdictSummary: 'Mirai IoT botnet credential brute force detected targeting Telnet port 23/2323.',
+      verdictSummary: 'An infected device tries many Telnet logins on ports 23 and 2323.',
       shap: [
-        { name: 'port_entropy', val: '+5.12', width: '78%', type: 'pos' },
-        { name: 'mean_packet_bytes', val: '+3.84', width: '56%', type: 'pos' },
+        { name: 'flows', val: '+5.12', width: '78%', type: 'pos' },
+        { name: 'mean_bytes_flow', val: '+3.84', width: '56%', type: 'pos' },
         { name: 'syn_ratio', val: '+1.92', width: '32%', type: 'pos' }
       ],
-      rule: 'bpf_map_update_elem(&iotguard_blocked_ips, 192.168.1.72) → XDP_DROP',
-      execTime: '<1µs eBPF/XDP',
-      actionTag: 'XDP_DROP (<1µs)',
-      resolution: 'Telnet brute force blocked. Fleet herd immunity broadcast queued.'
+      rule: 'Add 192.168.1.72 to the kernel blocklist',
+      execTime: 'XDP',
+      actionTag: 'Source blocked',
+      resolution: 'IoTGuard blocks the source. You can then share the block with your fleet.'
     },
     portscan: {
       srcIp: '192.168.1.189:80',
@@ -227,38 +205,37 @@ document.addEventListener('DOMContentLoaded', () => {
       scoreVal: '0.865',
       verdictTag: 'WARNING',
       verdictClass: 'critical',
-      verdictSummary: 'Stealth reconnaissance scan (Nmap -sS) traversing host ports 1-1024 caught via TemporalDetector.',
+      verdictSummary: 'One device tries ports 1 to 1024, looking for open services.',
       shap: [
-        { name: 'proto_diversity', val: '+4.21', width: '68%', type: 'pos' },
-        { name: 'temporal_drift_k8', val: '+4.21', width: '68%', type: 'pos' },
+        { name: 'rst_ratio', val: '+4.21', width: '68%', type: 'pos' },
         { name: 'syn_ratio', val: '+3.10', width: '52%', type: 'pos' },
-        { name: 'flows_per_sec', val: '+2.05', width: '35%', type: 'pos' }
+        { name: 'flows', val: '+2.05', width: '35%', type: 'pos' }
       ],
-      rule: 'nft add rule inet iotguard blocked_ips { 192.168.1.189 }',
-      execTime: '0.04ms nftables',
-      actionTag: 'Active Filter',
-      resolution: 'Reconnaissance halted before service enumeration.'
+      rule: 'Add 192.168.1.189 to the nftables blocklist',
+      execTime: 'nftables',
+      actionTag: 'Source blocked',
+      resolution: 'The score stays above 0.65 for three windows, so IoTGuard blocks the source.'
     },
     benign: {
       srcIp: '192.168.1.45:1883',
       flowsSec: '120 /s',
       synRatio: '0.020',
       meanBytes: '256.0 B',
-      mitreTag: 'Clean Baseline (0 Alert)',
+      mitreTag: 'No attack technique',
       barPercent: '12%',
       scoreVal: '0.018',
       verdictTag: 'SAFE',
       verdictClass: 'success',
-      verdictSummary: 'Legitimate smart thermostat MQTT telemetry packet burst. Clean traffic.',
+      verdictSummary: 'A thermostat sends its usual MQTT readings.',
       shap: [
         { name: 'http_ratio', val: '-0.95', width: '50%', type: 'neg' },
         { name: 'bytes_total', val: '-0.82', width: '42%', type: 'neg' },
-        { name: 'flows_per_sec', val: '-0.45', width: '25%', type: 'neg' }
+        { name: 'flows', val: '-0.45', width: '25%', type: 'neg' }
       ],
-      rule: '# [NO ACTION REQUIRED] Adaptive threshold verified clean baseline',
-      execTime: '0.01ms check',
-      actionTag: 'Whitelisted',
-      resolution: 'Telemetry passed smoothly to cloud broker.'
+      rule: 'No rule needed',
+      execTime: 'None',
+      actionTag: 'Allowed',
+      resolution: 'The score is far below 0.65, so the traffic passes.'
     }
   };
 
@@ -349,9 +326,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const stageData = {
     1: {
       badge: 'STAGE 01 INSPECTOR',
-      title: 'O(1) Byte-Offset Stream Tailer',
-      meta: 'Engine: FastCSVStreamReader | Recovery: State Offset Sync',
-      code: `# Incremental O(1) byte-offset seek reader eliminating N^2 file rescans
+      title: 'Traffic reader',
+      meta: 'Simplified code',
+      code: `# Continue from the last position instead of reading the file again
 class FastCSVStreamReader:
     def __init__(self, filepath, state_path):
         self.filepath = filepath
@@ -369,50 +346,42 @@ class FastCSVStreamReader:
     },
     2: {
       badge: 'STAGE 02 INSPECTOR',
-      title: '13-Dimensional Extractor & Fingerprinter',
-      meta: 'Schema: Strict 13 Features | Router: IoT vs. IT Classifiers',
-      code: `# IP-agnostic 13-feature extractor & device fingerprint router
-class DeviceFingerprinter:
-    def route_profile(self, features_13d):
-        is_iot = (features_13d["protocol_diversity"] <= 2 and 
-                  features_13d["http_ratio"] < 0.20)
-        return "lightgbm.joblib" if is_iot else "lightgbm_it.joblib"`
+      title: 'Feature windows',
+      meta: '13 features, every 10 seconds',
+      code: `FEATURES = [
+    "flows", "bytes_total", "pkts_total", "syn_ratio", "mean_bytes_flow",
+    "ack_ratio", "fin_ratio", "rst_ratio",
+    "http_ratio", "tcp_ratio", "protocol_diversity",
+    "std_bytes", "iat_mean",
+]`
     },
     3: {
       badge: 'STAGE 03 INSPECTOR',
-      title: 'Hybrid ML & Temporal Drift Engine',
-      meta: 'LightGBM + IsolationForest + TemporalDetector (K=6-12)',
-      code: `# Stateful temporal sequence drift & hybrid anomaly scoring
-class TemporalDetector:
-    def evaluate_drift(self, ip_history_deque):
-        slopes = [calculate_trend(f) for f in ["rst_ratio", "syn_ratio", "flows"]]
-        temporal_boost = sum(max(0, s) * w for s, w in zip(slopes, [0.4, 0.4, 0.2]))
-        return min(0.35, temporal_boost)`
+      title: 'Detection',
+      meta: 'Simplified code',
+      code: `# Block at once on a very high score, or after repeated alerts
+if score >= 0.95:
+    block(source)
+elif alerts_in_last(5) >= 3:   # an alert is a score of 0.65 or more
+    block(source)`
     },
     4: {
       badge: 'STAGE 04 INSPECTOR',
-      title: 'TreeSHAP & Playbooks Engine',
-      meta: 'MITRE ATT&CK Enterprise & ICS Mapped | XAI <5ms',
-      code: `# Exact Shapley values and automated remediation playbooks
-class PlaybookManager:
-    def get_playbook(self, attack_class):
-        taxonomy = MITRE_TAXONOMY_MAP[attack_class]
-        return {
-            "mitre_id": taxonomy.technique_id,
-            "tactic": taxonomy.tactic_name,
-            "remediation_cmd": taxonomy.generate_firewall_cmd(ip)
-        }`
+      title: 'TreeSHAP and playbooks',
+      meta: 'Simplified code',
+      code: `# Explain the score, then attach the matching playbook
+reasons = explainer.shap_values(window)
+playbook = PLAYBOOKS[attack_class]
+alert(reasons, playbook["technique_id"])`
     },
     5: {
       badge: 'STAGE 05 INSPECTOR',
-      title: 'In-Kernel eBPF & Cryptographic Ledger',
-      meta: 'eBPF/XDP (<1µs NIC Drop) + SHA-256 Block-Chained Ledger',
-      code: `# In-kernel packet dropping & cryptographic audit ledger commit
-int xdp_drop_ip(struct xdp_md *ctx) {
+      title: 'Response and audit log',
+      meta: 'Simplified code',
+      code: `int xdp_drop_ip(struct xdp_md *ctx) {
     __u32 src_ip = parse_ipv4(ctx);
-    if (bpf_map_lookup_elem(&iotguard_blocked_ips, &src_ip)) {
-        return XDP_DROP; // < 1 microsecond hardware NIC drop
-    }
+    if (bpf_map_lookup_elem(&iotguard_blocked_ips, &src_ip))
+        return XDP_DROP;
     return XDP_PASS;
 }`
     }
@@ -450,40 +419,20 @@ int xdp_drop_ip(struct xdp_md *ctx) {
   const auditChainStream = document.getElementById('auditChainStream');
 
   if (verifyChainBtn) {
-    verifyChainBtn.addEventListener('click', () => {
-      playCyberTone(600, 1200, 0.25, 'triangle', 0.1);
-      verifyChainBtn.textContent = 'Verifying...';
-
-      if (auditChainStream) {
-        const blocks = auditChainStream.querySelectorAll('.audit-block');
-        blocks.forEach((b, i) => {
-          setTimeout(() => {
-            b.style.borderColor = 'var(--accent)';
-            b.style.boxShadow = '0 0 14px var(--accent-glow)';
-            setTimeout(() => {
-              b.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-              b.style.boxShadow = 'none';
-            }, 300);
-          }, i * 150);
-        });
+    // Recomputes every hash: SHA-256 of the previous hash followed by the entry.
+    verifyChainBtn.addEventListener('click', async () => {
+      const blocks = [...auditChainStream.querySelectorAll('.audit-block')];
+      let prev = '0'.repeat(64), valid = 0;
+      for (const block of blocks) {
+        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(prev + block.dataset.entry));
+        const hash = [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+        const ok = block.dataset.prev === prev && block.dataset.hash === hash;
+        block.classList.toggle('verified', ok);
+        valid += ok;
+        prev = hash;
       }
-
-      setTimeout(() => {
-        verifyChainBtn.innerHTML = `
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          Chain Verified ✓
-        `;
-        if (auditVerificationResult) {
-          auditVerificationResult.innerHTML = `
-            <span class="verified-icon">🛡️</span>
-            <span>Cryptographic Chain Integrity: <strong>100% VALID (492/492 Blocks Unbroken)</strong></span>
-          `;
-        }
-        showToast('SHA-256 Audit Ledger cryptographically verified. Zero tampering detected.');
-        playCyberTone(880, 1320, 0.15, 'sine', 0.1);
-      }, 700);
+      auditVerificationResult.textContent = `${valid} of ${blocks.length} example entries are unchanged.`;
+      playCyberTone(880, 1320, 0.15, 'sine', 0.1);
     });
   }
 
@@ -518,7 +467,7 @@ int xdp_drop_ip(struct xdp_md *ctx) {
           </svg>
           Broadcast again ↗
         `;
-        showToast('Herd Immunity Push Completed: Attacker blocked across all 4 remote gateways!');
+        showToast('Demo: all four gateways received the block rule.');
         playCyberTone(800, 1200, 0.12, 'sine', 0.08);
       }, 800);
     });
@@ -528,8 +477,8 @@ int xdp_drop_ip(struct xdp_md *ctx) {
      13. SIEM PREVIEW TABS SWITCHER
      ============================================================ */
   const siemSnippets = {
-    cef: `CEF:0|IoTGuard|Enterprise-IDS|4.0|T1498.001|DDoS SYN Flood|8|src=192.168.1.104 dst=10.0.0.1 proto=TCP act=XDP_DROP cat=DDoS-SYN cfp1=0.998 cs1=flows_per_sec (+7.37) cs2=syn_ratio (+4.01) rt=1762354921000`,
-    syslog: `<134>1 2026-11-05T18:45:34.012Z edge-gateway-01 iotguard 53457 ID4092 [iotguard@53457 src="192.168.1.104" dst="10.0.0.1" proto="TCP" score="0.998" mitre="T1498.001" action="XDP_DROP" driver="ebpf"] Threat mitigated via eBPF hardware drop`,
+    cef: `CEF:0|IoTGuard|Enterprise-IDS|4.0|T1498.001|DDoS SYN Flood|8|src=192.168.1.104 dst=10.0.0.1 proto=TCP act=XDP_DROP cat=DDoS-SYN cfp1=0.998 cs1=flows (+7.37) cs2=syn_ratio (+4.01) rt=1762354921000`,
+    syslog: `<134>1 2026-11-05T18:45:34.012Z edge-gateway-01 iotguard 53457 ID4092 [iotguard@53457 src="192.168.1.104" dst="10.0.0.1" proto="TCP" score="0.998" mitre="T1498.001" action="XDP_DROP" driver="ebpf"] Source blocked`,
     stix: `{
   "type": "bundle",
   "id": "bundle--7a92b104-e3b0-4f53-8d96-cda18c2baa0c",
@@ -553,13 +502,13 @@ info:
 paths:
   /api/v1/soc/kpis:
     get:
-      summary: Real-time SecOps SLA Telemetry & MTTD/MTTR
+      summary: Detection and response times
       responses:
         '200':
           description: OK (mttd_ms, mttr_ms, mitre_matrix, fleet_immunity)
   /api/v1/audit/verify:
     get:
-      summary: Cryptographically verify SHA-256 audit ledger hash chain`
+      summary: Verify the audit log hash chain`
   };
 
   const siemTabs = document.querySelectorAll('.siem-tab');
@@ -596,7 +545,7 @@ paths:
     if (sliderFlowsVal) sliderFlowsVal.textContent = flows.toLocaleString();
     if (sliderSynVal) sliderSynVal.textContent = syn.toFixed(2);
 
-    // Approximate calibrated formula based on LightGBM tree weights
+    // Illustrative formula for the demo, not the trained model
     const flowContrib = (flows / 6000) * 0.55;
     const synContrib = (syn) * 0.40;
     const baseScore = 0.05;
@@ -605,7 +554,7 @@ paths:
     if (dynamicScoreVal) dynamicScoreVal.textContent = totalScore.toFixed(3);
     if (dynamicScoreFill) dynamicScoreFill.style.width = `${(totalScore * 100).toFixed(1)}%`;
 
-    dynamicVerdict.textContent=totalScore>=.85?'Block source':totalScore>=.65?'Monitor traffic':'Allow traffic';
+    dynamicVerdict.textContent=totalScore>=.95?'Block source':totalScore>=.65?'Raise alert':'Allow traffic';
     document.querySelectorAll('#scale line').forEach((tick,i)=>tick.classList.toggle('lit',i<totalScore*80));
   }
 
@@ -649,133 +598,67 @@ paths:
   const termBodyContainer = document.getElementById('termBodyContainer');
 
   const cliCommands = {
-    help: `Available Enterprise v4.0 commands:
-  status      Engine health, eBPF driver, storage WAL, and SLA telemetry
-  simulate    Inject attack stream and observe line-rate mitigation
-  fleet       Inspect distributed edge sensor gateways and herd immunity
-  audit       Cryptographic SHA-256 audit ledger hash verification
-  test        Execute 22 Pytest automated test suites (293/293 passing)
-  mitre       Display MITRE ATT&CK Enterprise & ICS tactic matrix
-  ebpf        eBPF/XDP driver state and hardware packet drop counters
-  inspect     TreeSHAP attribution values for recent anomaly
-  benchmark   Empirical test accuracy and latency table
-  rules       Active kernel firewall ruleset
-  test        Execute automated Pytest validation suite
-  benchmark   Empirical cross-validation benchmark matrix
-  clear       Clear terminal buffer`,
+    help: `Example commands:
+  status      Current settings
+  simulate    A SYN flood, step by step
+  fleet       Connected gateways
+  audit       Audit log check
+  test        Automated tests
+  results     Recorded attack results
+  mitre       MITRE ATT&CK techniques
+  ebpf        Kernel packet filter
+  clear       Clear the terminal`,
 
-    status: `[IoTGuard Enterprise v4.0 Engine Status]
-  Status:        OPERATIONAL (All 5 pipeline stages armed)
-  In-Kernel:     eBPF/XDP Line-Rate Driver Active (<1µs NIC Drop)
-  Storage:       SQLite WAL Relational Engine (iotguard_enterprise.db)
-  Audit Ledger:  SHA-256 Block-Chained Non-Repudiation (492 blocks, 0 broken)
-  Fleet Plane:   HMAC-SHA256 Authenticated · 4 Remote Gateways Connected
-  SLA Tracker:   MTTD = 14.2 ms [MET] | MTTR = 3.8 ms [MET] | Immunity = 98.4%
-  Test Harness:  22 Pytest Suites · 293 / 293 PASSING (100% Pass Rate)`,
+    status: `Example output
+  Alert threshold   0.65
+  Block at once     0.95
+  Block after       3 alerts in 5 windows
+  Block length      3,600 seconds
+  Dry run           on (nothing is blocked)`,
 
-    simulate: `[Triggering High-Velocity Attack Simulation]
-  [13:42:01.000] Ingesting TCP SYN Flood (5,000 pkts/s)...
-  [13:42:01.001] Model Score: 0.998 [CRITICAL ANOMALY] · MITRE T1498.001
-  [13:42:01.001] TreeSHAP Top Features: flows_per_sec (+7.37), syn_ratio (+4.01)
-  [13:42:01.002] In-Kernel Defense: bpf_map_update_elem(&iotguard_blocked_ips, 192.168.1.104)
-  [13:42:01.002] Flow neutralized at hardware NIC in <1µs.
-  [13:42:01.002] Commit: Block #0493 added to SHA-256 audit chain.
-  [13:42:01.003] Fleet Herd Immunity: Block broadcast to 4 edge gateways.`,
+    simulate: `Example output
+  Source      192.168.1.104
+  Pattern     TCP SYN flood
+  Score       0.998
+  Reasons     flows, syn_ratio, bytes_total
+  Technique   T1498.001
+  Action      dry run: would block for 3,600 seconds`,
 
-    fleet: `[Distributed Fleet Control Plane Telemetry]
-  Node ID                  Site Name            Status     CPU      RAM     XDP Drops   Sync
-  ──────────────────────────────────────────────────────────────────────────────────────────
-  node_smart_home_01       Smart Home Gateway   ONLINE     8.2%     38 MB   1,420 pkts  SYNCED
-  node_factory_edge_04     Factory Floor Edge   ONLINE    14.5%     44 MB   2,890 pkts  SYNCED
-  node_substation_grid_02  Substation Grid      ONLINE     6.1%     36 MB     511 pkts  SYNCED
-  node_hospital_vlan_07    Hospital IoT VLAN    ONLINE     9.8%     42 MB       0 pkts  SYNCED
-  ──────────────────────────────────────────────────────────────────────────────────────────
-  Fleet Immunity Index: 98.4% (OPTIMAL) | Replay Protection: 60s HMAC-SHA256 Window`,
+    fleet: `Example output
+  Smart Home Gateway         synced
+  Factory Floor IIoT Edge    synced
+  Substation Industrial Grid synced
+  Hospital IoT Medical VLAN  synced`,
 
-    audit: `[Cryptographic SHA-256 Audit Ledger Verification]
-  Total Blocks:  492 blocks
-  Genesis Hash:  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  Latest Hash:   8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
-  Chain Check:   100% VALID (0 broken links, 0 tampered blocks)
-  Last Actions:  XDP_QUARANTINE_SYNC, HERD_IMMUNITY_BROADCAST, POLICY_UPDATE`,
+    audit: `Each entry stores SHA-256(previous hash + entry).
+Open the audit log in the fleet demo and select Verify chain.`,
 
-    mitre: `[MITRE ATT&CK Enterprise & ICS/IoT Mapping]
-  Tactic ID   Tactic Name       Technique ID   Technique Name            Mapped Taxonomy
-  ──────────────────────────────────────────────────────────────────────────────────────
-  TA0043      Reconnaissance    T1046          Network Service Discovery PortScan
-  TA0001      Initial Access    T1190          Exploit Public Service    SQLInjection
-  TA0002      Execution         T1059          Command/Scripting Interp  CommandInjection
-  TA0006      Credential Access T1110          Brute Force               BruteForce
-  TA0011      Command & Control T1071.001      Application Protocol C2   Mirai-C2
-  TA0040      Impact            T1498.001      Network Denial of Service DDoS-SYN / DDoS-UDP`,
+    test: `694 passed
+Measured on Windows, 23 December 2026`,
 
-    ebpf: `[In-Kernel eBPF/XDP Driver Telemetry]
-  Driver Hook:    SEC("xdp") at NIC Driver RX Ring
-  BPF Hash Map:   iotguard_blocked_ips (Pinned, Max 65,536 entries)
-  Drop Latency:   < 1.0 microsecond (bypasses conntrack, sk_buff, netfilter)
-  Total Dropped:  4,821 packets at line rate
-  OS Fallback:    Linux nftables -> iptables -> Windows netsh`,
+    results: `Recorded flood attacks (UNSW, 2018)
+  Recording        Attacks  Caught
+  2 June              43      40
+  6 June              18      18
+  23 October          27      27
+  24 October          10       8
+  25 October           3       3
+  Total              101      96
+  False alerts: 6 in 2.86 days of normal traffic`,
 
-    test: `[Executing 22 Pytest Automated Test Suites]
-  ============================= test session starts =============================
-  platform linux -- Python 3.13.0, pytest-8.3.2
-  tests/test_alerting.py .........................                             [  8%]
-  tests/test_api_dashboard.py ..............................                  [ 18%]
-  tests/test_blocker.py ...................................                    [ 30%]
-  tests/test_ebpf_blocker.py .....................                             [ 37%]
-  tests/test_enterprise_storage_rbac.py ..............                         [ 42%]
-  tests/test_federated_drift.py .............                                  [ 47%]
-  tests/test_fleet_control_plane.py ........................                   [ 55%]
-  tests/test_mitre_siem_openapi.py .................                           [ 61%]
-  tests/test_multiclass_playbooks.py ...................                       [ 67%]
-  tests/test_soc_metrics_reports.py .................                          [ 73%]
-  tests/test_stream_reader.py .........                                        [ 76%]
-  tests/test_temporal_detector.py ................                             [ 82%]
-  tests/test_threat_intel_topology.py ...............                          [ 87%]
-  tests/test_end_to_end_smoke.py .......................................      [100%]
-  ============================= 293 passed in 13.82s ============================`,
+    mitre: `Techniques IoTGuard labels
+  T1046       Network Service Discovery
+  T1190       Exploit Public-Facing Application
+  T1059       Command and Scripting Interpreter
+  T1110       Brute Force
+  T1071.001   Application Layer Protocol: Web Protocols
+  T1498.001   Network Denial of Service: Direct Network Flood
+  T1499.002   Endpoint Denial of Service: Service Exhaustion Flood`,
 
-    inspect: `[TreeSHAP Feature Attribution Breakdown — Event #4092]
-  Baseline Expectation E[f(x)] = 0.124
-  ────────────────────────────────────────────────────────
-  Feature Name               Observed Value      SHAP Force
-  ────────────────────────────────────────────────────────
-  flows_per_sec              4,821 pkts/s        +7.37
-  syn_ratio                  0.982               +4.01
-  bytes_total                1.42 MB             +2.57
-  http_ratio                 0.021               -0.84
-  iat_variance               0.18 ms             -0.45
-  iat_mean                   0.18 ms             -0.45
-  ────────────────────────────────────────────────────────
-  Sum of Contributions = +12.66 → Final Logit f(x) = 0.998`,
-
-    benchmark: `[CIC-IoT-2023 5-Fold Cross Validation Benchmark]
-  Model Architecture    ROC-AUC     PR-AUC    Latency    Memory
-  ─────────────────────────────────────────────────────────────
-  LightGBM (Ours)       96.07%      97.10%    1.78 ms    48.2 MB  [Selected]
-  XGBoost               95.82%      96.85%    4.12 ms    112 MB
-  Random Forest (100)   93.40%      94.10%    8.45 ms    210 MB
-  MLP Neural Net        91.15%      92.05%    12.3 ms    340 MB`,
-
-    rules: `[Active Kernel Firewall Ruleset (nftables)]
-  table inet filter {
-    set blacklist {
-      type ipv4_addr
-      elements = { 192.168.1.104, 192.168.1.72 }
-    }
-    chain input {
-      type filter hook input priority 0; policy accept;
-      ip saddr @blacklist counter drop
-    }
-  }`,
-
-    benchmark: `[Empirical 5-Fold Cross Validation Benchmark]
-  Model Architecture              ROC-AUC     PR-AUC    Latency    Memory
-  ──────────────────────────────────────────────────────────────────────────
-  IoTGuard v4.0 (LightGBM + eBPF) 96.39%      97.10%    1.78 ms    48.2 MB  [Production]
-  XGBoost Standard                95.82%      96.85%    4.12 ms    112 MB
-  Random Forest (100)             93.40%      94.10%    8.45 ms    210 MB
-  MLP Neural Net                  91.15%      92.05%    12.3 ms    340 MB`
+    ebpf: `Kernel packet filter
+  Hook        XDP, in the network driver
+  Blocklist   iotguard_blocked_ips
+  Fallback    nftables, iptables, Windows firewall`
   };
 
   const commandHistory = [];
@@ -809,7 +692,7 @@ paths:
     if (cliCommands[cmd]) {
       out.textContent = cliCommands[cmd];
     } else {
-      out.textContent = `Unknown command '${cmd}'. Type 'help' for available Enterprise v4.0 commands.`;
+      out.textContent = `Unknown command '${cmd}'. Type 'help' to see the commands.`;
       out.style.color = 'var(--red)';
     }
 
@@ -960,7 +843,7 @@ paths:
   const copyDockerBtn = document.getElementById('copyDockerBtn');
   if (copyDockerBtn) {
     copyDockerBtn.addEventListener('click', () => {
-      const code = 'git clone https://github.com/A7medico/iotguard && cd iotguard && docker compose up -d';
+      const code = 'git clone https://github.com/ahmadaymance/iotguard && cd iotguard && docker compose up -d';
       navigator.clipboard.writeText(code).then(() => {
         playCyberTone(600, 900, 0.1, 'triangle', 0.08);
         showToast('Copied Docker run command to clipboard!');

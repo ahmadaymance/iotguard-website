@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IoTGuard Enterprise v4.0 — Autonomous In-Kernel AI Defense for IoT Networks</title>
+  <title>IoTGuard: intrusion detection for IoT networks</title>
   <meta name="description"
-    content="IoTGuard Enterprise v4.0 is an edge-native, in-kernel AI intrusion detection and autonomous prevention engine (IDS/IPS). Powered by LightGBM, TreeSHAP, eBPF/XDP line-rate filtering (<1µs), cryptographic SHA-256 audit ledgers, MITRE ATT&CK integration, and distributed fleet herd immunity.">
+    content="IoTGuard learns an IoT network's normal traffic, alerts you to attacks, explains each score and can block the source.">
   <link rel="icon" type="image/svg+xml" href="assets/iotguard.svg">
 
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="product.css">
   <script src="script.js" defer></script>
   <script src="product.js" defer></script>
+  <script src="assets/land.js" defer></script>
+  <script src="globe.js" defer></script>
 </head>
 
 <body>
@@ -50,8 +52,8 @@
       <div class="nav-links">
         <a href="#hero" class="nav-link">Overview</a>
         <a href="#features" class="nav-link">Capabilities</a>
-        <a href="#simulator" class="nav-link">Simulator</a>
         <a href="#architecture" class="nav-link">Architecture</a>
+        <a href="#simulator" class="nav-link">Simulator</a>
         <a href="#benchmarks" class="nav-link">Benchmarks</a>
         <a href="#faq" class="nav-link">FAQ</a>
       </div>
@@ -73,7 +75,7 @@
         </button>
 
         <!-- Star on GitHub CTA -->
-        <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener" class="nav-cta" id="githubStarBtn" aria-label="View on GitHub">
+        <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener" class="nav-cta" id="githubStarBtn" aria-label="View on GitHub">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
             <path
               d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
@@ -95,16 +97,16 @@
       <span class="mobile-nav-version">IoTGuard Enterprise v4.0</span>
     </div>
     <a href="#features" class="nav-link">Capabilities</a>
-    <a href="#monitor" class="nav-link">Traffic monitor</a>
+    <a href="#architecture" class="nav-link">Architecture</a>
     <a href="#simulator" class="nav-link">Simulator</a>
+    <a href="#monitor" class="nav-link">Traffic monitor</a>
+    <a href="#shap" class="nav-link">XAI &amp; SHAP</a>
     <a href="#enterprise-soc" class="nav-link">SOC Control Plane</a>
     <a href="#siem-compliance" class="nav-link">SIEM &amp; Compliance</a>
-    <a href="#architecture" class="nav-link">Architecture</a>
-    <a href="#shap" class="nav-link">XAI &amp; SHAP</a>
-    <a href="#benchmarks" class="nav-link">Benchmarks</a>
     <a href="#cli" class="nav-link">Terminal</a>
+    <a href="#benchmarks" class="nav-link">Benchmarks</a>
     <a href="#faq" class="nav-link">FAQ</a>
-    <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener" class="nav-link highlight">GitHub Source ↗</a>
+    <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener" class="nav-link highlight">GitHub Source ↗</a>
   </div>
 
   <main>
@@ -116,23 +118,25 @@
         <div class="intro">
           <p class="version">IoTGuard Enterprise 4.0</p>
           <h1><span>IoT security</span> <span>at the edge.</span></h1>
-          <p class="summary">IoTGuard detects unusual device behavior and blocks malicious traffic in the Linux kernel.</p>
+          <p class="summary">IoTGuard learns your network’s normal traffic, alerts you to attacks and can block their source in the Linux kernel.</p>
           <div class="actions">
             <a href="#simulator" id="heroSimBtn">Try simulator <span aria-hidden="true">→</span></a>
             <a href="#architecture">How it works <span aria-hidden="true">↓</span></a>
           </div>
         </div>
+        <p class="through">Bad packets<br>stop here.</p>
         <div class="stage-foot">
           <a class="explore" href="#features"><span aria-hidden="true">↓</span> Scroll to explore</a>
-          <div class="player" role="group" aria-label="Network animation">
-            <span id="chapter" aria-live="off">01 / Network traffic</span>
-            <button id="previous" aria-label="Previous scene">←</button>
+          <div class="player" role="group" aria-label="Attack demo">
+            <span class="tally"><strong id="blocked">0</strong> blocked in demo</span>
+            <button id="launch">Launch attack</button>
             <button id="motion" aria-label="Pause animation"></button>
-            <button id="next" aria-label="Next scene">→</button>
           </div>
         </div>
       </div>
     </section>
+
+    <div id="ribbon" aria-hidden="true"></div>
 
     <section id="features" class="capabilities">
       <div class="split">
@@ -147,11 +151,11 @@
           </article>
           <article>
             <h3><button aria-expanded="false" aria-controls="benefit-1">Block attacks<span aria-hidden="true">↓</span></button></h3>
-            <div class="answer" id="benefit-1"><div><p>IoTGuard drops packets from blocked sources at the network driver, before the Linux kernel spends time processing them.</p><a href="#simulator">Try an attack →</a></div></div>
+            <div class="answer" id="benefit-1"><div><p>Turn blocking on and IoTGuard can drop packets from an attacker at the network driver, before the Linux kernel spends time on them. It starts in a safe mode that only records what it would block.</p><a href="#simulator">Try an attack →</a></div></div>
           </article>
           <article>
             <h3><button aria-expanded="false" aria-controls="benefit-2">Protect every site<span aria-hidden="true">↓</span></button></h3>
-            <div class="answer" id="benefit-2"><div><p>When one gateway blocks a threat, IoTGuard shares the rule with the rest of your fleet and records the decision in an audit log.</p><a href="#enterprise-soc">Explore the fleet →</a></div></div>
+            <div class="answer" id="benefit-2"><div><p>Share a block with every gateway in your fleet from one place. IoTGuard records the decision in an audit log.</p><a href="#enterprise-soc">Explore the fleet →</a></div></div>
           </article>
         </div>
       </div>
@@ -161,6 +165,7 @@
       <h2 class="product-title">How IoTGuard works</h2>
       <div class="story">
         <div class="pinned">
+          <div class="giant" aria-hidden="true"><span>Capture</span><span>Detect</span><span>Block</span></div>
           <div id="stack" aria-hidden="true"></div>
           <div class="steps" role="group" aria-label="Architecture layers">
             <button aria-label="Traffic capture" aria-pressed="true">01</button>
@@ -169,9 +174,9 @@
           </div>
         </div>
         <div class="chapters">
-          <article><div><small>01 / 03</small><h3>Traffic capture</h3><p>IoTGuard reads new network flows from the gateway. It remembers where it stopped so it can resume without processing the same traffic twice.</p><a href="#monitor">See the traffic monitor →</a></div></article>
-          <article><div><small>02 / 03</small><h3>Threat detection</h3><p>The detection engine examines 13 traffic features. It combines known attack patterns with changes in device behavior to score each flow.</p><a href="#shap">Explore the risk score →</a></div></article>
-          <article><div><small>03 / 03</small><h3>Kernel response</h3><p>IoTGuard adds malicious sources to the kernel blocklist. The network driver drops subsequent packets and the gateway logs the action.</p><a href="#simulator">Run the simulator →</a></div></article>
+          <article><div><small>01 / 03</small><h3>Traffic capture</h3><p>IoTGuard reads new connections from Suricata, an open-source network monitor. It remembers where it stopped so it can resume without processing the same traffic twice.</p><a href="#monitor">See the traffic monitor →</a></div></article>
+          <article><div><small>02 / 03</small><h3>Threat detection</h3><p>A trained model scores each 10-second window on 13 traffic features. A second check compares it with your network’s normal traffic.</p><a href="#shap">Explore the risk score →</a></div></article>
+          <article><div><small>03 / 03</small><h3>Kernel response</h3><p>With blocking on, IoTGuard adds the source to a kernel blocklist. The network driver drops its next packets, and the block ends after an hour.</p><a href="#simulator">Run the simulator →</a></div></article>
         </div>
       </div>
       <details class="technical"><summary>Inspect the five processing stages</summary>
@@ -188,9 +193,9 @@
                   <circle cx="12" cy="20" r="1" />
                 </svg>
               </div>
-              <h3 class="arch-card-title">O(1) Seek Ingestion</h3>
-              <p class="arch-card-meta">Suricata eve.json / PCAP</p>
-              <p class="arch-card-desc">Incremental byte-offset seek reader streaming flow events with zero memory inflation.</p>
+              <h3 class="arch-card-title">Traffic reader</h3>
+              <p class="arch-card-meta">Suricata eve.json</p>
+              <p class="arch-card-desc">Remembers its place in the log, so it reads only new events.</p>
             </div>
 
             <!-- Stage 2 -->
@@ -203,9 +208,9 @@
                     d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
                 </svg>
               </div>
-              <h3 class="arch-card-title">13-Dim Extractor</h3>
-              <p class="arch-card-meta">Device Fingerprinter</p>
-              <p class="arch-card-desc">Extracts IP-agnostic behavioral vectors; classifies and routes IoT vs. IT endpoint profiles.</p>
+              <h3 class="arch-card-title">Feature windows</h3>
+              <p class="arch-card-meta">13 features, every 10 seconds</p>
+              <p class="arch-card-desc">Turns connections into traffic features and separates IoT devices from computers.</p>
             </div>
 
             <!-- Stage 3 -->
@@ -218,9 +223,9 @@
                   <path d="M2 12l10 5 10-5" />
                 </svg>
               </div>
-              <h3 class="arch-card-title">Hybrid ML Engine</h3>
-              <p class="arch-card-meta">LightGBM + Temporal Drift</p>
-              <p class="arch-card-desc">Supervised classifier + IsolationForest + multi-window sliding sequence detector (14.2ms MTTD).</p>
+              <h3 class="arch-card-title">Detection</h3>
+              <p class="arch-card-meta">LightGBM + learned network profile</p>
+              <p class="arch-card-desc">Scores known attack patterns and flags traffic that is unusual for your network.</p>
             </div>
 
             <!-- Stage 4 -->
@@ -235,7 +240,7 @@
               </div>
               <h3 class="arch-card-title">TreeSHAP &amp; Playbooks</h3>
               <p class="arch-card-meta">MITRE ATT&amp;CK Tagging</p>
-              <p class="arch-card-desc">Instant human-readable root cause explanations and structured 9-category remediation playbooks.</p>
+              <p class="arch-card-desc">Shows which features raised a score and suggests what to do next.</p>
             </div>
 
             <!-- Stage 5 -->
@@ -246,9 +251,9 @@
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
               </div>
-              <h3 class="arch-card-title">In-Kernel eBPF &amp; Ledger</h3>
-              <p class="arch-card-meta">eBPF/XDP (&lt;1µs) + SQLite WAL</p>
-              <p class="arch-card-desc">Hardware NIC driver packet drops, relational WAL storage, and SHA-256 block-chained ledger commit.</p>
+              <h3 class="arch-card-title">Response and audit log</h3>
+              <p class="arch-card-meta">eBPF/XDP + SQLite</p>
+              <p class="arch-card-desc">Drops packets from blocked sources and links each log entry to the last with SHA-256.</p>
             </div>
           </div>
 
@@ -257,12 +262,12 @@
             <div class="inspector-header">
               <div class="inspector-title-row">
                 <span class="inspector-badge" id="inspectorBadge">STAGE 01 INSPECTOR</span>
-                <h4 class="inspector-title" id="inspectorTitle">O(1) Byte-Offset Stream Tailer</h4>
+                <h4 class="inspector-title" id="inspectorTitle">Traffic reader</h4>
               </div>
-              <div class="inspector-meta" id="inspectorMeta">Engine: FastCSVStreamReader | Recovery: State Offset Sync</div>
+              <div class="inspector-meta" id="inspectorMeta">Simplified code</div>
             </div>
             <div class="inspector-code-wrap">
-              <pre class="inspector-code" id="inspectorCode"><code># Incremental O(1) byte-offset seek reader eliminating N^2 file rescans
+              <pre class="inspector-code" id="inspectorCode"><code># Continue from the last position instead of reading the file again
 class FastCSVStreamReader:
     def __init__(self, filepath, state_path):
         self.filepath = filepath
@@ -298,14 +303,14 @@ class FastCSVStreamReader:
         <div class="sec-header centered">
 
           <h2 class="sec-title">Watch IoTGuard respond</h2>
-          <p class="sec-desc">Follow four simulated traffic patterns through IoTGuard. Select one to inspect the decision.</p>
+          <p class="sec-desc">Follow four simulated traffic patterns through IoTGuard. The scores and addresses are examples.</p>
         </div>
 
         <div class="runs" role="group" aria-label="Traffic scenarios">
-          <button class="scenario-tab" data-scenario="synflood"><b>01</b><span class="scenario-title">SYN flood</span></button>
-          <button class="scenario-tab" data-scenario="mirai"><b>02</b><span class="scenario-title">Mirai botnet</span></button>
-          <button class="scenario-tab" data-scenario="portscan"><b>03</b><span class="scenario-title">Port scan</span></button>
-          <button class="scenario-tab" data-scenario="benign"><b>04</b><span class="scenario-title">Smart home</span></button>
+          <button class="scenario-tab" data-scenario="synflood"><span class="scenario-title">SYN flood</span></button>
+          <button class="scenario-tab" data-scenario="mirai"><span class="scenario-title">Mirai botnet</span></button>
+          <button class="scenario-tab" data-scenario="portscan"><span class="scenario-title">Port scan</span></button>
+          <button class="scenario-tab" data-scenario="benign"><span class="scenario-title">Smart home</span></button>
         </div>
         <div class="experiment">
           <div class="flow-stage">
@@ -316,10 +321,10 @@ class FastCSVStreamReader:
           <div class="decision">
             <h3 id="decisionTitle"></h3>
             <p id="simResolutionText"></p>
-            <details open><summary>Threat score <strong id="simScoreVal"></strong></summary><p id="simVerdictSummary"></p></details>
-            <details><summary>Traffic source</summary><p><span id="simSrcIp"></span> · <span id="simMitreTag"></span></p><p>SYN ratio <span id="simSynRatio"></span> · Mean packet size <span id="simMeanBytes"></span></p></details>
-            <details><summary>What influenced the score?</summary><div id="simShapList"></div></details>
-            <details><summary>Response <span id="simExecutionTime"></span></summary><code id="simRuleCode"></code></details>
+            <details name="decision" open><summary>Threat score <strong id="simScoreVal"></strong></summary><p id="simVerdictSummary"></p></details>
+            <details name="decision"><summary>Traffic source</summary><p><span id="simSrcIp"></span> · <span id="simMitreTag"></span></p><p>SYN ratio <span id="simSynRatio"></span> · Mean packet size <span id="simMeanBytes"></span></p></details>
+            <details name="decision"><summary>What influenced the score?</summary><div id="simShapList"></div></details>
+            <details name="decision"><summary>Response <span id="simExecutionTime"></span></summary><code id="simRuleCode"></code></details>
           </div>
         </div>
       </div>
@@ -331,7 +336,7 @@ class FastCSVStreamReader:
       <svg id="scope" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div class="patterns"><button data-mode="0">Normal traffic</button><button data-mode="1">SYN flood</button><button data-mode="2">Port scan</button></div>
       <p id="trafficResult"></p>
-      <details><summary>Traffic statistics</summary><p><span id="threatCounter">2,418,924</span> flows inspected · <span id="xdpDropCounter">4,821</span> XDP drops · 14.2 ms mean detection time · 3.8 ms mean response time</p><div id="packetLog" aria-label="Sample packet decisions"></div></details>
+      <details><summary>Example packet decisions</summary><div id="packetLog" aria-label="Sample packet decisions"></div></details>
     </section>
     <section class="studio" id="shap">
       <header><h2>What raises the risk score?</h2><p>Move either slider to see how connection volume and SYN flags affect a simulated score.</p></header>
@@ -341,14 +346,14 @@ class FastCSVStreamReader:
         <div class="tuning">
           <label>Flows per second <output id="sliderFlowsVal"></output><input type="range" id="sliderFlows" min="50" max="6000" step="50" value="4800"></label>
           <label>SYN flag ratio <output id="sliderSynVal"></output><input type="range" id="sliderSyn" min=".01" max="1" step=".01" value=".98"></label>
-          <p>Scores from 0.65 trigger monitoring. At 0.85, IoTGuard blocks the source in this demo.</p>
+          <p>IoTGuard raises an alert from 0.65. With blocking on, it blocks at 0.95, or after three alerts in five windows. This slider uses a simplified formula, not the trained model.</p>
         </div>
       </div>
-      <details class="waterfall"><summary>Explore a recorded SYN flood example</summary><p>These five signals contributed to the sample decision. Positive values raised the score.</p><div class="wf-body">
+      <details class="waterfall"><summary>Explore a SYN flood example</summary><p>Five example signals and how much each one moved the score. Positive values raised the score.</p><div class="wf-body">
               <div class="wf-row" data-val="7.37">
                 <div class="wf-feat-info">
-                  <span class="wf-feature">flows_per_sec</span>
-                  <span class="wf-feat-detail">Observed: 4,821 /s</span>
+                  <span class="wf-feature">flows</span>
+                  <span class="wf-feat-detail">Example: 4,821</span>
                 </div>
                 <div class="wf-track">
                   <div class="wf-bar up"></div>
@@ -358,7 +363,7 @@ class FastCSVStreamReader:
               <div class="wf-row" data-val="4.01">
                 <div class="wf-feat-info">
                   <span class="wf-feature">syn_ratio</span>
-                  <span class="wf-feat-detail">Observed: 0.982</span>
+                  <span class="wf-feat-detail">Example: 0.982</span>
                 </div>
                 <div class="wf-track">
                   <div class="wf-bar up"></div>
@@ -368,7 +373,7 @@ class FastCSVStreamReader:
               <div class="wf-row" data-val="2.57">
                 <div class="wf-feat-info">
                   <span class="wf-feature">bytes_total</span>
-                  <span class="wf-feat-detail">Observed: 1.42 MB</span>
+                  <span class="wf-feat-detail">Example: 1.42 MB</span>
                 </div>
                 <div class="wf-track">
                   <div class="wf-bar up"></div>
@@ -378,7 +383,7 @@ class FastCSVStreamReader:
               <div class="wf-row" data-val="-0.84">
                 <div class="wf-feat-info">
                   <span class="wf-feature">http_ratio</span>
-                  <span class="wf-feat-detail">Observed: 0.021</span>
+                  <span class="wf-feat-detail">Example: 0.021</span>
                 </div>
                 <div class="wf-track">
                   <div class="wf-bar down"></div>
@@ -388,7 +393,7 @@ class FastCSVStreamReader:
               <div class="wf-row" data-val="-0.45">
                 <div class="wf-feat-info">
                   <span class="wf-feature">iat_mean</span>
-                  <span class="wf-feat-detail">Observed: 0.18 ms</span>
+                  <span class="wf-feat-detail">Example: 0.18 ms</span>
                 </div>
                 <div class="wf-track">
                   <div class="wf-bar down"></div>
@@ -402,38 +407,23 @@ class FastCSVStreamReader:
       <header><h2>One rule, four gateways</h2><p>Broadcast a simulated block rule and follow it from IoTGuard to each connected site.</p></header>
 
       <div class="spread"><svg id="network" viewBox="0 0 480 370" aria-label="Four gateways linked to IoTGuard"></svg>
-      <div id="fleetNodesGrid"><div class="fleet-node-card"><span>01</span><div><b>Smart Home Gateway</b><small>CPU: 8.2% · RAM: 38MB · XDP Drops: 1,420</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>02</span><div><b>Factory Floor IIoT Edge</b><small>CPU: 14.5% · RAM: 44MB · XDP Drops: 2,890</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>03</span><div><b>Substation Industrial Grid</b><small>CPU: 6.1% · RAM: 36MB · XDP Drops: 511</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>04</span><div><b>Hospital IoT Medical VLAN</b><small>CPU: 9.8% · RAM: 42MB · XDP Drops: 0 (Zero False Drops)</small></div><span class="node-herd-status">Synced</span></div><button id="fleetBroadcastBtn">Broadcast block rule ↗</button></div></div>
+      <div id="fleetNodesGrid"><div class="fleet-node-card"><span>01</span><div><b>Smart Home Gateway</b><small>Example site</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>02</span><div><b>Factory Floor IIoT Edge</b><small>Example site</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>03</span><div><b>Substation Industrial Grid</b><small>Example site</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>04</span><div><b>Hospital IoT Medical VLAN</b><small>Example site</small></div><span class="node-herd-status">Synced</span></div><button id="fleetBroadcastBtn">Broadcast block rule ↗</button></div></div>
       <details><summary>Audit log</summary><div class="audit-chain-stream" id="auditChainStream">
-                <div class="audit-block verified">
-                  <div class="block-top">
-                    <span class="block-idx">BLOCK #0492</span>
-                    <span class="block-action">XDP_QUARANTINE_SYNC</span>
-                    <span class="block-status">VERIFIED</span>
-                  </div>
-                  <div class="block-hash"><code>Hash: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></div>
-                  <div class="block-meta">Actor: Engine · Target: 192.168.1.104 · PrevHash: Linked ✓</div>
+                <div class="audit-block" data-prev="0000000000000000000000000000000000000000000000000000000000000000" data-hash="2cf11db5cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf" data-entry="{&quot;actor&quot;:&quot;admin&quot;,&quot;action&quot;:&quot;POLICY_UPDATE&quot;,&quot;threshold&quot;:0.65}">
+                  <div class="block-top"><span class="block-idx">Entry 1</span><span class="block-action">Admin set the alert threshold to 0.65</span></div>
+                  <div class="block-hash"><code>2cf11db5cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf</code></div>
                 </div>
-                <div class="audit-block verified">
-                  <div class="block-top">
-                    <span class="block-idx">BLOCK #0491</span>
-                    <span class="block-action">HERD_IMMUNITY_BROADCAST</span>
-                    <span class="block-status">VERIFIED</span>
-                  </div>
-                  <div class="block-hash"><code>Hash: 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92</code></div>
-                  <div class="block-meta">Actor: SOC_ANALYST · Fleet: 4 Nodes Synced · PrevHash: Linked ✓</div>
+                <div class="audit-block" data-prev="2cf11db5cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf" data-hash="fafb732aa77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f" data-entry="{&quot;actor&quot;:&quot;admin&quot;,&quot;action&quot;:&quot;FLEET_BLOCK&quot;,&quot;ip&quot;:&quot;192.168.1.104&quot;}">
+                  <div class="block-top"><span class="block-idx">Entry 2</span><span class="block-action">Admin shared a block for 192.168.1.104</span></div>
+                  <div class="block-hash"><code>fafb732aa77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f</code></div>
                 </div>
-                <div class="audit-block verified">
-                  <div class="block-top">
-                    <span class="block-idx">BLOCK #0490</span>
-                    <span class="block-action">POLICY_UPDATE</span>
-                    <span class="block-status">VERIFIED</span>
-                  </div>
-                  <div class="block-hash"><code>Hash: 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945</code></div>
-                  <div class="block-meta">Actor: ADMIN · Threshold: 0.90 (Conservative) · PrevHash: Linked ✓</div>
+                <div class="audit-block" data-prev="fafb732aa77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f" data-hash="12d8fd0af50a865d3dac644d99d9d5f08bd45dc192d4660fa920d0cfdf36deb6" data-entry="{&quot;actor&quot;:&quot;engine&quot;,&quot;action&quot;:&quot;BLOCK&quot;,&quot;ip&quot;:&quot;192.168.1.104&quot;}">
+                  <div class="block-top"><span class="block-idx">Entry 3</span><span class="block-action">Engine blocked 192.168.1.104</span></div>
+                  <div class="block-hash"><code>12d8fd0af50a865d3dac644d99d9d5f08bd45dc192d4660fa920d0cfdf36deb6</code></div>
                 </div>
               </div>
               <button id="verifyChainBtn">Verify chain</button><p id="auditVerificationResult"></p></details>
-      <details><summary>MITRE ATT&amp;CK activity</summary><div class="mitre-tactic-grid">
+      <details><summary>MITRE ATT&amp;CK techniques</summary><div class="mitre-tactic-grid">
                 <div class="mitre-tactic-col">
                   <div class="tactic-header">TA0043 Recon</div>
                   <div class="tactic-cell active">T1046 Network Scan</div>
@@ -466,9 +456,9 @@ class FastCSVStreamReader:
                 </div>
               </div>
               <div class="mitre-legend">
-                <span class="legend-item"><span class="legend-dot critical"></span> Active Threat (Quarantined)</span>
-                <span class="legend-item"><span class="legend-dot active"></span> Monitored Technique</span>
-                <span class="legend-item"><span class="legend-dot idle"></span> Baseline Coverage</span>
+                <span class="legend-item"><span class="legend-dot critical"></span> Used in the SYN flood demo</span>
+                <span class="legend-item"><span class="legend-dot active"></span> Labelled by IoTGuard</span>
+                <span class="legend-item"><span class="legend-dot idle"></span> Not labelled yet</span>
               </div>
             </details>
     </section>
@@ -477,7 +467,7 @@ class FastCSVStreamReader:
 
       <div class="spread formats"><div><button class="siem-tab" data-siem="cef">ArcSight CEF <span>↗</span></button><button class="siem-tab" data-siem="syslog">Syslog <span>↗</span></button><button class="siem-tab" data-siem="stix">STIX 2.1 <span>↗</span></button><button class="siem-tab" data-siem="openapi">OpenAPI <span>↗</span></button></div>
       <pre id="siemCodePreview"></pre></div>
-      <details><summary>Standards and reporting</summary><p><b>NIS2 Directive</b> EU 2022/2555 Art. 21 incident prevention, rapid anomaly detection, and automated mitigation.</p><p><b>EU Cyber Resilience Act</b> Mandatory security requirements for hardware and connected IoT products across their lifecycle.</p><p><b>ISO/IEC 27001:2022</b> Control A.8.16 (Monitoring activities) &amp; Control A.8.23 (Information leakage prevention).</p><p><b>SOC 2 Type II Non-Repudiation</b> Tamper-evident block-chained cryptographic audit trails supporting independent forensics.</p></details>
+      <details><summary>Standards and reporting</summary><p>IoTGuard is not certified. Its alerts and audit log can support your own work on:</p><p><b>NIS2 Directive</b> Article 21, cybersecurity risk management.</p><p><b>ISO/IEC 27001:2022</b> Control A.8.16, monitoring activities.</p></details>
     </section>
     <section class="studio" id="cli">
       <header><h2>IoTGuard terminal</h2><p>Select a command or type one below. This simulated console runs in your browser.</p></header>
@@ -489,97 +479,39 @@ class FastCSVStreamReader:
     <section id="benchmarks">
       <div class="container">
         <div class="sec-header">
-          <div class="sec-label">Empirical Evaluation</div>
-          <h2 class="sec-title">Model performance</h2>
-          <p class="sec-desc">Compare classification quality, inference time and memory use across four models.</p>
+          <h2 class="sec-title">Tested on recorded attacks</h2>
+          <p class="sec-desc">We replayed five days of flood attacks on real IoT devices, recorded by the University of New South Wales, and counted what IoTGuard found.</p>
         </div>
 
-        <div class="results"><div><strong>96.39%</strong>Classification accuracy</div><div><strong>&lt; 1 µs</strong>Packet drop time</div><div><strong>293 / 293</strong>Automated tests passed</div></div>
+        <div class="results"><div><strong>96 of 101</strong>attacks raised an alert</div><div><strong>6</strong>false alerts in 2.86 days of normal traffic</div><div><strong>694</strong>automated tests passed</div></div>
+        <div class="replay">
+          <div class="replay-head">
+            <div><h3><span id="caught">96</span> attacks caught, <span id="missed">5</span> missed</h3>
+              <p>Each square is one recorded attack. Missed attacks are at the end of their day.</p></div>
+            <button id="replayAgain">Replay attacks</button>
+          </div>
+          <div id="days" aria-hidden="true"></div>
+        </div>
         <div class="bench-wrap reveal">
           <table class="bench-table">
-            <thead>
-              <tr>
-                <th>Model Architecture</th>
-                <th>ROC-AUC</th>
-                <th>PR-AUC</th>
-                <th>Inference Latency</th>
-                <th>RAM Footprint</th>
-                <th>Defense Driver</th>
-
-              </tr>
-            </thead>
+            <thead><tr><th>Recording</th><th>Attacks</th><th>Caught</th><th>Missed</th></tr></thead>
             <tbody>
-              <tr class="pick">
-                <td>
-                  <div class="model-name-cell">
-                    <strong>IoTGuard · LightGBM</strong>
-
-                  </div>
-                </td>
-                <td><span class="bench-bar-wrap">96.39% <span class="bench-bar"><span class="bench-bar-fill"
-                        data-width="96"></span></span></span></td>
-                <td><span class="bench-bar-wrap">97.10% <span class="bench-bar"><span class="bench-bar-fill"
-                        data-width="97"></span></span></span></td>
-                <td><strong class="highlight-val">1.78 ms</strong></td>
-                <td>48.2 MB</td>
-                <td><span class="badge-tag green">eBPF/XDP (&lt;1µs)</span></td>
-
-              </tr>
-              <tr>
-                <td>
-                  <div class="model-name-cell">
-                    <strong>XGBoost Standard</strong>
-                  </div>
-                </td>
-                <td><span class="bench-bar-wrap">95.82% <span class="bench-bar"><span class="bench-bar-fill"
-                        data-width="96"></span></span></span></td>
-                <td><span class="bench-bar-wrap">96.85% <span class="bench-bar"><span class="bench-bar-fill"
-                        data-width="97"></span></span></span></td>
-                <td>4.12 ms</td>
-                <td>112.4 MB</td>
-                <td><span class="badge-tag yellow">nftables (12ms)</span></td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="model-name-cell">
-                    <strong>Random Forest (100 Trees)</strong>
-                  </div>
-                </td>
-                <td><span class="bench-bar-wrap">93.40% <span class="bench-bar"><span class="bench-bar-fill"
-                        data-width="93"></span></span></span></td>
-                <td><span class="bench-bar-wrap">94.10% <span class="bench-bar"><span class="bench-bar-fill"
-                        data-width="94"></span></span></span></td>
-                <td>8.45 ms</td>
-                <td>210.0 MB</td>
-                <td><span class="badge-tag yellow">iptables</span></td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="model-name-cell">
-                    <strong>MLP (4 Layers)</strong>
-                  </div>
-                </td>
-                <td><span class="bench-bar-wrap">91.15% <span class="bench-bar"><span class="bench-bar-fill"
-                        data-width="91"></span></span></span></td>
-                <td><span class="bench-bar-wrap">92.05% <span class="bench-bar"><span class="bench-bar-fill"
-                        data-width="92"></span></span></span></td>
-                <td>12.30 ms</td>
-                <td>340.0 MB</td>
-                <td><span class="badge-tag red">Too heavy for Edge</span></td>
-              </tr>
+              <tr><td>2 June 2018</td><td>43</td><td>40</td><td>3</td></tr>
+              <tr><td>6 June 2018</td><td>18</td><td>18</td><td>0</td></tr>
+              <tr><td>23 October 2018</td><td>27</td><td>27</td><td>0</td></tr>
+              <tr><td>24 October 2018</td><td>10</td><td>8</td><td>2</td></tr>
+              <tr><td>25 October 2018</td><td>3</td><td>3</td><td>0</td></tr>
             </tbody>
           </table>
         </div>
-
-        <!-- Architectural Callout -->
-              </div>
+        <p class="method">IoTGuard caught all 51 TCP SYN floods and 45 of 50 ping and UDP floods. Its rules were developed with these recordings, so results on a new network may differ. Measured 23 December 2026.</p>
+      </div>
     </section>
     <section id="faq">
       <div class="container">
         <div class="sec-header centered">
-          <div class="sec-label">Technical Deep Dive</div>
           <h2 class="sec-title">Questions about IoTGuard</h2>
-          <p class="sec-desc">Common architecture, deployment, and security questions regarding IoTGuard Enterprise v4.0.</p>
+          <p class="sec-desc">How blocking, the audit log and the fleet work.</p>
         </div>
 
         <div class="faq-accordion reveal">
@@ -592,7 +524,7 @@ class FastCSVStreamReader:
               </svg>
             </button>
             <div class="faq-answer">
-              <p>IoTGuard adds the source address to a blocklist. An XDP program checks incoming packets against that list in the network driver, before Linux allocates a socket buffer.</p>
+              <p>Blocking is off until you turn it on. IoTGuard then adds the source address to a blocklist. On Linux, an XDP program checks incoming packets against that list in the network driver, before Linux allocates a socket buffer. Without XDP, IoTGuard uses nftables, iptables or the Windows firewall.</p>
             </div>
           </div>
 
@@ -605,7 +537,7 @@ class FastCSVStreamReader:
               </svg>
             </button>
             <div class="faq-answer">
-              <p>Use Verify Chain in the fleet demo. Each log entry includes the previous entry’s hash. Recomputing the hashes exposes changes that break the chain.</p>
+              <p>Try Verify chain in the fleet demo. Each log entry includes the previous entry’s hash. Recomputing the hashes exposes changes that break the chain.</p>
             </div>
           </div>
 
@@ -618,7 +550,7 @@ class FastCSVStreamReader:
               </svg>
             </button>
             <div class="faq-answer">
-              <p>The gateway sends a signed update to the rest of the fleet. Each receiving gateway checks the message and its timestamp before updating its local blocklist.</p>
+              <p>You share a block from the dashboard. Each gateway collects it at its next check-in. Requests are signed and expire after 60 seconds, so they can’t be replayed later.</p>
             </div>
           </div>
 
@@ -631,17 +563,18 @@ class FastCSVStreamReader:
               </svg>
             </button>
             <div class="faq-answer">
-              <p>The 22 suites cover network traffic processing, detection, packet filtering, storage and alert exports. The terminal demo shows sample output for the test command.</p>
+              <p>The 694 tests cover reading traffic, detection, blocking, storage, the dashboard and alert exports.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
     <section class="cta-section">
+      <canvas id="globe" aria-hidden="true"></canvas>
       <div class="launch">
         <div><h2>Deploy IoTGuard</h2>
-          <p>Start with Docker Compose or explore the source on GitHub.</p>
-          <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener">View on GitHub ↗</a>
+          <p>Block an attacker once and share it with every gateway. Start with Docker Compose or explore the source on GitHub.</p>
+          <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener">View on GitHub ↗</a>
         </div>
         <div class="cta-snippet-card">
           <div class="snippet-header">
@@ -654,9 +587,9 @@ class FastCSVStreamReader:
               <span class="copy-txt">Copy</span>
             </button>
           </div>
-          <pre class="snippet-code"><code>git clone https://github.com/A7medico/iotguard && cd iotguard && docker compose up -d</code></pre>
+          <pre class="snippet-code"><code>git clone https://github.com/ahmadaymance/iotguard && cd iotguard && docker compose up -d</code></pre>
         </div>
-
+        <p id="globeStatus" aria-hidden="true"></p>
       </div>
     </section>
 
@@ -678,9 +611,9 @@ class FastCSVStreamReader:
       <div class="footer-col">
         <h5 class="footer-col-title">Capabilities</h5>
         <ul class="footer-links-list">
-          <li><a href="#features">v4.0 Capabilities</a></li>
-          <li><a href="#simulator">Live Simulator</a></li>
-          <li><a href="#enterprise-soc">SOC Control Plane</a></li>
+          <li><a href="#features">Capabilities</a></li>
+          <li><a href="#simulator">Simulator</a></li>
+          <li><a href="#enterprise-soc">Fleet and audit log</a></li>
           <li><a href="#siem-compliance">SIEM &amp; Compliance</a></li>
           <li><a href="#architecture">Architecture</a></li>
         </ul>
@@ -691,9 +624,9 @@ class FastCSVStreamReader:
         <ul class="footer-links-list">
           <li><a href="#cli">Terminal</a></li>
           <li><a href="#shap">TreeSHAP Explainability</a></li>
-          <li><a href="#benchmarks">Benchmark Matrix</a></li>
+          <li><a href="#benchmarks">Test results</a></li>
           <li><a href="#faq">Architecture FAQ</a></li>
-          <li><a href="https://github.com/A7medico/iotguard/blob/main/SYSTEM_HANDOFF_FOR_ARGON.md" target="_blank" rel="noopener">v4.0 Specification ↗</a></li>
+          <li><a href="https://github.com/ahmadaymance/iotguard/blob/main/README.md" target="_blank" rel="noopener">Documentation ↗</a></li>
         </ul>
       </div>
 
@@ -703,8 +636,7 @@ class FastCSVStreamReader:
           <div class="author-name">Ahmad Ismail</div>
           <div class="author-role">Computer Engineering Senior Project</div>
           <div class="author-links">
-            <a href="https://a7medico.github.io" target="_blank" rel="noopener" class="author-link">Portfolio Website ↗</a>
-            <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener" class="author-link">GitHub ↗</a>
+            <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener" class="author-link">GitHub ↗</a>
           </div>
         </div>
       </div>
@@ -715,11 +647,9 @@ class FastCSVStreamReader:
         &copy; 2026 IoTGuard Enterprise v4.0.
       </div>
       <div class="footer-bottom-links">
-        <a href="https://github.com/A7medico/iotguard" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener">GitHub</a>
         <span class="footer-sep">·</span>
-        <a href="https://github.com/A7medico/iotguard/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
-        <span class="footer-sep">·</span>
-        <a href="https://github.com/A7medico/iotguard/issues" target="_blank" rel="noopener">Report Issue</a>
+        <a href="https://github.com/ahmadaymance/iotguard/issues" target="_blank" rel="noopener">Report Issue</a>
       </div>
     </div>
   </footer>
