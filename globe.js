@@ -75,12 +75,12 @@
     ctx.scale(1.08,1.08);
     ctx.rotate(-.18);
 
-    glow(-68,-67,444,'#1c7fd06b');
+    glow(-68,-67,444,'#2DE1C21f');
     const surface = ctx.createRadialGradient(86,128,36,0,0,320);
-    for(const [stop,color] of [[0,'#060d1b'],[.58,'#081a30'],[.88,'#0d3054'],[.98,'#1a6a9c'],[1,'#a2eeff']])
+    for(const [stop,color] of [[0,'#050708'],[.58,'#080d0e'],[.88,'#10191b'],[.98,'#24413d'],[1,'#6fb5a8']])
       surface.addColorStop(stop,color);
     dot(0,0,320,surface);
-    ctx.fillStyle = '#70c8ec';
+    ctx.fillStyle = '#9AA7A3';
     for (const [x,y,z] of points) {
       const depth = z*c+x*s;
       const front = depth*.906+y*.423;
@@ -114,11 +114,11 @@
         }
         connected=!!p;
       });
-      ctx.strokeStyle = along>0 ? '#70deffcc' : '#70deff3d';
+      ctx.strokeStyle = along>0 ? '#2DE1C2cc' : '#2DE1C23d';
       ctx.lineWidth = along>0 ? 1.7 : 1;
       ctx.stroke();
       if(packet){
-        glow(...packet,16,'#70deff');
+        glow(...packet,16,'#2DE1C2');
         dot(...packet,2.8,'white');
       }
     });
@@ -129,7 +129,7 @@
       const hit = i===origin;
       if(since>0 && since<1.1) {
         ctx.globalAlpha = 1-since/1.1;
-        ctx.strokeStyle = hit ? '#ff6a3d' : '#70deff';
+        ctx.strokeStyle = hit ? '#FF3B30' : '#2DE1C2';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(...p,6+since*(hit?70:34),0,Math.PI*2);
@@ -137,28 +137,28 @@
         ctx.globalAlpha = 1;
       }
       const alarm = hit && clock<.5;
-      dot(...p,8,alarm ? '#ff6a3d66' : since>0 ? '#70deff66' : '#70deff26');
-      dot(...p,3.6,alarm ? '#ff6a3d' : since>0 ? '#ecfbff' : '#6f9fc2');
+      dot(...p,8,alarm ? '#FF3B3066' : since>0 ? '#2DE1C266' : '#2DE1C226');
+      dot(...p,3.6,alarm ? '#FF3B30' : since>0 ? '#F2EFE6' : '#9AA7A3');
     });
     if(clock<0) {
       const fall = -clock/.9;
       const head = project(hubs[origin].map(v=>v*(1+fall*.75)));
       const tail = project(hubs[origin].map(v=>v*(1+Math.min(1,fall+.2)*.75)));
       if(head && tail) {
-        ctx.strokeStyle = '#ff6a3d';
+        ctx.strokeStyle = '#FF3B30';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(...head);
         ctx.lineTo(...tail);
         ctx.stroke();
-        glow(...head,18,'#ff6a3d');
-        dot(...head,3,'#ffe1d4');
+        glow(...head,18,'#FF3B30');
+        dot(...head,3,'#F2EFE6');
       }
     }
     const shade = ctx.createLinearGradient(0,-200,70,345);
-    shade.addColorStop(0,'#060d1b00');
-    shade.addColorStop(.65,'#060d1b3a');
-    shade.addColorStop(1,'#060d1bf0');
+    shade.addColorStop(0,'#05070800');
+    shade.addColorStop(.65,'#0507083a');
+    shade.addColorStop(1,'#050708f0');
     dot(0,0,321,shade);
   }
 

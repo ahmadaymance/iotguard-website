@@ -1,12 +1,4 @@
-/* ============================================================
-   IOTGUARD — Next-Gen Interactive Logic & Motion Engine
-   Top IT Company Experience · Web Audio · Canvas Radar
-   Real-Time Telemetry · Dynamic SHAP Sandbox · CLI Terminal
-   IOTGUARD ENTERPRISE v4.0 — Master Interactive Engine
-   In-Kernel eBPF/XDP Defense · SHA-256 Cryptographic Audit Ledger
-   Distributed Fleet Herd Immunity · MITRE ATT&CK Interoperability
-   ============================================================ */
-
+// Demo data and controls for the IoTGuard page.
 document.addEventListener('DOMContentLoaded', () => {
 
   /* ============================================================
@@ -25,6 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  const reducedMotion = window.siteMotion;
+  window.siteTone = playCyberTone;
   function playCyberTone(freqStart, freqEnd, duration, type = 'sine', gainVal = 0.08) {
     if (!audioEnabled || !audioCtx) return;
     try {
@@ -53,11 +47,12 @@ document.addEventListener('DOMContentLoaded', () => {
       initAudio();
       audioEnabled = !audioEnabled;
       audioToggle.classList.toggle('active', audioEnabled);
+      audioToggle.setAttribute('aria-pressed', String(audioEnabled));
       if (audioEnabled) {
         playCyberTone(440, 880, 0.15, 'sine', 0.1);
-        showToast('Cyber Sound Effects Enabled');
+        showToast('Sound on');
       } else {
-        showToast('Audio FX Muted');
+        showToast('Sound off');
       }
     });
   }
@@ -151,450 +146,39 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateClock, 1000);
   }
 
-  const reducedMotion = window.siteMotion;
-  const scenarioData = {
-    synflood: {
-      srcIp: '192.168.1.104:443',
-      flowsSec: '4,821 /s',
-      synRatio: '0.982',
-      meanBytes: '64.0 B',
-      mitreTag: 'T1498.001 Impact (DDoS)',
-      barPercent: '96%',
-      scoreVal: '0.998',
-      verdictTag: 'CRITICAL',
-      verdictClass: 'critical',
-      verdictSummary: 'One device opens thousands of connections and never finishes them.',
-      shap: [
-        { name: 'flows', val: '+7.37', width: '92%', type: 'pos' },
-        { name: 'syn_ratio', val: '+4.01', width: '62%', type: 'pos' },
-        { name: 'bytes_total', val: '+2.57', width: '40%', type: 'pos' }
-      ],
-      rule: 'Add 192.168.1.104 to the kernel blocklist',
-      execTime: 'XDP',
-      actionTag: 'Source blocked',
-      resolution: 'The score is above 0.95, so IoTGuard blocks the source at once.'
-    },
-    mirai: {
-      srcIp: '192.168.1.72:23',
-      flowsSec: '2,140 /s',
-      synRatio: '0.450',
-      meanBytes: '48.0 B',
-      mitreTag: 'T1071.001 C2 / T1110 Brute',
-      barPercent: '75%',
-      scoreVal: '0.968',
-      verdictTag: 'CRITICAL',
-      verdictClass: 'critical',
-      verdictSummary: 'An infected device tries many Telnet logins on ports 23 and 2323.',
-      shap: [
-        { name: 'flows', val: '+5.12', width: '78%', type: 'pos' },
-        { name: 'mean_bytes_flow', val: '+3.84', width: '56%', type: 'pos' },
-        { name: 'syn_ratio', val: '+1.92', width: '32%', type: 'pos' }
-      ],
-      rule: 'Add 192.168.1.72 to the kernel blocklist',
-      execTime: 'XDP',
-      actionTag: 'Source blocked',
-      resolution: 'IoTGuard blocks the source. You can then share the block with your fleet.'
-    },
-    portscan: {
-      srcIp: '192.168.1.189:80',
-      flowsSec: '1,280 /s',
-      synRatio: '0.890',
-      meanBytes: '52.0 B',
-      mitreTag: 'T1046 Network Scan (Recon)',
-      barPercent: '60%',
-      scoreVal: '0.865',
-      verdictTag: 'WARNING',
-      verdictClass: 'critical',
-      verdictSummary: 'One device tries ports 1 to 1024, looking for open services.',
-      shap: [
-        { name: 'rst_ratio', val: '+4.21', width: '68%', type: 'pos' },
-        { name: 'syn_ratio', val: '+3.10', width: '52%', type: 'pos' },
-        { name: 'flows', val: '+2.05', width: '35%', type: 'pos' }
-      ],
-      rule: 'Add 192.168.1.189 to the nftables blocklist',
-      execTime: 'nftables',
-      actionTag: 'Source blocked',
-      resolution: 'The score stays above 0.65 for three windows, so IoTGuard blocks the source.'
-    },
-    benign: {
-      srcIp: '192.168.1.45:1883',
-      flowsSec: '120 /s',
-      synRatio: '0.020',
-      meanBytes: '256.0 B',
-      mitreTag: 'No attack technique',
-      barPercent: '12%',
-      scoreVal: '0.018',
-      verdictTag: 'SAFE',
-      verdictClass: 'success',
-      verdictSummary: 'A thermostat sends its usual MQTT readings.',
-      shap: [
-        { name: 'http_ratio', val: '-0.95', width: '50%', type: 'neg' },
-        { name: 'bytes_total', val: '-0.82', width: '42%', type: 'neg' },
-        { name: 'flows', val: '-0.45', width: '25%', type: 'neg' }
-      ],
-      rule: 'No rule needed',
-      execTime: 'None',
-      actionTag: 'Allowed',
-      resolution: 'The score is far below 0.65, so the traffic passes.'
-    }
-  };
-
-  const scenarioTabs = document.querySelectorAll('.scenario-tab');
-  const simSrcIp = document.getElementById('simSrcIp');
-  const simFlowsSec = document.getElementById('simFlowsSec');
-  const simSynRatio = document.getElementById('simSynRatio');
-  const simMeanBytes = document.getElementById('simMeanBytes');
-  const simMitreTag = document.getElementById('simMitreTag');
-  const simPacketRateBar = document.getElementById('simPacketRateBar');
-  const simScoreVal = document.getElementById('simScoreVal');
-  const simScoreDialFill = document.getElementById('simScoreDialFill');
-  const simScoreVerdict = document.getElementById('simScoreVerdict');
-  const simVerdictSummary = document.getElementById('simVerdictSummary');
-  const simShapList = document.getElementById('simShapList');
-  const simRuleCode = document.getElementById('simRuleCode');
-  const simExecutionTime = document.getElementById('simExecutionTime');
-  const simFirewallActionTag = document.getElementById('simFirewallActionTag');
-  const simResolutionText = document.getElementById('simResolutionText');
-
-  scenarioTabs.forEach(tab => {
-    tab.addEventListener('click', event => {
-      scenarioTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-
-      const key = tab.dataset.scenario;
-      const data = scenarioData[key];
-      if (!data) return;
-
-      if(event.isTrusted) playCyberTone(key === 'benign' ? 700 : 350, key === 'benign' ? 900 : 150, 0.12, 'triangle', 0.08);
-
-      // Update Ingestion
-      if (simSrcIp) simSrcIp.textContent = data.srcIp;
-      if (simFlowsSec) simFlowsSec.textContent = data.flowsSec;
-      if (simSynRatio) simSynRatio.textContent = data.synRatio;
-      if (simMeanBytes) simMeanBytes.textContent = data.meanBytes;
-      if (simMitreTag) simMitreTag.textContent = data.mitreTag;
-      if (simPacketRateBar) simPacketRateBar.style.width = data.barPercent;
-
-      // Update Score
-      if (simScoreVal) simScoreVal.textContent = data.scoreVal;
-      if (simScoreVerdict) {
-        simScoreVerdict.textContent = data.verdictTag;
-        simScoreVerdict.className = `sim-status-tag ${data.verdictClass}`;
-      }
-      if (simVerdictSummary) simVerdictSummary.textContent = data.verdictSummary;
-
-      // Update Dial Gauge SVG
-      if (simScoreDialFill) {
-        const circumference = 314;
-        const score = parseFloat(data.scoreVal);
-        const offset = circumference - (circumference * score);
-        simScoreDialFill.style.strokeDashoffset = offset;
-        simScoreDialFill.style.stroke = score > 0.8 ? '#f43f5e' : (score > 0.4 ? '#f59e0b' : '#10b981');
-      }
-
-      // Update SHAP list
-      if (simShapList) {
-        simShapList.innerHTML = data.shap.map(item => `
-          <div class="sim-shap-item">
-            <div class="sim-shap-top">
-              <span class="feat-name">${item.name}</span>
-              <span class="feat-val ${item.type}">${item.val}</span>
-            </div>
-            <div class="sim-shap-track">
-              <div class="sim-shap-fill ${item.type}" style="width: ${item.width};"></div>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      // Update Firewall Action
-      if (simRuleCode) simRuleCode.textContent = data.rule;
-      if (simExecutionTime) simExecutionTime.textContent = data.execTime;
-      if (simFirewallActionTag) {
-        simFirewallActionTag.textContent = data.actionTag;
-        simFirewallActionTag.className = `sim-status-tag ${data.verdictClass === 'success' ? 'success' : 'critical'}`;
-      }
-      if (simResolutionText) simResolutionText.textContent = data.resolution;
-
-
-    });
-  });
-
-  /* ============================================================
-     10. ARCHITECTURE STAGE INSPECTOR DEEP DIVE (v4.0 UPDATED)
-     ============================================================ */
-  const stageData = {
-    1: {
-      badge: 'STAGE 01 INSPECTOR',
-      title: 'Traffic reader',
-      meta: 'Simplified code',
-      code: `# Continue from the last position instead of reading the file again
-class FastCSVStreamReader:
-    def __init__(self, filepath, state_path):
-        self.filepath = filepath
-        self.state_path = state_path
-        self.byte_offset = self._load_offset()
-
-    def read_new_windows(self):
-        with open(self.filepath, 'r') as f:
-            f.seek(self.byte_offset)
-            while line := f.readline():
-                if not line.endswith('\\n'): break # mid-write boundary
-                yield self._parse_13_features(line)
-                self.byte_offset = f.tell()
-        self._persist_offset(self.byte_offset)`
-    },
-    2: {
-      badge: 'STAGE 02 INSPECTOR',
-      title: 'Feature windows',
-      meta: '13 features, every 10 seconds',
-      code: `FEATURES = [
-    "flows", "bytes_total", "pkts_total", "syn_ratio", "mean_bytes_flow",
-    "ack_ratio", "fin_ratio", "rst_ratio",
-    "http_ratio", "tcp_ratio", "protocol_diversity",
-    "std_bytes", "iat_mean",
-]`
-    },
-    3: {
-      badge: 'STAGE 03 INSPECTOR',
-      title: 'Detection',
-      meta: 'Simplified code',
-      code: `# Block at once on a very high score, or after repeated alerts
-if score >= 0.95:
-    block(source)
-elif alerts_in_last(5) >= 3:   # an alert is a score of 0.65 or more
-    block(source)`
-    },
-    4: {
-      badge: 'STAGE 04 INSPECTOR',
-      title: 'TreeSHAP and playbooks',
-      meta: 'Simplified code',
-      code: `# Explain the score, then attach the matching playbook
-reasons = explainer.shap_values(window)
-playbook = PLAYBOOKS[attack_class]
-alert(reasons, playbook["technique_id"])`
-    },
-    5: {
-      badge: 'STAGE 05 INSPECTOR',
-      title: 'Response and audit log',
-      meta: 'Simplified code',
-      code: `int xdp_drop_ip(struct xdp_md *ctx) {
-    __u32 src_ip = parse_ipv4(ctx);
-    if (bpf_map_lookup_elem(&iotguard_blocked_ips, &src_ip))
-        return XDP_DROP;
-    return XDP_PASS;
-}`
-    }
-  };
-
-  const archCards = document.querySelectorAll('.arch-card');
-  const inspectorBadge = document.getElementById('inspectorBadge');
-  const inspectorTitle = document.getElementById('inspectorTitle');
-  const inspectorMeta = document.getElementById('inspectorMeta');
-  const inspectorCode = document.getElementById('inspectorCode');
-
-  archCards.forEach(card => {
-    card.addEventListener('click', () => {
-      archCards.forEach(c => c.classList.remove('active'));
-      card.classList.add('active');
-
-      const stage = card.dataset.stage;
-      const data = stageData[stage];
-      if (!data) return;
-
-      playCyberTone(500, 650, 0.08, 'sine', 0.05);
-
-      if (inspectorBadge) inspectorBadge.textContent = data.badge;
-      if (inspectorTitle) inspectorTitle.textContent = data.title;
-      if (inspectorMeta) inspectorMeta.textContent = data.meta;
-      if (inspectorCode) inspectorCode.querySelector('code').textContent = data.code;
-    });
-  });
-
-  /* ============================================================
-     11. CRYPTOGRAPHIC AUDIT VERIFIER INTERACTION
-     ============================================================ */
-  const verifyChainBtn = document.getElementById('verifyChainBtn');
-  const auditVerificationResult = document.getElementById('auditVerificationResult');
-  const auditChainStream = document.getElementById('auditChainStream');
-
-  if (verifyChainBtn) {
-    // Recomputes every hash: SHA-256 of the previous hash followed by the entry.
-    verifyChainBtn.addEventListener('click', async () => {
-      const blocks = [...auditChainStream.querySelectorAll('.audit-block')];
-      let prev = '0'.repeat(64), valid = 0;
-      for (const block of blocks) {
-        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(prev + block.dataset.entry));
-        const hash = [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
-        const ok = block.dataset.prev === prev && block.dataset.hash === hash;
-        block.classList.toggle('verified', ok);
-        valid += ok;
-        prev = hash;
-      }
-      auditVerificationResult.textContent = `${valid} of ${blocks.length} example entries are unchanged.`;
-      playCyberTone(880, 1320, 0.15, 'sine', 0.1);
-    });
-  }
-
-  /* ============================================================
-     12. DISTRIBUTED FLEET HERD IMMUNITY BROADCAST SIMULATION
-     ============================================================ */
-  const fleetBroadcastBtn = document.getElementById('fleetBroadcastBtn');
-  const fleetNodesGrid = document.getElementById('fleetNodesGrid');
-
-  if (fleetBroadcastBtn) {
-    fleetBroadcastBtn.addEventListener('click', () => {
-      playCyberTone(440, 880, 0.2, 'square', 0.08);
-      fleetBroadcastBtn.textContent = 'Broadcasting to Fleet...';
-
-      if (fleetNodesGrid) {
-        const nodes = fleetNodesGrid.querySelectorAll('.fleet-node-card');
-        nodes.forEach((n, i) => {
-          setTimeout(() => {
-            const herdStatus = n.querySelector('.node-herd-status');
-            if (herdStatus) {
-              herdStatus.textContent = 'Blocked ✓';
-              herdStatus.style.color = 'var(--accent)';
-            }
-          }, i * 150);
-        });
-      }
-
-      setTimeout(() => {
-        fleetBroadcastBtn.innerHTML = `
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          Broadcast again ↗
-        `;
-        showToast('Demo: all four gateways received the block rule.');
-        playCyberTone(800, 1200, 0.12, 'sine', 0.08);
-      }, 800);
-    });
-  }
-
-  /* ============================================================
-     13. SIEM PREVIEW TABS SWITCHER
-     ============================================================ */
-  const siemSnippets = {
-    cef: `CEF:0|IoTGuard|Enterprise-IDS|4.0|T1498.001|DDoS SYN Flood|8|src=192.168.1.104 dst=10.0.0.1 proto=TCP act=XDP_DROP cat=DDoS-SYN cfp1=0.998 cs1=flows (+7.37) cs2=syn_ratio (+4.01) rt=1762354921000`,
-    syslog: `<134>1 2026-11-05T18:45:34.012Z edge-gateway-01 iotguard 53457 ID4092 [iotguard@53457 src="192.168.1.104" dst="10.0.0.1" proto="TCP" score="0.998" mitre="T1498.001" action="XDP_DROP" driver="ebpf"] Source blocked`,
-    stix: `{
-  "type": "bundle",
-  "id": "bundle--7a92b104-e3b0-4f53-8d96-cda18c2baa0c",
-  "spec_version": "2.1",
-  "objects": [
-    {
-      "type": "indicator",
-      "id": "indicator--9b81-420a",
-      "name": "Malicious SYN Flood Attacker",
-      "pattern": "[ipv4-addr:value = '192.168.1.104']",
-      "pattern_type": "stix",
-      "confidence": 99,
-      "labels": ["malicious-activity", "ddos-syn", "mitre-t1498.001"]
-    }
-  ]
-}`,
-    openapi: `openapi: 3.1.0
-info:
-  title: IoTGuard Enterprise REST API
-  version: 4.0.0
-paths:
-  /api/v1/soc/kpis:
-    get:
-      summary: Detection and response times
-      responses:
-        '200':
-          description: OK (mttd_ms, mttr_ms, mitre_matrix, fleet_immunity)
-  /api/v1/audit/verify:
-    get:
-      summary: Verify the audit log hash chain`
-  };
-
-  const siemTabs = document.querySelectorAll('.siem-tab');
-  const siemCodePreview = document.getElementById('siemCodePreview');
-
-  siemTabs.forEach(tab => {
-    tab.addEventListener('click', event => {
-      siemTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      const key = tab.dataset.siem;
-      if (siemCodePreview && siemSnippets[key]) {
-        siemCodePreview.textContent = siemSnippets[key];
-        if(event.isTrusted) playCyberTone(600, 750, 0.06, 'sine', 0.04);
-      }
-    });
-  });
-
-  /* ============================================================
-     14. INTERACTIVE SHAP SENSITIVITY SANDBOX
-     ============================================================ */
+  /* Risk lab. A teaching formula, not the trained model. */
   const sliderFlows = document.getElementById('sliderFlows');
   const sliderSyn = document.getElementById('sliderSyn');
-  const sliderFlowsVal = document.getElementById('sliderFlowsVal');
-  const sliderSynVal = document.getElementById('sliderSynVal');
-  const dynamicScoreVal = document.getElementById('dynamicScoreVal');
-  const dynamicScoreFill = document.getElementById('dynamicScoreFill');
-  const dynamicVerdict = document.getElementById('dynamicVerdict');
-
   function updateSensitivity() {
-    if (!sliderFlows || !sliderSyn) return;
-    const flows = parseFloat(sliderFlows.value);
-    const syn = parseFloat(sliderSyn.value);
-
-    if (sliderFlowsVal) sliderFlowsVal.textContent = flows.toLocaleString();
-    if (sliderSynVal) sliderSynVal.textContent = syn.toFixed(2);
-
-    // Illustrative formula for the demo, not the trained model
-    const flowContrib = (flows / 6000) * 0.55;
-    const synContrib = (syn) * 0.40;
-    const baseScore = 0.05;
-    const totalScore = Math.min(Math.max(baseScore + flowContrib + synContrib, 0.012), 0.999);
-
-    if (dynamicScoreVal) dynamicScoreVal.textContent = totalScore.toFixed(3);
-    if (dynamicScoreFill) dynamicScoreFill.style.width = `${(totalScore * 100).toFixed(1)}%`;
-
-    dynamicVerdict.textContent=totalScore>=.95?'Block source':totalScore>=.65?'Raise alert':'Allow traffic';
-    document.querySelectorAll('#scale line').forEach((tick,i)=>tick.classList.toggle('lit',i<totalScore*80));
+    const flows = Number(sliderFlows.value), syn = Number(sliderSyn.value);
+    const score = 0.02 + (flows / 300) * 0.5 + syn * 0.45;
+    const level = score >= 0.95 ? 'threat' : score >= 0.65 ? 'warn' : 'safe';
+    const share = Math.round(syn * 100) + '%';
+    document.getElementById('sliderFlowsVal').textContent = flows;
+    document.getElementById('sliderSynVal').textContent = share;
+    document.getElementById('dynamicScoreVal').textContent = score.toFixed(3);
+    const verdict = document.getElementById('dynamicVerdict');
+    verdict.className = level;
+    verdict.textContent = {threat:'Block source', warn:'Raise alert', safe:'Allow traffic'}[level];
+    document.getElementById('riskMeaning').textContent = `${flows} connections, ${share} unfinished. ` + {
+      threat:'This is above 0.95. With blocking on, IoTGuard blocks the source at once.',
+      warn:'This is above 0.65, so IoTGuard raises an alert. Three alerts in five windows also lead to a block.',
+      safe:'This is below 0.65, so the traffic passes and no alert is raised.'
+    }[level];
+    document.querySelectorAll('#scale line').forEach((tick, i) => tick.classList.toggle('lit', i <= score * 100));
+    document.getElementById('needle').style.transform = `rotate(${score * 180 - 90}deg)`;
   }
-
-  if (sliderFlows && sliderSyn) {
-    updateSensitivity();
-    sliderFlows.addEventListener('input', updateSensitivity);
-    sliderSyn.addEventListener('input', updateSensitivity);
-  }
+  sliderFlows.addEventListener('input', updateSensitivity);
+  sliderSyn.addEventListener('input', updateSensitivity);
+  // product.js has already drawn the dial: this file waits for DOMContentLoaded.
+  updateSensitivity();
 
   /* ============================================================
-     15. SHAP WATERFALL BAR ANIMATION (IntersectionObserver)
-     ============================================================ */
-  const waterfall = document.querySelector('.waterfall');
-  if (waterfall) {
-    const wfObs = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const rows = entry.target.querySelectorAll('.wf-row');
-        rows.forEach((row, i) => {
-          const val = parseFloat(row.dataset.val);
-          const bar = row.querySelector('.wf-bar');
-          if (bar) {
-            setTimeout(() => {
-              bar.style.width = `${Math.min(Math.abs(val) * 12, 100)}%`;
-            }, 200 + i * 160);
-          }
-        });
-        wfObs.unobserve(entry.target);
-      });
-    }, { threshold: 0.2 });
-    wfObs.observe(waterfall);
-  }
-
-  /* ============================================================
-     16. CLI TERMINAL WITH ENTERPRISE v4.0 COMMANDS
+     16. CLI TERMINAL
      ============================================================ */
   const cliOutput = document.getElementById('cliOutput');
   const cliInput = document.getElementById('cliInput');
   const cmdChips = document.querySelectorAll('.cmd-chip');
-  const termTabs = document.querySelectorAll('.term-tab');
   const termBodyContainer = document.getElementById('termBodyContainer');
 
   const cliCommands = {
@@ -619,8 +203,8 @@ paths:
     simulate: `Example output
   Source      192.168.1.104
   Pattern     TCP SYN flood
-  Score       0.998
-  Reasons     flows, syn_ratio, bytes_total
+  Score       0.969
+  Reasons     http_ratio, rst_ratio, fin_ratio
   Technique   T1498.001
   Action      dry run: would block for 3,600 seconds`,
 
@@ -631,7 +215,7 @@ paths:
   Hospital IoT Medical VLAN  synced`,
 
     audit: `Each entry stores SHA-256(previous hash + entry).
-Open the audit log in the fleet demo and select Verify chain.`,
+Open the audit log demo and select Verify chain.`,
 
     test: `694 passed
 Measured on Windows, 23 December 2026`,
@@ -663,6 +247,7 @@ Measured on Windows, 23 December 2026`,
 
   const commandHistory = [];
   let historyIndex = -1;
+  let finishPrinting = () => {};
 
   function executeTerminalCommand(cmdRaw) {
     const cmd = cmdRaw.trim().toLowerCase();
@@ -674,41 +259,44 @@ Measured on Windows, 23 December 2026`,
     playCyberTone(800, 400, 0.06, 'square', 0.04);
 
     if (cmd === 'clear') {
-      if (cliOutput) cliOutput.innerHTML = '';
+      finishPrinting();
+      cliOutput.innerHTML = '';
       return;
     }
 
-    const block = document.createElement('div');
-    block.style.marginBottom = '12px';
-
+    finishPrinting();
     const line = document.createElement('div');
     line.className = 't-line';
     line.innerHTML = `<span class="t-prompt">$</span> <span class="t-cmd">iotguard </span>`;
     line.lastElementChild.append(cmd);
-
     const out = document.createElement('div');
     out.className = 't-output';
+    cliOutput.append(line, out);
 
-    if (cliCommands[cmd]) {
-      out.textContent = cliCommands[cmd];
-    } else {
-      out.textContent = `Unknown command '${cmd}'. Type 'help' to see the commands.`;
-      out.style.color = 'var(--red)';
-    }
-
-    block.appendChild(line);
-    block.appendChild(out);
-
-    if (cliOutput) {
-      cliOutput.appendChild(block);
-      if (termBodyContainer) {
-        termBodyContainer.scrollTop = termBodyContainer.scrollHeight;
-      }
-    }
+    const known = Object.hasOwn(cliCommands, cmd);
+    if (!known) out.classList.add('t-error');
+    const lines = (known ? cliCommands[cmd] : `× Unknown command '${cmd}'. Type help to see the commands.`).split('\n');
+    const printLine = text => {
+      const row = document.createElement('div');
+      // A label, two or more spaces, then its value.
+      const [, label, value] = text.match(/^( {2}\S.*? {2,})(.+)$/) || [];
+      if (label) {
+        row.append(label);
+        row.append(Object.assign(document.createElement('b'), {textContent: value}));
+      } else row.append(text);
+      out.append(row);
+      termBodyContainer.scrollTop = termBodyContainer.scrollHeight;
+    };
+    if (reducedMotion.matches) return lines.forEach(printLine);
+    finishPrinting = () => { clearInterval(printer); lines.splice(0).forEach(printLine); };
+    const printer = setInterval(() => {
+      if (lines.length) printLine(lines.shift()); else clearInterval(printer);
+    }, 35);
   }
 
   if (cliInput) {
     cliInput.addEventListener('keydown', e => {
+      finishPrinting();
       if (e.key === 'Enter') {
         executeTerminalCommand(cliInput.value);
         cliInput.value = '';
@@ -735,76 +323,6 @@ Measured on Windows, 23 December 2026`,
       if (cmd) executeTerminalCommand(cmd);
     });
   });
-
-  // Terminal Tabs Switcher
-  termTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      termTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      const tabType = tab.dataset.tab;
-
-      if (tabType === 'logs') {
-        executeTerminalCommand('status');
-      } else if (tabType === 'rules') {
-        executeTerminalCommand('rules');
-      } else if (tabType === 'env') {
-        executeTerminalCommand('benchmark');
-      } else if (tabType === 'audit') {
-        executeTerminalCommand('audit');
-      } else if (tabType === 'fleet') {
-        executeTerminalCommand('fleet');
-      } else if (tabType === 'test') {
-        executeTerminalCommand('test');
-      }
-    });
-  });
-
-  /* ============================================================
-     18. ANIMATED STAT COUNTERS & SPARKLINE BARS
-     ============================================================ */
-  const counterElements = document.querySelectorAll('[data-target]');
-  const counterObs = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const el = entry.target;
-      const target = parseFloat(el.dataset.target);
-      const suffix = el.dataset.suffix || '';
-      const decimals = target.toString().includes('.') ? target.toString().split('.')[1].length : 0;
-      if (reducedMotion.matches) {
-        el.textContent = target + suffix;
-        counterObs.unobserve(el);
-        return;
-      }
-      const duration = 1200;
-      const startTime = performance.now();
-
-      function tick(now) {
-        const t = Math.min((now - startTime) / duration, 1);
-        const eased = 1 - Math.pow(1 - t, 3);
-        el.textContent = (target * eased).toFixed(decimals) + suffix;
-        if (t < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-      counterObs.unobserve(el);
-    });
-  }, { threshold: 0.3 });
-  counterElements.forEach(el => counterObs.observe(el));
-
-  // Benchmark table bars
-  const benchFills = document.querySelectorAll('.bench-bar-fill');
-  const benchObs = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      benchFills.forEach(bar => {
-        const width = bar.dataset.width || '95';
-        bar.style.width = `${width}%`;
-      });
-      benchObs.unobserve(entry.target);
-    });
-  }, { threshold: 0.2 });
-
-  const benchTable = document.querySelector('.bench-table');
-  if (benchTable) benchObs.observe(benchTable);
 
   /* ============================================================
      19. FAQ ACCORDION LOGIC
@@ -840,21 +358,19 @@ Measured on Windows, 23 December 2026`,
   /* ============================================================
      20. DOCKER COMMAND ONE-CLICK COPY
      ============================================================ */
-  const copyDockerBtn = document.getElementById('copyDockerBtn');
-  if (copyDockerBtn) {
-    copyDockerBtn.addEventListener('click', () => {
-      const code = 'git clone https://github.com/ahmadaymance/iotguard && cd iotguard && docker compose up -d';
-      navigator.clipboard.writeText(code).then(() => {
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.querySelector(button.dataset.copy).textContent);
         playCyberTone(600, 900, 0.1, 'triangle', 0.08);
-        showToast('Copied Docker run command to clipboard!');
-        const copyTxt = copyDockerBtn.querySelector('.copy-txt');
-        if (copyTxt) {
-          copyTxt.textContent = 'Copied!';
-          setTimeout(() => { copyTxt.textContent = 'Copy'; }, 2000);
-        }
-      });
+        button.textContent = 'Copied';
+        showToast('Copied');
+        setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+      } catch {
+        showToast('Your browser blocked copying. Select the text instead.');
+      }
     });
-  }
+  });
 
   /* ============================================================
      22. SCROLL REVEAL ANIMATIONS

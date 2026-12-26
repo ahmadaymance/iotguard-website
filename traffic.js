@@ -17,339 +17,266 @@ window.siteMotion = new EventTarget();
   system.onchange=()=>setPaused(system.matches);
   setPaused(system.matches && new URLSearchParams(location.search).get('motion')!=='on');
 })();
-// A projection of braided traffic streams. Each packet follows the same
-// continuous curve as its strand, even while the camera and phase change.
+// The packet gate. Traffic crosses from left to right, one lane per device.
+// A flood shows the order IoTGuard works in: score, explain, then drop.
 (() => {
-  const canvas = document.querySelector('#streams');
-  const ctx = canvas.getContext('2d');
-  const stage = canvas.parentElement, hero = stage.parentElement;
-  const motion = document.querySelector('#motion');
-  const launch = document.querySelector('#launch');
-  const tally = document.querySelector('#blocked');
+  const $ = s => document.querySelector(s);
+  const canvas = $('#river'), ctx = canvas.getContext('2d');
+  const launch = $('#launch'), motion = $('#motion'), panel = $('.instrument');
+  const scoreText = $('#heroScore'), needle = $('#heroNeedle'), tally = $('#blocked');
+  const deviceText = $('#heroDevices'), steps = [...document.querySelectorAll('.sequence li')];
   const reduced = window.siteMotion;
-  let paused = reduced.matches, visible = false, frame, previous = 0;
-  let time = 0, width, height, mobile;
-  let pointer = 0, offset = 0, cursor = null;
-  const threats = [], hits = [], shards = [];
-  let blocked = 0, nextThreat = .6, zoom = 0;
-  const {sin, cos, PI} = Math;
+  const css = getComputedStyle(document.documentElement);
+  const color = name => css.getPropertyValue('--'+name).trim();
+  const [VOID,PANEL,RAISED,BONE,MUTED,TEAL,ORANGE,RED,AMBER] =
+    ['void','panel','raised','bone','muted','signal','action','threat','warn'].map(color);
+  const mark = new Path2D('M32 1 59 12v9L32 10 14 17.5V29c0 9.4 5.7 16.1 18 23.7C41.6 46.8 47.2 41.4 49.2 35H32v-9h27v3c0 14.9-9.6 24.2-27 34C14.6 53.2 5 43.9 5 29V12Z');
 
-  // Seed the strands so pausing or resizing never scrambles the picture.
-  let seed = 27;
-  function random() {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
+  const lanes = [
+    {from:'MQTT 192.168.1.45', to:'Thermostat'},
+    {from:'CoAP 192.168.1.72', to:'Door sensor'},
+    {from:'TCP 192.168.1.104', to:'Camera', source:true},
+    {from:'HTTPS 192.168.1.20', to:'Smart hub'},
+    {from:'MQTT 192.168.1.16', to:'Smart plug'}
+  ];
+  const middle = 2, FLOOD = 9, ALERT = .65, BLOCK = .95;
+  const waiting = steps.map(li => li.querySelector('span').textContent);
+  const found = [
+    '114 connections in one window, and 86% never finish. The score passes 0.65.',
+    'No web traffic (+1.46) and no resets (+1.06) raised it most. MITRE ATT&CK T1498.001.',
+    'The score passes 0.95. The network driver drops every packet from this source.'
+  ];
+  // The captions above the canvas need the first few pixels.
+  const lift = 26;
+  let W=0, H=0, mobile=false, gateX=0, gateW=0;
+  let visible=false, frame, last=0, clock=0, flood=-1, score=.018, blocked=0, step=0, heat=0;
+  let packets=[], shards=[], due=lanes.map((_,i)=>i*.3), burst=0;
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+  const smooth = t => t*t*(3-2*t);
+
+  // Lanes run wide at the edges and close up at the gate.
+  function laneY(i,x) {
+    const away = smooth(clamp((Math.abs(x-gateX)-gateW/2)/(W*.3),0,1));
+    return lift+(H-lift)/2 + (i-middle)*((H-lift)/lanes.length)*(.8+.2*away);
   }
-  const strands = Array.from({length: 190}, (_,i) => ({
-    phase: random()*PI*2,
-    radius: .28+random()*.72,
-    speed: .045+random()*.095,
-    start: random(),
-    group: i%5,
-    bright: random()
-  }));
-  const dust = Array.from({length:1100},()=>[random(),random(),random()]);
+  function rise(t) { return .018+.951*smooth(clamp((t-.5)/2.9,0,1)); }
 
-  // The logo's shield as a wall of cells, in flat units around its centre.
-  const outline = new Path2D('M0 -99L80 -69V-5Q80 61 0 105Q-80 61 -80 -5V-69Z');
-  const mesh = new Path2D();
-  const cells = [];
-  for(let row=-9;row<=9;row++) for(let col=-7;col<=7;col++) {
-    const u=(col+(row&1)/2)*12.2, v=row*10.6;
-    if(!ctx.isPointInPath(outline,u,v)) continue;
-    const hex=new Path2D();
-    for(let k=0;k<6;k++) hex.lineTo(u+6.3*cos(PI/6+k*PI/3),v+6.3*sin(PI/6+k*PI/3));
-    hex.closePath();
-    mesh.addPath(hex);
-    cells.push({u,v,hex});
-  }
-  // Stand the wall across the stream, turned like the site's isometric shields.
-  const wall = () => {
-    const size=height*(mobile?.0017:.0031)*(1+15*zoom**2.4);
-    const x=mobile?.7:.755, y=mobile?.655:.5, turn=Math.min(1,zoom*1.6);
-    return {x:width*(x+(.5-x)*turn),y:height*(y+(.5-y)*turn),size};
-  };
-  const onWall = ({u,v}) => {
-    const {x,y,size}=wall();
-    return [x+.62*size*u,y+size*(v+.31*u)];
-  };
-
-  function yAt(x, strand) {
-    const t = time*.52;
-    const rise = mobile ? .22 : .52;
-    const base = mobile ? .82 : .97;
-    const scale = mobile ? .46 : 1;
-    const middle = mobile ? .61 : .72;
-    const {phase,radius,group} = strand;
-    const u = (x-middle)*6;
-    const curve = base-rise/(1+Math.exp(-u*2.6));
-    const wave = .096*sin(8*x+t*.67+1.4)+.045*cos(12*x-t*.75)+offset*.035;
-    const spread = .18+.13*cos(6*x+t*.62+.8);
-    const twist = sin(phase+u*1.08+t*.55);
-    const fold = .1*cos(phase*2+t*.48-u*.77);
-    const lane = group===0 ? -.12*sin(5*x+t*.6) : 0;
-    return height*(curve+scale*(wave+radius*(spread*twist+fold)+lane));
-  }
-
-  // A threat rides the traffic, then bends towards the cell that stops it.
-  function attack(delay=0, from=null) {
-    if(threats.length>240) return;
-    threats.push({
-      age:-delay, from, cell:cells[Math.floor(Math.random()*cells.length)],
-      strand:strands[Math.floor(Math.random()*strands.length)],
-      life:from ? .5+Math.random()*.45 : 1.3+Math.random()*.9,
-      start:.12+Math.random()*.16, bow:(Math.random()-.5)*height*.34
+  function show(next) {
+    step = next;
+    steps.forEach((li,i) => {
+      li.dataset.on = String(i<next);
+      li.querySelector('span').textContent = i<next ? found[i] : waiting[i];
     });
+    panel.dataset.state = ['normal','alert','alert','blocked'][next];
+    deviceText.textContent = ['Normal','Under load','Under load','Protected'][next];
   }
-  function place({from,cell,strand,start,bow}, p) {
-    const [x1,y1]=onWall(cell);
-    const x0=from ? from[0] : start*width;
-    const x=x0+(x1-x0)*p;
-    if(from) return [x,from[1]+(y1-from[1])*p*p*(3-2*p)+bow*sin(p*PI)];
-    const lane=yAt(x/width,strand);
-    return [x,lane+(y1-lane)*p**3];
-  }
-  function advance(dt) {
-    nextThreat-=dt;
-    if(nextThreat<0) {
-      attack();
-      nextThreat=.25+Math.random()*.6;
-    }
-    for(let i=threats.length-1;i>=0;i--) {
-      const threat=threats[i];
-      threat.age+=dt;
-      if(threat.age<threat.life) continue;
-      threats.splice(i,1);
-      blocked++;
-      hits.push({u:threat.cell.u,v:threat.cell.v,age:0});
-      const [x,y]=onWall(threat.cell);
-      for(let k=0;k<7;k++) shards.push({
-        x,y,age:0,life:.35+Math.random()*.6,
-        vx:-40-Math.random()*230,vy:(Math.random()-.6)*260,size:1+Math.random()*2.6
-      });
-    }
-    for(const list of [hits,shards]) {
-      for(const item of list) item.age+=dt;
-    }
-    while(hits.length && (hits.length>45 || hits[0].age>1.7)) hits.shift();
-    for(let i=shards.length-1;i>=0;i--) {
-      const s=shards[i];
-      if(s.age>s.life) {shards.splice(i,1);continue}
-      s.x+=s.vx*dt; s.y+=s.vy*dt; s.vy+=340*dt; s.vx*=1-1.6*dt;
-    }
-    tally.textContent=blocked.toLocaleString('en-US');
+  function readouts() {
+    scoreText.textContent = score.toFixed(3);
+    needle.style.transform = 'translateX('+(score*100).toFixed(1)+'%)';
+    tally.textContent = blocked.toLocaleString('en');
   }
 
-  function drawThreats() {
-    ctx.lineCap='round';
-    for(const threat of threats) {
-      const p=threat.age/threat.life;
-      if(p<0) continue;
-      let last=place(threat,p);
-      const [x,y]=last;
-      // Emerge from behind the headline.
-      const fade=mobile||threat.from ? 1 : Math.max(0,Math.min(1,(x/width-.36)*5));
-      ctx.strokeStyle='#ff6a3d';
-      for(let k=1;k<=9;k++) {
-        const next=place(threat,Math.max(0,p-k*.017));
-        ctx.globalAlpha=fade*.8*(1-k/10)**1.4;
-        ctx.lineWidth=2.6*(1-k/11);
-        ctx.beginPath();
-        ctx.moveTo(...last);
-        ctx.lineTo(...next);
-        ctx.stroke();
-        last=next;
+  function advance(dt) {
+    clock += dt;
+    if(flood>=0) {
+      flood += dt;
+      score = rise(flood);
+      const next = score>=BLOCK ? 3 : flood>2.45 ? 2 : score>=ALERT ? 1 : 0;
+      if(next>step) show(next);
+      if(flood>FLOOD) { flood=-1; launch.disabled=false; launch.textContent='Launch it again'; }
+      for(burst+=dt*(mobile?18:34);burst>1;burst--)
+        packets.push({x:-20-Math.random()*40,lane:middle,bad:true,shift:(Math.random()-.5)*H*.13,speed:W*(.42+Math.random()*.16)});
+    } else score += (.018+.006*Math.sin(clock*1.7)-score)*Math.min(1,dt*1.4);
+
+    lanes.forEach((lane,i) => {
+      if(clock<due[i] || (lane.source && (flood>=0 || step===3))) return;
+      due[i] = clock+(mobile?1.5:.95)+(i*37%11)*.05;
+      packets.push({x:-30,lane:i,bad:false,shift:0,speed:W*.15});
+    });
+    const stop = gateX-gateW/2;
+    packets = packets.filter(p => {
+      const before = p.x;
+      p.x += p.speed*dt;
+      if(p.bad && step===3 && before<stop && p.x>=stop-6) {
+        blocked++;
+        heat = Math.min(1,heat+.12);
+        const y = laneY(p.lane,stop)+p.shift*.6;
+        if(shards.length<90) for(let k=0;k<2;k++)
+          shards.push({x:stop-4,y,vx:-60-Math.random()*150,vy:(Math.random()-.5)*190,life:1});
+        return false;
       }
-      ctx.fillStyle='#ff6a3d';
-      ctx.globalAlpha=fade*.25;
-      ctx.beginPath();ctx.arc(x,y,9,0,PI*2);ctx.fill();
-      ctx.fillStyle='#ffe1d4';
-      ctx.globalAlpha=fade;
-      ctx.beginPath();ctx.arc(x,y,2.1,0,PI*2);ctx.fill();
-    }
-    ctx.lineCap='butt';
+      return p.x<W+40;
+    });
+    shards = shards.filter(s => {
+      s.x += s.vx*dt; s.y += s.vy*dt; s.vy += 260*dt; s.life -= dt*1.5;
+      return s.life>0;
+    });
+    heat = Math.max(0,heat-dt*1.1);
   }
-  function drawWall() {
-    const {x,y,size}=wall();
-    const mouse=cursor && {u:(cursor[0]-x)/(.62*size)};
-    if(mouse) mouse.v=(cursor[1]-y)/size-.31*mouse.u;
-    ctx.save();
-    ctx.transform(.62*size,.31*size,0,size,x,y);
-    ctx.fillStyle='#0a2b4a';
-    ctx.globalAlpha=.34;
-    ctx.fill(outline);
-    ctx.save();
-    ctx.clip(outline);
-    const reach=[width/size/1.24+14,height/size/2+.31*width/size+14];
-    for(const {u,v,hex} of cells) {
-      if(Math.abs(u)>reach[0] || Math.abs(v)>reach[1]) continue;
-      let glow=.05+.05*sin(u*.05+v*.035-time*1.3), hot=0;
-      if(mouse) glow+=.4*Math.exp(-(((u-mouse.u)**2+(v-mouse.v)**2)/420));
-      for(const hit of hits) {
-        const d=Math.hypot(u-hit.u,v-hit.v);
-        const ring=(d-hit.age*92)/9;
-        if(ring*ring<6) glow+=.85*Math.exp(-ring*ring-hit.age*2.5);
-        if(d<15) hot=Math.max(hot,(1-d/18)*Math.exp(-hit.age*4.2));
-      }
-      if(glow>.015) {
-        ctx.fillStyle='#70deff';
-        ctx.globalAlpha=.62*(1-Math.exp(-1.5*glow));
-        ctx.fill(hex);
-      }
-      if(hot>.02) {
-        // Paint over the blue instead of adding to it, so hits stay red.
-        ctx.globalCompositeOperation='source-over';
-        ctx.fillStyle='#ff6a3d';
-        ctx.globalAlpha=Math.min(1,hot);
-        ctx.fill(hex);
-        ctx.globalCompositeOperation='lighter';
-      }
+
+  function drawPacket(p) {
+    const y = laneY(p.lane,p.x)+p.shift*(Math.abs(p.x-gateX)<gateW ? .6 : 1);
+    const w = mobile?14:22, h = mobile?7:9;
+    if(!p.bad) {
+      ctx.fillStyle = TEAL;
+      ctx.fillRect(p.x-w/2,y-h/2,w,h);
+      ctx.fillStyle = VOID;
+      ctx.fillRect(p.x-w/2+4,y-1,w*.3,2);
+      return;
     }
-    ctx.strokeStyle='#70deff';
-    ctx.lineWidth=.32;
-    ctx.globalAlpha=.3;
-    ctx.stroke(mesh);
-    ctx.restore();
-    ctx.strokeStyle='#70deff';
-    ctx.lineWidth=3.4;
-    ctx.globalAlpha=.1;
-    ctx.stroke(outline);
-    ctx.lineWidth=.8;
-    ctx.globalAlpha=.85;
-    ctx.stroke(outline);
-    ctx.translate(15,-15);
-    ctx.lineWidth=.4;
-    ctx.globalAlpha=.3;
-    ctx.stroke(outline);
-    ctx.restore();
-    ctx.globalCompositeOperation='source-over';
-    ctx.fillStyle='#ff8a5f';
-    for(const s of shards) {
-      ctx.globalAlpha=1-s.age/s.life;
-      ctx.fillRect(s.x,s.y,s.size,s.size);
+    // Before the block the source is only suspicious. After it, every packet carries a cross.
+    const threat = step===3 && p.x<gateX;
+    ctx.fillStyle = threat ? RED : AMBER;
+    ctx.fillRect(p.x-w/2,y-h/2,w,h);
+    ctx.strokeStyle = VOID;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if(threat) { ctx.moveTo(p.x-3,y-3);ctx.lineTo(p.x+3,y+3);ctx.moveTo(p.x+3,y-3);ctx.lineTo(p.x-3,y+3); }
+    else { ctx.moveTo(p.x,y-3);ctx.lineTo(p.x,y+1);ctx.moveTo(p.x,y+2);ctx.lineTo(p.x,y+3.5); }
+    ctx.stroke();
+  }
+
+  function drawGate() {
+    const x = gateX-gateW/2, top = 6, h = H-12;
+    if(heat>0) {
+      const g = ctx.createRadialGradient(x,laneY(middle,x),0,x,laneY(middle,x),H*.62);
+      g.addColorStop(0,RED+'66');
+      g.addColorStop(1,RED+'00');
+      ctx.globalAlpha = heat;
+      ctx.fillStyle = g;
+      ctx.fillRect(x-H*.62,0,H*.62,H);
+      ctx.globalAlpha = 1;
     }
+    // A slab with a thick side, so it stands in the traffic.
+    const side = gateW*.24;
+    ctx.fillStyle = '#1b2528';
+    ctx.beginPath();
+    ctx.moveTo(x+gateW,top);ctx.lineTo(x+gateW+side,top+side*.7);ctx.lineTo(x+gateW+side,top+h-side*.7);ctx.lineTo(x+gateW,top+h);
+    ctx.fill();
+    ctx.fillStyle = RAISED;
+    ctx.fillRect(x,top,gateW,h);
+    ctx.fillStyle = BONE;
+    ctx.globalAlpha = .16;
+    ctx.fillRect(x,top,gateW,1);
+    ctx.fillRect(x,top,1,h);
+    for(let i=1;i<h/9;i++) ctx.fillRect(x+gateW-(i%5?5:10),top+i*9,i%5?5:10,1);
+    ctx.globalAlpha = 1;
+    lanes.forEach((lane,i) => {
+      const y = laneY(i,gateX), shut = lane.source && step===3;
+      const tall = lane.source ? H*.1 : mobile?13:17;
+      ctx.fillStyle = VOID;
+      ctx.fillRect(x,y-tall/2,gateW,tall);
+      if(shut) {
+        // Closed port: hatched, so it reads without colour.
+        ctx.save();
+        ctx.beginPath();ctx.rect(x,y-tall/2,gateW,tall);ctx.clip();
+        ctx.strokeStyle = RED;ctx.lineWidth = 3;
+        ctx.beginPath();
+        for(let k=-tall;k<gateW+tall;k+=10){ctx.moveTo(x+k,y+tall/2);ctx.lineTo(x+k+tall,y-tall/2)}
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = shut ? RED : lane.source && step>0 ? AMBER : TEAL;
+      ctx.fillRect(x+7,y-tall/2-9,10,4);
+    });
+    const s = gateW*(mobile?.5:.42)/64;
+    ctx.save();
+    ctx.translate(gateX-32*s,laneY(1,gateX)/2+laneY(2,gateX)/2-32*s-2);
+    ctx.scale(s,s);
+    // A dark edge keeps the mark readable over a closed port.
+    ctx.strokeStyle = VOID;
+    ctx.lineWidth = 12;
+    ctx.stroke(mark);
+    ctx.fillStyle = ORANGE;
+    ctx.fill(mark);
+    ctx.restore();
   }
 
   function draw() {
-    if (!width) return;
-    // Scrolling flies the camera through the shield.
-    const run=hero.offsetHeight-height;
-    zoom=paused || run<100 ? 0 : Math.max(0,Math.min(1,-hero.getBoundingClientRect().top/run));
-    stage.style.setProperty('--zoom',zoom.toFixed(3));
-    const t = time*.52;
-    const middle = mobile ? .61 : .72;
-    ctx.clearRect(0,0,width,height);
-    const haze = ctx.createRadialGradient(width*middle,height*.54,0,width*middle,height*.54,width*.54);
-    haze.addColorStop(0,'#103e68');
-    haze.addColorStop(1,'#060d1b');
-    ctx.fillStyle = haze;
-    ctx.fillRect(0,0,width,height);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = '#b8f2ff';
-    for(const [x,y,r] of dust) {
-      ctx.globalAlpha = .45*r*r;
-      ctx.fillRect(((x+time*.009*r)%1)*width,(y+.018*sin(x*23+t))*height,r*1.8,r*1.8);
-    }
-
-    const steps = mobile ? 40 : 60;
-    const count = mobile ? 110 : strands.length;
-    for(let i=0;i<count;i++) {
-      const strand = strands[i];
-      const {start,speed,bright,group} = strand;
-      ctx.strokeStyle = group===1 ? '#608fff' : '#70deff';
-      ctx.lineWidth = bright>.94 ? 1.1 : .6;
-      ctx.globalAlpha = .045+.28*bright**4;
+    ctx.clearRect(0,0,W,H);
+    ctx.lineWidth = 1;
+    lanes.forEach((lane,i) => {
+      ctx.strokeStyle = BONE;
+      ctx.globalAlpha = .15;
       ctx.beginPath();
-      for(let j=0;j<=steps;j++){
-        const x = j/steps;
-        ctx.lineTo(x*width,yAt(x,strand));
-      }
+      for(let x=0;x<=W;x+=12) ctx[x?'lineTo':'moveTo'](x,laneY(i,x));
       ctx.stroke();
-      ctx.fillStyle = '#b8f2ff';
-      // Short luminous dashes mark the moving packets.
-      for(let k=0;k<6;k++){
-        const x=(start+k*.167+time*speed)%1;
-        const y=yAt(x,strand);
-        const r=.6+bright*1.4;
-        ctx.globalAlpha=.22+.7*bright;
-        ctx.fillRect(x*width,y,r,r);
-        if(k===0 && bright>.38) {
-          ctx.beginPath();
-          ctx.moveTo(x*width,y);
-          ctx.lineTo((x-.009)*width,yAt(x-.009,strand));
-          ctx.stroke();
-          ctx.globalAlpha=.14;
-          ctx.beginPath();
-          ctx.arc(x*width,y,4,0,PI*2);
-          ctx.fill();
-        }
+      ctx.globalAlpha = 1;
+    });
+    packets.filter(p=>p.x<gateX-gateW/2+8 || p.x>gateX-gateW/2).forEach(drawPacket);
+    drawGate();
+    ctx.fillStyle = RED;
+    for(const s of shards) { ctx.globalAlpha = s.life; ctx.fillRect(s.x-3,s.y-2,6,4); }
+    ctx.globalAlpha = 1;
+    if(mobile) return;
+    ctx.font = '500 13px "Plex Mono",monospace';
+    ctx.textBaseline = 'middle';
+    const inset = Math.max(24,W*.045);
+    lanes.forEach((lane,i) => {
+      const live = lane.source && step>0;
+      const left = lane.source && step===3 ? '× '+lane.from+' blocked' : live ? '! '+lane.from+' flood' : lane.from;
+      const y = laneY(i,0);
+      for(const [text,x,tone] of [[left,inset,live?(step===3?RED:AMBER):MUTED],[lane.to,W-inset-ctx.measureText(lane.to).width,BONE]]) {
+        ctx.fillStyle = VOID;
+        ctx.fillRect(x-10,y-11,ctx.measureText(text).width+20,22);
+        ctx.fillStyle = tone;
+        ctx.fillText(text,x,y+.5);
       }
-    }
-    ctx.globalCompositeOperation='source-over';
-    ctx.globalAlpha=1;
-    const veil=mobile ? ctx.createLinearGradient(0,0,0,height) : ctx.createLinearGradient(0,0,width,0);
-    veil.addColorStop(0,'#060d1bf5');
-    veil.addColorStop(mobile ? .48 : .31,'#060d1bcf');
-    veil.addColorStop(mobile ? .68 : .59,'#060d1b00');
-    ctx.fillStyle=veil;
-    ctx.fillRect(0,0,width,height);
-    ctx.globalCompositeOperation='lighter';
-    drawWall();
-    if(zoom<.35) drawThreats();
-    ctx.globalCompositeOperation='source-over';
-    ctx.globalAlpha=Math.max(0,Math.min(.94,(zoom-.45)*2.6));
-    ctx.fillStyle='#060d1b';
-    ctx.fillRect(0,0,width,height);
-    ctx.globalAlpha=1;
+    });
   }
 
   function tick(now) {
-    const dt=Math.min(64,now-previous)/1000;
-    previous=now;
-    time+=dt;
-    offset+=(pointer-offset)*.04;
+    const dt = Math.min(50,now-last)/1000;
+    last = now;
     advance(dt);
+    readouts();
     draw();
-    frame=requestAnimationFrame(tick);
+    frame = requestAnimationFrame(tick);
+  }
+  // A still frame for paused or reduced motion: traffic spread along each lane.
+  function still() {
+    shards = []; heat = step===3 ? .8 : 0;
+    packets = lanes.flatMap((lane,i) => Array.from({length:7},(_,k)=>({lane:i,x:W*(.06+k*.145+(i%2)*.05),shift:0,bad:false})));
+    if(step) packets = packets.filter(p=>p.lane!==middle).concat(Array.from({length:26},(_,k)=>
+      ({lane:middle,bad:true,x:(gateX-gateW/2-10)*(k+1)/26,shift:((k*53%17)/17-.5)*H*.13})));
+    readouts();
+    draw();
   }
   function refresh() {
     cancelAnimationFrame(frame);
-    motion.classList.toggle('paused',paused);
-    launch.hidden=paused;
-    motion.setAttribute('aria-label',paused?'Play animation':'Pause animation');
-    if(visible && !paused && !document.hidden) frame=requestAnimationFrame(tick);
-    else draw();
+    motion.classList.toggle('paused',reduced.matches);
+    motion.setAttribute('aria-label',reduced.matches?'Play animation':'Pause animation');
+    if(reduced.matches) { if(W) still(); }
+    else if(visible && !document.hidden) { last=performance.now(); frame=requestAnimationFrame(tick); }
   }
-  launch.onclick=()=>{
-    for(let i=0;i<90;i++) attack(i*.018);
+  launch.onclick = () => {
+    if(reduced.matches) {
+      // Motion is off, so go straight to the outcome.
+      score = .969; blocked += 26; show(3); still();
+      return;
+    }
+    show(0);
+    flood = 0; burst = 0; score = .018;
+    launch.disabled = true;
+    launch.textContent = 'Flood running';
   };
-  // Clicking the open canvas fires a burst from that point.
-  stage.addEventListener('click',event=>{
-    if(paused || zoom>.2 || event.target.closest('a,button,.intro')) return;
-    const box=canvas.getBoundingClientRect();
-    for(let i=0;i<14;i++) attack(i*.03,[event.clientX-box.left,event.clientY-box.top]);
-  });
-  motion.onclick=reduced.toggle;
-  reduced.addEventListener('change',()=>{paused=reduced.matches;refresh()});
-  document.addEventListener('visibilitychange',refresh);
-  stage.addEventListener('pointermove',event=>{
-    pointer=event.clientY/innerHeight*2-1;
-    const box=canvas.getBoundingClientRect();
-    cursor=[event.clientX-box.left,event.clientY-box.top];
-  });
-  stage.addEventListener('pointerleave',()=>{cursor=null});
-  new ResizeObserver(()=>{
-    width=canvas.clientWidth;
-    height=canvas.clientHeight;
-    mobile=width<=800;
-    const dpr=Math.min(1.75,devicePixelRatio);
-    canvas.width=width*dpr;
-    canvas.height=height*dpr;
-    ctx.scale(dpr,dpr);
-    draw();
-  }).observe(canvas);
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting;
+  motion.onclick = reduced.toggle;
+  reduced.addEventListener('change',()=>{
+    if(reduced.matches && flood>=0) { flood=-1; score=.969; show(3); launch.disabled=false; launch.textContent='Launch it again'; }
+    if(!reduced.matches) packets=[];
     refresh();
+  });
+  document.addEventListener('visibilitychange',refresh);
+  new ResizeObserver(() => {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    mobile = W<=800;
+    gateX = W*(mobile?.48:.5);
+    gateW = clamp(W*.085,58,150);
+    const dpr = Math.min(1.75,devicePixelRatio);
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    ctx.scale(dpr,dpr);
+    if(reduced.matches) still(); else draw();
   }).observe(canvas);
+  new IntersectionObserver(([entry]) => { visible=entry.isIntersecting; refresh(); }).observe(canvas);
+  document.fonts.ready.then(() => { if(reduced.matches && W) still(); });
 })();

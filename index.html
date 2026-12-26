@@ -9,17 +9,20 @@
     content="IoTGuard learns an IoT network's normal traffic, alerts you to attacks, explains each score and can block the source.">
   <link rel="icon" type="image/svg+xml" href="assets/iotguard.svg">
 
+  <meta name="theme-color" content="#050708">
+  <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <script src="traffic.js" defer></script>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="product.css">
   <script src="script.js" defer></script>
   <script src="product.js" defer></script>
+  <script src="demos.js" defer></script>
   <script src="assets/land.js" defer></script>
   <script src="globe.js" defer></script>
 </head>
 
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
   <!-- Toast Container for Notifications -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
@@ -31,17 +34,10 @@
         <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
           <defs>
             <g id="guard-mark">
-              <defs>
-                <linearGradient id="ice" x1="17" y1="3" x2="44" y2="59" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#a2eeff"/>
-                  <stop offset=".42" stop-color="#54d7ff"/>
-                  <stop offset="1" stop-color="#508bff"/>
-                </linearGradient>
-              </defs>
-              <path pathLength="100" id="guard-shape" fill="url(#ice)" d="M32 1 59 12v9L32 10 14 17.5V29c0 9.4 5.7 16.1 18 23.7C41.6 46.8 47.2 41.4 49.2 35H32v-9h27v3c0 14.9-9.6 24.2-27 34C14.6 53.2 5 43.9 5 29V12Z"/>
-              <use href="#guard-shape" class="guard-sweep" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-              <circle class="guard-wave" cx="30" cy="30.5" r="8" stroke="#a2eeff" stroke-width="1.8"/>
-              <circle class="guard-node" cx="30" cy="30.5" r="7.5" fill="#a2eeff"/>
+              <path pathLength="100" id="guard-shape" fill="var(--action)" d="M32 1 59 12v9L32 10 14 17.5V29c0 9.4 5.7 16.1 18 23.7C41.6 46.8 47.2 41.4 49.2 35H32v-9h27v3c0 14.9-9.6 24.2-27 34C14.6 53.2 5 43.9 5 29V12Z"/>
+              <use href="#guard-shape" class="guard-sweep" stroke="var(--bone)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle class="guard-wave" cx="30" cy="30.5" r="8" stroke="var(--bone)" stroke-width="1.8"/>
+              <circle class="guard-node" cx="30" cy="30.5" r="7.5" fill="var(--bone)"/>
             </g>
           </defs>
           <use href="#guard-mark"/>
@@ -50,18 +46,17 @@
       </a>
 
       <div class="nav-links">
-        <a href="#hero" class="nav-link">Overview</a>
-        <a href="#features" class="nav-link">Capabilities</a>
-        <a href="#architecture" class="nav-link">Architecture</a>
-        <a href="#simulator" class="nav-link">Simulator</a>
-        <a href="#benchmarks" class="nav-link">Benchmarks</a>
-        <a href="#faq" class="nav-link">FAQ</a>
+        <a href="#features" class="nav-link">What it does</a>
+        <a href="#architecture" class="nav-link">How it works</a>
+        <a href="#simulator" class="nav-link">Demos</a>
+        <a href="#benchmarks" class="nav-link">Results</a>
+        <a href="#faq" class="nav-link">Questions</a>
       </div>
 
       <div class="nav-actions">
         <button id="siteMotion" aria-label="Pause all animations">Ⅱ</button>
         <!-- Audio FX Toggle -->
-        <button class="nav-icon-btn" id="audioToggle" title="Toggle sound effects" aria-label="Toggle Audio">
+        <button class="nav-icon-btn" id="audioToggle" title="Toggle sound effects" aria-label="Sound effects" aria-pressed="false">
           <svg class="audio-on-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
@@ -94,202 +89,181 @@
   <div class="mobile-drawer" id="mobileDrawer">
     <div class="mobile-drawer-header">
       <span class="mobile-nav-title">Menu</span>
-      <span class="mobile-nav-version">IoTGuard Enterprise v4.0</span>
     </div>
-    <a href="#features" class="nav-link">Capabilities</a>
-    <a href="#architecture" class="nav-link">Architecture</a>
+    <a href="#features" class="nav-link">What it does</a>
+    <a href="#architecture" class="nav-link">How it works</a>
     <a href="#simulator" class="nav-link">Simulator</a>
     <a href="#monitor" class="nav-link">Traffic monitor</a>
-    <a href="#shap" class="nav-link">XAI &amp; SHAP</a>
-    <a href="#enterprise-soc" class="nav-link">SOC Control Plane</a>
-    <a href="#siem-compliance" class="nav-link">SIEM &amp; Compliance</a>
+    <a href="#shap" class="nav-link">Risk score</a>
+    <a href="#enterprise-soc" class="nav-link">Fleet and audit log</a>
+    <a href="#siem-compliance" class="nav-link">SIEM export</a>
     <a href="#cli" class="nav-link">Terminal</a>
-    <a href="#benchmarks" class="nav-link">Benchmarks</a>
-    <a href="#faq" class="nav-link">FAQ</a>
-    <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener" class="nav-link highlight">GitHub Source ↗</a>
+    <a href="#benchmarks" class="nav-link">Results</a>
+    <a href="#faq" class="nav-link">Questions</a>
+    <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener" class="nav-link highlight">View on GitHub</a>
   </div>
 
-  <main>
+  <main id="main">
 
     <!-- ==================== HERO SECTION ==================== -->
     <section class="hero" id="hero">
-      <div class="container stage">
-        <canvas id="streams" aria-hidden="true"></canvas>
+      <div class="opening">
+        <h1>Bad packets<br>stop here.</h1>
         <div class="intro">
-          <p class="version">IoTGuard Enterprise 4.0</p>
-          <h1><span>IoT security</span> <span>at the edge.</span></h1>
-          <p class="summary">IoTGuard learns your network’s normal traffic, alerts you to attacks and can block their source in the Linux kernel.</p>
+          <p class="summary">IoTGuard learns how your IoT devices normally communicate, scores suspicious traffic with AI, explains the alert, and can block the source in the Linux kernel.</p>
           <div class="actions">
-            <a href="#simulator" id="heroSimBtn">Try simulator <span aria-hidden="true">→</span></a>
-            <a href="#architecture">How it works <span aria-hidden="true">↓</span></a>
+            <a class="button primary" href="#simulator" id="heroSimBtn">Try an attack</a>
+            <a class="button" href="#architecture">See how it works</a>
+            <a class="text-link" href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener">View on GitHub</a>
           </div>
         </div>
-        <p class="through">Bad packets<br>stop here.</p>
-        <div class="stage-foot">
-          <a class="explore" href="#features"><span aria-hidden="true">↓</span> Scroll to explore</a>
-          <div class="player" role="group" aria-label="Attack demo">
-            <span class="tally"><strong id="blocked">0</strong> blocked in demo</span>
-            <button id="launch">Launch attack</button>
-            <button id="motion" aria-label="Pause animation"></button>
-          </div>
+      </div>
+      <div class="gate">
+        <div class="gate-ends" aria-hidden="true"><span>Incoming traffic</span><span>Protected devices</span></div>
+        <canvas id="river" role="img" aria-label="Simulated packets from five devices cross the IoTGuard gate. During a flood, the gate closes one lane and drops that source's packets."></canvas>
+      </div>
+      <div class="instrument" data-state="normal" role="group" aria-label="Packet gate demo, simulated traffic">
+        <div class="trigger">
+          <button class="button light" id="launch">Launch a SYN flood</button>
+          <button id="motion" class="square" aria-label="Pause animation"></button>
+          <p>Simulated traffic, sped up. A SYN flood opens many connections and never finishes them.</p>
         </div>
+        <div class="reading">
+          <span>Threat score</span><strong id="heroScore">0.018</strong>
+          <div class="threshold" aria-hidden="true"><div id="heroNeedle"></div><i style="--at:65%">0.65 alert</i><i style="--at:95%">0.95 block</i></div>
+        </div>
+        <ol class="sequence" aria-live="polite">
+          <li><b>Detect</b><span>Scores every 10-second window of traffic.</span></li>
+          <li><b>Explain</b><span>Names what raised the score.</span></li>
+          <li><b>Block</b><span>Drops the source, once you turn blocking on.</span></li>
+        </ol>
+        <dl class="counts"><div><dt>Blocked in demo</dt><dd id="blocked">0</dd></div><div><dt>Devices</dt><dd id="heroDevices">Normal</dd></div></dl>
       </div>
     </section>
-
-    <div id="ribbon" aria-hidden="true"></div>
-
-    <section id="features" class="capabilities">
-      <div class="split">
-        <div class="art-column">
-          <h2>IoTGuard<br>protection</h2>
-          <div id="wire" aria-hidden="true"></div>
+    <ul class="proof" aria-label="Measured results">
+      <li><a href="#benchmarks"><strong>96 / 101</strong><span>recorded attacks alerted</span><small>Rules were developed with these recordings</small></a></li>
+      <li><a href="#benchmarks"><strong>6</strong><span>false alerts in 2.86 days of normal traffic</span><small>Your network may differ</small></a></li>
+      <li><a href="#faq"><strong>694</strong><span>automated tests passed</span><small>Measured 23 December 2026</small></a></li>
+      <li><a href="#architecture"><strong>eBPF/XDP</strong><span>kernel blocking</span><small>Off until you turn it on</small></a></li>
+    </ul>
+    <section id="features">
+      <h2 class="chapter">Every connection is scored, explained and, if you allow it, stopped.</h2>
+      <article class="duty" id="detect">
+        <div class="duty-copy">
+          <h3>Detect</h3>
+          <p>IoTGuard learns how devices communicate and flags unusual traffic, from a sudden flood of connections to a slow scan across ports.</p>
+          <a class="text-link" href="#shap">Test the risk score</a>
         </div>
-        <div class="benefits">
-          <article>
-            <h3><button aria-expanded="true" aria-controls="benefit-0">Detect threats<span aria-hidden="true">↓</span></button></h3>
-            <div class="answer" id="benefit-0"><div><p>IoTGuard learns how devices communicate and flags unusual traffic, from a sudden flood of connections to a slow scan across ports.</p><a href="#shap">Explore detection →</a></div></div>
-          </article>
-          <article>
-            <h3><button aria-expanded="false" aria-controls="benefit-1">Block attacks<span aria-hidden="true">↓</span></button></h3>
-            <div class="answer" id="benefit-1"><div><p>Turn blocking on and IoTGuard can drop packets from an attacker at the network driver, before the Linux kernel spends time on them. It starts in a safe mode that only records what it would block.</p><a href="#simulator">Try an attack →</a></div></div>
-          </article>
-          <article>
-            <h3><button aria-expanded="false" aria-controls="benefit-2">Protect every site<span aria-hidden="true">↓</span></button></h3>
-            <div class="answer" id="benefit-2"><div><p>Share a block with every gateway in your fleet from one place. IoTGuard records the decision in an audit log.</p><a href="#enterprise-soc">Explore the fleet →</a></div></div>
-          </article>
+        <figure class="duty-view">
+          <svg viewBox="0 0 600 250" role="img" aria-label="Example chart. Traffic stays inside the learned range, then a flood pushes it far above.">
+            <path class="grid" d="M0 50H600M0 100H600M0 150H600M0 200H600M100 0V250M200 0V250M300 0V250M400 0V250M500 0V250"/>
+            <path class="band" d="M0 172H600V220H0Z"/>
+            <path class="normal" pathLength="1" d="M0 201.0 L5 205.1 L10 201.3 L15 199.1 L20 203.0 L25 205.2 L30 197.8 L35 186.1 L40 182.1 L45 188.6 L50 195.6 L55 195.7 L60 193.7 L65 198.5 L70 207.7 L75 210.1 L80 201.5 L85 190.9 L90 188.7 L95 192.4 L100 192.3 L105 186.9 L110 186.0 L115 195.1 L120 206.5 L125 208.7 L130 202.0 L135 197.0 L140 198.6 L145 199.6 L150 192.7 L155 183.1 L160 182.2 L165 191.7 L170 200.7 L175 201.1 L180 198.2 L185 200.7 L190 206.9 L195 206.4 L200 196.0 L205 185.4 L210 184.9 L215 191.3 L220 194.0 L225 191.1 L230 191.5 L235 200.4 L240 209.8 L245 209.0 L250 199.3 L255 192.2 L260 193.2 L265 194.9 L270 190.1 L275 183.5 L280 185.6 L285 197.0 L290 206.2 L295 205.2 L300 199.8 L305 199.4 L310 203.1 L315 200.9 L320 190.5 L325 181.8 L330 184.2 L335 193.6 L340 198.5 L345 196.6 L350 196.5 L355 203.4 L360 209.8 L365 205.9 L370 194.1 L375 186.7 L380 188.8 L385 192.9 L390 190.9 L395 187.1 L400 191.1 L405 202.6 L410 210.1 L415 206.3 L420 197.9"/>
+            <path class="flood" pathLength="1" d="M420 197.9 L425 176.5 L430 158.1 L435 133.8 L440 110.8 L445 85.5 L450 62.8 L455 61.3 L460 72.3 L465 58.3 L470 57.7 L475 71.9 L480 67.2 L485 56.5 L490 55.7 L495 47.2 L500 42.3 L505 58.1 L510 62.6 L515 48.9 L520 56.2 L525 75.3 L530 70.5 L535 60.4 L540 61.1 L545 53.4 L550 47.8 L555 57.7 L560 54.3 L565 40.3 L570 53.0 L575 73.1 L580 67.1 L585 60.2 L590 66.3 L595 62.0 L600 56.4"/>
+            <path class="onset" d="M420 20V230"/>
+            <text x="12" y="240">Learned normal range</text><text class="alarm" x="408" y="34" text-anchor="end">! Flood starts</text>
+          </svg>
+          <figcaption>Example. Connections per window against the range IoTGuard has learned.</figcaption>
+        </figure>
+      </article>
+      <article class="duty" id="explain">
+        <div class="duty-copy">
+          <h3>Explain</h3>
+          <p>TreeSHAP, a method for explaining model decisions, shows how far each signal moved the score. IoTGuard then names the matching technique in MITRE ATT&amp;CK, a public catalogue of attacker behaviour.</p>
+          <a class="text-link" href="#techniques">See the techniques it labels</a>
         </div>
-      </div>
+        <figure class="duty-view">
+          <ul class="reasons" style="--zero:2.7%" aria-label="What moved the score for one SYN flood window"><li class="up" style="--v:0.973"><span>Web traffic<code>http_ratio</code></span><small>0%</small><i></i><b>+1.46</b></li><li class="up" style="--v:0.707"><span>Reset connections<code>rst_ratio</code></span><small>0%</small><i></i><b>+1.06</b></li><li class="up" style="--v:0.220"><span>Closed connections<code>fin_ratio</code></span><small>0%</small><i></i><b>+0.33</b></li><li class="up" style="--v:0.100"><span>Gap between connections<code>iat_mean</code></span><small>0.4 ms</small><i></i><b>+0.15</b></li><li class="up" style="--v:0.080"><span>Unfinished connections<code>syn_ratio</code></span><small>86%</small><i></i><b>+0.12</b></li><li class="down" style="--v:0.027"><span>Packets<code>pkts_total</code></span><small>342</small><i></i><b>−0.04</b></li></ul>
+          <p class="technique"><b>T1498.001</b> Direct Network Flood</p>
+          <figcaption>One example SYN flood window, scored by the trained model. Red raised the score and teal lowered it. No normal web traffic in 114 connections was the strongest sign.</figcaption>
+        </figure>
+      </article>
+      <article class="duty" id="block">
+        <div class="duty-copy">
+          <h3>Block</h3>
+          <p>Turn blocking on and IoTGuard can drop packets from an attacker at the network driver, before the Linux kernel spends time on them. It starts in a safe mode that only records what it would block.</p>
+          <a class="text-link" href="#simulator">Try an attack</a>
+        </div>
+        <figure class="duty-view" id="blockDemo" data-mode="safe">
+          <div class="modes" role="group" aria-label="Blocking mode"><button aria-pressed="true" data-mode="safe">Safe mode</button><button aria-pressed="false" data-mode="block">Blocking on</button></div>
+          <div class="tracks" aria-hidden="true"><div class="track ok"><i></i><i></i><i></i></div><div class="track bad"><i></i><i></i><i></i><i></i><i></i></div><div class="track ok"><i></i><i></i><i></i></div><div class="wall"></div></div>
+          <figcaption id="blockNote" aria-live="polite">Safe mode: the attack still passes, and IoTGuard records what it would block.</figcaption>
+        </figure>
+      </article>
+      <p class="also"><b>Protect every site.</b> Share a block with every gateway in your fleet from one place. IoTGuard records the decision in an audit log. <a class="text-link" href="#enterprise-soc">Explore the fleet</a></p>
     </section>
 
     <section id="architecture">
-      <h2 class="product-title">How IoTGuard works</h2>
-      <div class="story">
-        <div class="pinned">
-          <div class="giant" aria-hidden="true"><span>Capture</span><span>Detect</span><span>Block</span></div>
-          <div id="stack" aria-hidden="true"></div>
-          <div class="steps" role="group" aria-label="Architecture layers">
-            <button aria-label="Traffic capture" aria-pressed="true">01</button>
-            <button aria-label="Threat detection" aria-pressed="false">02</button>
-            <button aria-label="Kernel response" aria-pressed="false">03</button>
-          </div>
-        </div>
-        <div class="chapters">
-          <article><div><small>01 / 03</small><h3>Traffic capture</h3><p>IoTGuard reads new connections from Suricata, an open-source network monitor. It remembers where it stopped so it can resume without processing the same traffic twice.</p><a href="#monitor">See the traffic monitor →</a></div></article>
-          <article><div><small>02 / 03</small><h3>Threat detection</h3><p>A trained model scores each 10-second window on 13 traffic features. A second check compares it with your network’s normal traffic.</p><a href="#shap">Explore the risk score →</a></div></article>
-          <article><div><small>03 / 03</small><h3>Kernel response</h3><p>With blocking on, IoTGuard adds the source to a kernel blocklist. The network driver drops its next packets, and the block ends after an hour.</p><a href="#simulator">Run the simulator →</a></div></article>
-        </div>
-      </div>
-      <details class="technical"><summary>Inspect the five processing stages</summary>
-        <div class="arch-pipeline-container">
-          <div class="arch-pipeline-steps">
-            <!-- Stage 1 -->
-            <div class="arch-card active" data-stage="1">
-              <div class="arch-step-badge">Stage 01</div>
-              <div class="arch-card-icon cyan">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-                  <path d="M1.42 9a16 16 0 0 1 21.16 0" />
-                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-                  <circle cx="12" cy="20" r="1" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">Traffic reader</h3>
-              <p class="arch-card-meta">Suricata eve.json</p>
-              <p class="arch-card-desc">Remembers its place in the log, so it reads only new events.</p>
-            </div>
-
-            <!-- Stage 2 -->
-            <div class="arch-card" data-stage="2">
-              <div class="arch-step-badge">Stage 02</div>
-              <div class="arch-card-icon violet">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="3" />
-                  <path
-                    d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">Feature windows</h3>
-              <p class="arch-card-meta">13 features, every 10 seconds</p>
-              <p class="arch-card-desc">Turns connections into traffic features and separates IoT devices from computers.</p>
-            </div>
-
-            <!-- Stage 3 -->
-            <div class="arch-card" data-stage="3">
-              <div class="arch-step-badge">Stage 03</div>
-              <div class="arch-card-icon green">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                  <path d="M2 17l10 5 10-5" />
-                  <path d="M2 12l10 5 10-5" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">Detection</h3>
-              <p class="arch-card-meta">LightGBM + learned network profile</p>
-              <p class="arch-card-desc">Scores known attack patterns and flags traffic that is unusual for your network.</p>
-            </div>
-
-            <!-- Stage 4 -->
-            <div class="arch-card" data-stage="4">
-              <div class="arch-step-badge">Stage 04</div>
-              <div class="arch-card-icon cyan">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="M21 21l-4.35-4.35" />
-                  <path d="M11 8v6M8 11h6" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">TreeSHAP &amp; Playbooks</h3>
-              <p class="arch-card-meta">MITRE ATT&amp;CK Tagging</p>
-              <p class="arch-card-desc">Shows which features raised a score and suggests what to do next.</p>
-            </div>
-
-            <!-- Stage 5 -->
-            <div class="arch-card" data-stage="5">
-              <div class="arch-step-badge">Stage 05</div>
-              <div class="arch-card-icon red">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-              </div>
-              <h3 class="arch-card-title">Response and audit log</h3>
-              <p class="arch-card-meta">eBPF/XDP + SQLite</p>
-              <p class="arch-card-desc">Drops packets from blocked sources and links each log entry to the last with SHA-256.</p>
-            </div>
-          </div>
-
-          <!-- Interactive Stage Deep-Dive Inspector Panel -->
-          <div class="arch-stage-inspector" id="archInspector">
-            <div class="inspector-header">
-              <div class="inspector-title-row">
-                <span class="inspector-badge" id="inspectorBadge">STAGE 01 INSPECTOR</span>
-                <h4 class="inspector-title" id="inspectorTitle">Traffic reader</h4>
-              </div>
-              <div class="inspector-meta" id="inspectorMeta">Simplified code</div>
-            </div>
-            <div class="inspector-code-wrap">
-              <pre class="inspector-code" id="inspectorCode"><code># Continue from the last position instead of reading the file again
+      <h2 class="chapter">Follow one window of traffic through five stages.</h2>
+      <div class="theatre">
+        <div class="hold">
+          <div class="rail"><ol aria-label="Pipeline stages"><li><button type="button" data-stage="1"><i class="led"></i><b>1</b><span>Suricata</span></button></li><li><button type="button" data-stage="2"><i class="led"></i><b>2</b><span>Feature windows</span></button></li><li><button type="button" data-stage="3"><i class="led"></i><b>3</b><span>Detection</span></button></li><li><button type="button" data-stage="4"><i class="led"></i><b>4</b><span>TreeSHAP and playbooks</span></button></li><li><button type="button" data-stage="5"><i class="led"></i><b>5</b><span>Response and audit</span></button></li></ol><div class="carrier" aria-hidden="true"><code></code></div></div>
+          <div class="stages">
+          <article class="stage" id="stage1">
+            <div class="stage-say"><p class="port"><i class="led"></i>Stage 1 <span>Suricata</span></p><h3>Read the traffic</h3><p>Suricata, an open-source network monitor, writes each connection to a log. IoTGuard remembers its place in the log, so it can resume without processing the same traffic twice.</p><a class="text-link" href="#monitor">See the traffic stream</a></div>
+            <div class="stage-data"><dl class="spec"><div><dt>In</dt><dd>Network traffic</dd></div><div><dt>Out</dt><dd>New connections</dd></div><div><dt>When</dt><dd>As they are written</dd></div></dl><div class="stage-view"><pre class="record">{ "event_type": "flow",
+  "src_ip": "192.168.1.104",
+  "dest_ip": "192.168.1.20",
+  "proto": "TCP",
+  "tcp": { "syn": true } }</pre><p>One of 114 connections in this example window.</p></div></div>
+            <figure class="code-panel"><figcaption><b>stream_reader.py</b>Simplified code</figcaption><pre tabindex="0"><code># Continue from the last position
 class FastCSVStreamReader:
-    def __init__(self, filepath, state_path):
-        self.filepath = filepath
-        self.state_path = state_path
-        self.byte_offset = self._load_offset()
-
     def read_new_windows(self):
         with open(self.filepath, 'r') as f:
             f.seek(self.byte_offset)
             while line := f.readline():
-                if not line.endswith('\n'): break # mid-write boundary
+                if not line.endswith('\n'): break  # mid-write boundary
                 yield self._parse_13_features(line)
                 self.byte_offset = f.tell()
-        self._persist_offset(self.byte_offset)</code></pre>
-            </div>
+        self._persist_offset(self.byte_offset)</code></pre></figure>
+          </article>
+          <article class="stage" id="stage2">
+            <div class="stage-say"><p class="port"><i class="led"></i>Stage 2 <span>Feature windows</span></p><h3>Turn it into 13 numbers</h3><p>Every 10 seconds IoTGuard sums up the traffic in 13 features, such as the number of connections and how many never finished. It also separates IoT devices from computers.</p></div>
+            <div class="stage-data"><dl class="spec"><div><dt>In</dt><dd>Connections</dd></div><div><dt>Out</dt><dd>13 features</dd></div><div><dt>When</dt><dd>Every 10 seconds</dd></div></dl><div class="stage-view"><dl class="vector"><div><dt>flows</dt><dd>114</dd></div><div><dt>bytes_total</dt><dd>23,256</dd></div><div><dt>pkts_total</dt><dd>342</dd></div><div class=key><dt>syn_ratio</dt><dd>0.857</dd></div><div><dt>mean_bytes_flow</dt><dd>204</dd></div><div><dt>ack_ratio</dt><dd>0.029</dd></div><div><dt>fin_ratio</dt><dd>0</dd></div><div class=key><dt>rst_ratio</dt><dd>0</dd></div><div class=key><dt>http_ratio</dt><dd>0</dd></div><div><dt>tcp_ratio</dt><dd>1</dd></div><div><dt>protocol_diversity</dt><dd>1</dd></div><div><dt>std_bytes</dt><dd>5.808</dd></div><div><dt>iat_mean</dt><dd>0.0004</dd></div></dl></div></div>
+            <figure class="code-panel"><figcaption><b>window_features.py</b>Simplified code</figcaption><pre tabindex="0"><code>FEATURES = [
+    "flows", "bytes_total", "pkts_total",
+    "syn_ratio", "mean_bytes_flow",
+    "ack_ratio", "fin_ratio", "rst_ratio",
+    "http_ratio", "tcp_ratio",
+    "protocol_diversity",
+    "std_bytes", "iat_mean",
+]</code></pre></figure>
+          </article>
+          <article class="stage" id="stage3">
+            <div class="stage-say"><p class="port"><i class="led"></i>Stage 3 <span>Detection</span></p><h3>Score the window</h3><p>A trained LightGBM model scores the window from 0 to 1. A second check compares it with your network’s normal traffic. That check raises alerts, but it never blocks.</p><a class="text-link" href="#shap">Explore the risk score</a></div>
+            <div class="stage-data"><dl class="spec"><div><dt>In</dt><dd>13 features</dd></div><div><dt>Out</dt><dd>A score of 0.969</dd></div><div><dt>When</dt><dd>Once per window</dd></div></dl><div class="stage-view"><div class="verdict-line"><strong>0.969</strong><span>× Above the block line</span></div><div class="threshold still" style="--score:96.9%"><u></u><i style="--at:65%">0.65 alert</i><i style="--at:95%">0.95 block</i></div></div></div>
+            <figure class="code-panel"><figcaption><b>decision_loop.py</b>Simplified code</figcaption><pre tabindex="0"><code># One very high score blocks at once
+if score &gt;= 0.95:
+    block(source)
+# An alert is 0.65 or more
+elif alerts_in_last(5) &gt;= 3:
+    block(source)</code></pre></figure>
+          </article>
+          <article class="stage" id="stage4">
+            <div class="stage-say"><p class="port"><i class="led"></i>Stage 4 <span>TreeSHAP and playbooks</span></p><h3>Explain the alert</h3><p>TreeSHAP shows how far each feature moved the score. A playbook adds the MITRE ATT&amp;CK technique and suggests what to do next.</p><a class="text-link" href="#simulator">Compare six scenarios</a></div>
+            <div class="stage-data"><dl class="spec"><div><dt>In</dt><dd>An alert</dd></div><div><dt>Out</dt><dd>Reasons and a technique</dd></div><div><dt>When</dt><dd>When a window raises an alert</dd></div></dl><div class="stage-view"><ul class="reasons compact" style="--zero:2.7%" aria-label="What moved the score"><li class="up" style="--v:0.973"><span>Web traffic<code>http_ratio</code></span><small>0%</small><i></i><b>+1.46</b></li><li class="up" style="--v:0.707"><span>Reset connections<code>rst_ratio</code></span><small>0%</small><i></i><b>+1.06</b></li><li class="up" style="--v:0.220"><span>Closed connections<code>fin_ratio</code></span><small>0%</small><i></i><b>+0.33</b></li><li class="up" style="--v:0.100"><span>Gap between connections<code>iat_mean</code></span><small>0.4 ms</small><i></i><b>+0.15</b></li><li class="up" style="--v:0.080"><span>Unfinished connections<code>syn_ratio</code></span><small>86%</small><i></i><b>+0.12</b></li><li class="down" style="--v:0.027"><span>Packets<code>pkts_total</code></span><small>342</small><i></i><b>−0.04</b></li></ul><p class="technique"><b>T1498.001</b> Direct Network Flood</p></div></div>
+            <figure class="code-panel"><figcaption><b>explainer.py</b>Simplified code</figcaption><pre tabindex="0"><code># Explain the score, then attach the matching playbook
+reasons = explainer.shap_values(window)
+playbook = PLAYBOOKS[attack_class]
+alert(reasons, playbook["technique_id"])</code></pre></figure>
+          </article>
+          <article class="stage" id="stage5">
+            <div class="stage-say"><p class="port"><i class="led"></i>Stage 5 <span>Response and audit</span></p><h3>Block and record</h3><p>With blocking on, IoTGuard adds the source to a kernel blocklist, and the network driver drops its next packets. It links each audit log entry to the last with SHA-256.</p><a class="text-link" href="#audit">Check the audit log</a></div>
+            <div class="stage-data"><dl class="spec"><div><dt>In</dt><dd>A source to block</dd></div><div><dt>Out</dt><dd>Dropped packets, a log entry</dd></div><div><dt>When</dt><dd>The block ends after 1 hour</dd></div></dl><div class="stage-view"><ol class="ledger"><li><b>× 192.168.1.104</b> added to the blocklist</li><li><b>XDP_DROP</b> for its next packets</li><li><b>Snapshot</b> signed and linked in the audit log</li></ol></div></div>
+            <figure class="code-panel"><figcaption><b>xdp_iotguard.c</b>Simplified code</figcaption><pre tabindex="0"><code>int xdp_drop_ip(struct xdp_md *ctx) {
+    __u32 src_ip = parse_ipv4(ctx);
+    if (bpf_map_lookup_elem(&amp;iotguard_blocked_ips, &amp;src_ip))
+        return XDP_DROP;
+    return XDP_PASS;
+}</code></pre></figure>
+          </article>
           </div>
         </div>
-      </details>
+      </div>
     </section>
 
     <div class="lab">
-      <h2 class="product-title">Try IoTGuard</h2>
+      <h2 class="chapter">Six working demos. Nothing here touches a real network.</h2>
       <nav aria-label="Product demos" class="demo-nav">
         <a href="#simulator">Simulator</a>
         <a href="#monitor">Traffic</a>
@@ -298,213 +272,132 @@ class FastCSVStreamReader:
         <a href="#siem-compliance">Integrations</a>
         <a href="#cli">Terminal</a>
       </nav>
-    <section class="simulator-section" id="simulator">
-      <div class="container">
-        <div class="sec-header centered">
-
-          <h2 class="sec-title">Watch IoTGuard respond</h2>
-          <p class="sec-desc">Follow four simulated traffic patterns through IoTGuard. The scores and addresses are examples.</p>
+    <section id="simulator">
+      <div class="sec-header"><h2 class="sec-title">Run an attack. Watch each decision.</h2><p class="sec-desc">Pick a scenario and follow eight traffic windows through IoTGuard. Blocking is turned on here. In a new installation it is off.</p></div>
+      <div class="scenarios" role="group" aria-label="Traffic scenarios"><button type="button" class="scenario-tab" data-scenario="normal" aria-pressed="false"><b>Normal traffic</b><small>Allowed</small></button><button type="button" class="scenario-tab" data-scenario="portscan" aria-pressed="false"><b>Port scan</b><small>Three alerts</small></button><button type="button" class="scenario-tab" data-scenario="synflood" aria-pressed="false"><b>SYN flood</b><small>Instant block</small></button><button type="button" class="scenario-tab" data-scenario="udpflood" aria-pressed="false"><b>UDP flood</b><small>Instant block</small></button><button type="button" class="scenario-tab" data-scenario="mirai" aria-pressed="false"><b>Mirai-style C2</b><small>Quiet, but caught</small></button><button type="button" class="scenario-tab" data-scenario="slow" aria-pressed="false"><b>Slow anomaly</b><small>Alert only</small></button></div>
+      <div class="bench" data-state="idle">
+        <div class="transport">
+          <button type="button" class="button light" id="simPlay">Play</button>
+          <button type="button" class="button" id="simReset">Reset</button>
+          <div class="speeds" role="group" aria-label="Speed"><button type="button" data-speed="0.5" aria-pressed="false">0.5×</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button></div>
+          <p id="simClock"></p>
         </div>
-
-        <div class="runs" role="group" aria-label="Traffic scenarios">
-          <button class="scenario-tab" data-scenario="synflood"><span class="scenario-title">SYN flood</span></button>
-          <button class="scenario-tab" data-scenario="mirai"><span class="scenario-title">Mirai botnet</span></button>
-          <button class="scenario-tab" data-scenario="portscan"><span class="scenario-title">Port scan</span></button>
-          <button class="scenario-tab" data-scenario="benign"><span class="scenario-title">Smart home</span></button>
+        <div class="topology"><canvas id="simStage" role="img" aria-label="Simulated network. Devices on the left send packets through the network driver to their destinations. IoTGuard scores a copy of the traffic and can tell the driver to drop a source."></canvas></div>
+        <div class="readout">
+          <h3 id="decisionTitle" role="status"></h3>
+          <p id="simResolutionText"></p>
+          <div class="simscore"><span>Threat score</span><strong id="simScoreVal"></strong></div>
+          <dl><div><dt>Source</dt><dd id="simSrcIp"></dd></div><div><dt>MITRE ATT&amp;CK</dt><dd id="simMitreTag"></dd></div><div><dt>Response</dt><dd id="simFirewallActionTag"></dd></div></dl>
         </div>
-        <div class="experiment">
-          <div class="flow-stage">
-            <div class="flow-caption"><span>Incoming traffic</span><span>Protected devices</span></div>
-            <svg id="flowArt" viewBox="0 0 600 330" aria-hidden="true"></svg>
-            <div class="flow-caption"><span id="simFlowsSec"></span><span id="simFirewallActionTag"></span></div>
-          </div>
-          <div class="decision">
-            <h3 id="decisionTitle"></h3>
-            <p id="simResolutionText"></p>
-            <details name="decision" open><summary>Threat score <strong id="simScoreVal"></strong></summary><p id="simVerdictSummary"></p></details>
-            <details name="decision"><summary>Traffic source</summary><p><span id="simSrcIp"></span> · <span id="simMitreTag"></span></p><p>SYN ratio <span id="simSynRatio"></span> · Mean packet size <span id="simMeanBytes"></span></p></details>
-            <details name="decision"><summary>What influenced the score?</summary><div id="simShapList"></div></details>
-            <details name="decision"><summary>Response <span id="simExecutionTime"></span></summary><code id="simRuleCode"></code></details>
-          </div>
-        </div>
+        <div class="history"><h4>Score of each 10-second window</h4><div class="bars" id="simBars"></div></div>
+        <div class="why"><h4>What moved the score</h4><ul class="reasons compact" id="simShapList"></ul><p id="simShapEmpty"></p></div>
+        <div class="events"><h4>Event log</h4><ol id="simLog"></ol></div>
+        <div class="after"><h4>What just happened</h4><p id="simAfter"></p></div>
       </div>
+      <p class="fine">Scores and reasons come from IoTGuard’s trained model on example windows. <span id="simSource"></span> Addresses, packet movement and timing are simulated, and each 10-second window takes under 2 seconds here.</p>
     </section>
     <section class="studio" id="monitor">
-      <header><h2>Follow the traffic</h2><p>Switch between simulated traffic patterns to see what IoTGuard lets through and what it stops.</p></header>
-
-      <div class="scope-top"><div><strong id="rate">1,240</strong> packets / s</div><time id="liveUtcClock"></time></div>
+      <header><h2>Every packet gets a decision</h2><p>Choose a simulated traffic pattern, then filter the stream. Select a packet to see where it was going and why it passed or stopped.</p></header>
+      <div class="scope-top"><div><strong id="rate">1,240</strong> packets a second</div><time id="liveUtcClock"></time></div>
       <svg id="scope" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <div class="patterns"><button data-mode="0">Normal traffic</button><button data-mode="1">SYN flood</button><button data-mode="2">Port scan</button></div>
+      <div class="patterns" role="group" aria-label="Traffic pattern"><button data-mode="0">Normal traffic</button><button data-mode="1">SYN flood</button><button data-mode="2">Port scan</button></div>
       <p id="trafficResult"></p>
-      <details><summary>Example packet decisions</summary><div id="packetLog" aria-label="Sample packet decisions"></div></details>
+      <div class="stream">
+        <div class="filters" role="group" aria-label="Show packets"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="allowed" aria-pressed="false">✓ Allowed</button><button type="button" data-filter="alerted" aria-pressed="false">! Alerted</button><button type="button" data-filter="blocked" aria-pressed="false">× Blocked</button></div>
+        <div class="packets"><div class="packet-head" aria-hidden="true"><span>Decision</span><span>Protocol</span><span>From</span><span>To</span><span>Size</span></div><ul id="packetLog" aria-label="Simulated packet decisions"></ul></div>
+        <aside class="packet-detail" id="packetDetail" aria-live="polite"></aside>
+      </div>
     </section>
     <section class="studio" id="shap">
-      <header><h2>What raises the risk score?</h2><p>Move either slider to see how connection volume and SYN flags affect a simulated score.</p></header>
-
+      <header><h2>What raises the risk score?</h2><p>Move the sliders and see when traffic stops looking normal. This lab uses a simplified formula, not the trained model, which weighs 13 features.</p></header>
       <div class="spread">
-        <div class="meter"><svg id="scale" viewBox="0 0 440 240" aria-hidden="true"></svg><strong id="dynamicScoreVal"></strong><span id="dynamicVerdict"></span></div>
+        <div class="meter"><svg id="scale" viewBox="-14 -14 468 262" aria-hidden="true"></svg><strong id="dynamicScoreVal"></strong><span id="dynamicVerdict"></span></div>
         <div class="tuning">
-          <label>Flows per second <output id="sliderFlowsVal"></output><input type="range" id="sliderFlows" min="50" max="6000" step="50" value="4800"></label>
-          <label>SYN flag ratio <output id="sliderSynVal"></output><input type="range" id="sliderSyn" min=".01" max="1" step=".01" value=".98"></label>
-          <p>IoTGuard raises an alert from 0.65. With blocking on, it blocks at 0.95, or after three alerts in five windows. This slider uses a simplified formula, not the trained model.</p>
+          <label>Connections in 10 seconds <output id="sliderFlowsVal"></output><input type="range" id="sliderFlows" min="0" max="300" step="1" value="240"><span class="ends" aria-hidden="true"><i>0</i><i>100</i><i>200</i><i>300</i></span></label>
+          <label>Share that never finish <output id="sliderSynVal"></output><input type="range" id="sliderSyn" min="0" max="1" step=".01" value=".9"><span class="ends" aria-hidden="true"><i>0%</i><i>50%</i><i>100%</i></span></label>
+          <p id="riskMeaning" role="status"></p>
         </div>
       </div>
-      <details class="waterfall"><summary>Explore a SYN flood example</summary><p>Five example signals and how much each one moved the score. Positive values raised the score.</p><div class="wf-body">
-              <div class="wf-row" data-val="7.37">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">flows</span>
-                  <span class="wf-feat-detail">Example: 4,821</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar up"></div>
-                </div>
-                <span class="wf-val v-up">+7.37</span>
-              </div>
-              <div class="wf-row" data-val="4.01">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">syn_ratio</span>
-                  <span class="wf-feat-detail">Example: 0.982</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar up"></div>
-                </div>
-                <span class="wf-val v-up">+4.01</span>
-              </div>
-              <div class="wf-row" data-val="2.57">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">bytes_total</span>
-                  <span class="wf-feat-detail">Example: 1.42 MB</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar up"></div>
-                </div>
-                <span class="wf-val v-up">+2.57</span>
-              </div>
-              <div class="wf-row" data-val="-0.84">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">http_ratio</span>
-                  <span class="wf-feat-detail">Example: 0.021</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar down"></div>
-                </div>
-                <span class="wf-val v-down">−0.84</span>
-              </div>
-              <div class="wf-row" data-val="-0.45">
-                <div class="wf-feat-info">
-                  <span class="wf-feature">iat_mean</span>
-                  <span class="wf-feat-detail">Example: 0.18 ms</span>
-                </div>
-                <div class="wf-track">
-                  <div class="wf-bar down"></div>
-                </div>
-                <span class="wf-val v-down">−0.45</span>
-              </div>
-            </div>
-            </details>
+      <div class="evidence"><div><h3>The real model on a SYN flood</h3><p>Six of the 13 features, and how far each one moved the score of an example window to 0.969. The strongest signs are what is missing: no web traffic, no resets and no closed connections.</p></div><ul class="reasons" style="--zero:2.7%" aria-label="What moved the score for one SYN flood window"><li class="up" style="--v:0.973"><span>Web traffic<code>http_ratio</code></span><small>0%</small><i></i><b>+1.46</b></li><li class="up" style="--v:0.707"><span>Reset connections<code>rst_ratio</code></span><small>0%</small><i></i><b>+1.06</b></li><li class="up" style="--v:0.220"><span>Closed connections<code>fin_ratio</code></span><small>0%</small><i></i><b>+0.33</b></li><li class="up" style="--v:0.100"><span>Gap between connections<code>iat_mean</code></span><small>0.4 ms</small><i></i><b>+0.15</b></li><li class="up" style="--v:0.080"><span>Unfinished connections<code>syn_ratio</code></span><small>86%</small><i></i><b>+0.12</b></li><li class="down" style="--v:0.027"><span>Packets<code>pkts_total</code></span><small>342</small><i></i><b>−0.04</b></li></ul></div>
     </section>
     <section class="studio" id="enterprise-soc">
-      <header><h2>One rule, four gateways</h2><p>Broadcast a simulated block rule and follow it from IoTGuard to each connected site.</p></header>
+      <header><h2>Block once. Every site gets the rule.</h2><p>Share a simulated block and watch four example gateways collect it. Each gateway asks for new rules when it checks in, so they don’t all update at the same moment.</p></header>
+      <div class="fleet">
+        <div class="map">
+          <svg class="links" aria-hidden="true"></svg>
+          <div class="hub"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><use href="#guard-mark"/></svg><b>IoTGuard</b><p id="hubRule">No new rules</p></div>
+          <ul id="fleetNodesGrid">
+          <li class="site" data-state="synced"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M4 21V11L14 3l10 8v10H4Z M11 21v-6h6v6"/></svg><h3>Smart home</h3><p class="site-state">✓ In sync</p><small>Seen 8 s ago</small></li>
+          <li class="site" data-state="synced"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 21V11l7 4v-4l7 4V4h7v17H3Z M8 18h2 M14 18h2"/></svg><h3>Factory</h3><p class="site-state">✓ In sync</p><small>Seen 21 s ago</small></li>
+          <li class="site" data-state="synced"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M14 3v18 M7 8h14 M9 13h10 M7 8v3 M21 8v3 M9 21l5-8 5 8"/></svg><h3>Substation</h3><p class="site-state">✓ In sync</p><small>Seen 14 s ago</small></li>
+          <li class="site" data-state="synced"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M4 21V6h20v15H4Z M14 9v7 M10.5 12.5h7"/></svg><h3>Hospital</h3><p class="site-state">✓ In sync</p><small>Seen 5 s ago</small></li>
+          </ul>
+        </div>
+        <div class="fleet-side">
+          <button type="button" class="button primary" id="fleetBroadcastBtn">Share a block</button>
+          <p id="fleetStatus" role="status">All four gateways are in sync.</p>
+          <ol><li><b>You share a block</b> IoTGuard stores it and adds it to the audit log.</li><li><b>Each gateway checks in</b> It signs the request with its own secret key.</li><li><b>IoTGuard checks the request</b> A request older than 60 seconds is refused, so a copied one can’t be reused.</li><li><b>The gateway gets the rule</b> It blocks the source if blocking is turned on there.</li></ol>
+        </div>
+      </div>
+      <p class="fine">The sites, check-in times and addresses are simulated.</p>
 
-      <div class="spread"><svg id="network" viewBox="0 0 480 370" aria-label="Four gateways linked to IoTGuard"></svg>
-      <div id="fleetNodesGrid"><div class="fleet-node-card"><span>01</span><div><b>Smart Home Gateway</b><small>Example site</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>02</span><div><b>Factory Floor IIoT Edge</b><small>Example site</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>03</span><div><b>Substation Industrial Grid</b><small>Example site</small></div><span class="node-herd-status">Synced</span></div><div class="fleet-node-card"><span>04</span><div><b>Hospital IoT Medical VLAN</b><small>Example site</small></div><span class="node-herd-status">Synced</span></div><button id="fleetBroadcastBtn">Broadcast block rule ↗</button></div></div>
-      <details><summary>Audit log</summary><div class="audit-chain-stream" id="auditChainStream">
-                <div class="audit-block" data-prev="0000000000000000000000000000000000000000000000000000000000000000" data-hash="2cf11db5cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf" data-entry="{&quot;actor&quot;:&quot;admin&quot;,&quot;action&quot;:&quot;POLICY_UPDATE&quot;,&quot;threshold&quot;:0.65}">
-                  <div class="block-top"><span class="block-idx">Entry 1</span><span class="block-action">Admin set the alert threshold to 0.65</span></div>
-                  <div class="block-hash"><code>2cf11db5cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf</code></div>
-                </div>
-                <div class="audit-block" data-prev="2cf11db5cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf" data-hash="fafb732aa77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f" data-entry="{&quot;actor&quot;:&quot;admin&quot;,&quot;action&quot;:&quot;FLEET_BLOCK&quot;,&quot;ip&quot;:&quot;192.168.1.104&quot;}">
-                  <div class="block-top"><span class="block-idx">Entry 2</span><span class="block-action">Admin shared a block for 192.168.1.104</span></div>
-                  <div class="block-hash"><code>fafb732aa77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f</code></div>
-                </div>
-                <div class="audit-block" data-prev="fafb732aa77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f" data-hash="12d8fd0af50a865d3dac644d99d9d5f08bd45dc192d4660fa920d0cfdf36deb6" data-entry="{&quot;actor&quot;:&quot;engine&quot;,&quot;action&quot;:&quot;BLOCK&quot;,&quot;ip&quot;:&quot;192.168.1.104&quot;}">
-                  <div class="block-top"><span class="block-idx">Entry 3</span><span class="block-action">Engine blocked 192.168.1.104</span></div>
-                  <div class="block-hash"><code>12d8fd0af50a865d3dac644d99d9d5f08bd45dc192d4660fa920d0cfdf36deb6</code></div>
-                </div>
-              </div>
-              <button id="verifyChainBtn">Verify chain</button><p id="auditVerificationResult"></p></details>
-      <details><summary>MITRE ATT&amp;CK techniques</summary><div class="mitre-tactic-grid">
-                <div class="mitre-tactic-col">
-                  <div class="tactic-header">TA0043 Recon</div>
-                  <div class="tactic-cell active">T1046 Network Scan</div>
-                  <div class="tactic-cell">T1595 Active Scan</div>
-                </div>
-                <div class="mitre-tactic-col">
-                  <div class="tactic-header">TA0001 Access</div>
-                  <div class="tactic-cell active">T1190 Exploit Service</div>
-                  <div class="tactic-cell">T1133 Ext Services</div>
-                </div>
-                <div class="mitre-tactic-col">
-                  <div class="tactic-header">TA0002 Exec</div>
-                  <div class="tactic-cell active">T1059 Command Inj</div>
-                  <div class="tactic-cell">T1203 Client Exploit</div>
-                </div>
-                <div class="mitre-tactic-col">
-                  <div class="tactic-header">TA0006 Creds</div>
-                  <div class="tactic-cell active">T1110 Brute Force</div>
-                  <div class="tactic-cell">T1555 Credentials</div>
-                </div>
-                <div class="mitre-tactic-col">
-                  <div class="tactic-header">TA0011 C2</div>
-                  <div class="tactic-cell active">T1071.001 Mirai C2</div>
-                  <div class="tactic-cell">T1571 Non-Std Port</div>
-                </div>
-                <div class="mitre-tactic-col">
-                  <div class="tactic-header">TA0040 Impact</div>
-                  <div class="tactic-cell critical">T1498.001 SYN Flood</div>
-                  <div class="tactic-cell active">T1499.002 HTTP Flood</div>
-                </div>
-              </div>
-              <div class="mitre-legend">
-                <span class="legend-item"><span class="legend-dot critical"></span> Used in the SYN flood demo</span>
-                <span class="legend-item"><span class="legend-dot active"></span> Labelled by IoTGuard</span>
-                <span class="legend-item"><span class="legend-dot idle"></span> Not labelled yet</span>
-              </div>
-            </details>
+      <div class="chain" id="audit">
+        <div class="part"><h3>An audit log that shows tampering</h3><p>Each entry stores the hash of the one before it. A hash is a fingerprint of the text, so changing an old entry breaks every link after it. Your browser calculates these hashes for real.</p></div>
+        <ol class="audit-chain-stream" id="auditChainStream">
+          <li class="audit-block" data-prev="0000000000000000000000000000000000000000000000000000000000000000" data-hash="2cf11db5cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf" data-entry="{&quot;actor&quot;:&quot;admin&quot;,&quot;action&quot;:&quot;POLICY_UPDATE&quot;,&quot;threshold&quot;:0.65}"><p class="block-idx">Entry 1<b class="block-check"></b></p><h4 class="block-action">Admin set the alert threshold to 0.65</h4><dl><div><dt>Previous hash</dt><dd><b>00000000</b>00000000000000000000000000000000000000000000000000000000</dd></div><div><dt>This entry’s hash</dt><dd><b>2cf11db5</b>cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf</dd></div></dl></li>
+          <li class="audit-block" data-prev="2cf11db5cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf" data-hash="fafb732aa77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f" data-entry="{&quot;actor&quot;:&quot;admin&quot;,&quot;action&quot;:&quot;FLEET_BLOCK&quot;,&quot;ip&quot;:&quot;192.168.1.104&quot;}"><p class="block-idx">Entry 2<b class="block-check"></b></p><h4 class="block-action">Admin shared a block for 192.168.1.104</h4><dl><div><dt>Previous hash</dt><dd><b>2cf11db5</b>cb3b4cd37daf3f1d0d1693889cd7549b5518b9221c8fdc739262bcdf</dd></div><div><dt>This entry’s hash</dt><dd><b>fafb732a</b>a77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f</dd></div></dl></li>
+          <li class="audit-block" data-prev="fafb732aa77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f" data-hash="12d8fd0af50a865d3dac644d99d9d5f08bd45dc192d4660fa920d0cfdf36deb6" data-entry="{&quot;actor&quot;:&quot;engine&quot;,&quot;action&quot;:&quot;BLOCK&quot;,&quot;ip&quot;:&quot;192.168.1.104&quot;}"><p class="block-idx">Entry 3<b class="block-check"></b></p><h4 class="block-action">Engine blocked 192.168.1.104</h4><dl><div><dt>Previous hash</dt><dd><b>fafb732a</b>a77959063e0f98c62d46a74db1b0aecd66fbbadbc5501913d699089f</dd></div><div><dt>This entry’s hash</dt><dd><b>12d8fd0a</b>f50a865d3dac644d99d9d5f08bd45dc192d4660fa920d0cfdf36deb6</dd></div></dl></li>
+        </ol>
+        <div class="chain-tools"><button type="button" class="button light" id="verifyChainBtn">Verify chain</button><button type="button" class="button" id="tamperBtn" aria-pressed="false">Change entry 2</button><p id="auditVerificationResult" role="status"></p></div>
+      </div>
+
+      <div class="attack" id="techniques">
+        <div class="part"><h3>What IoTGuard calls each attack</h3><p>MITRE ATT&amp;CK is a public catalogue of attacker behaviour. IoTGuard labels seven of its techniques. Select one to see what it means.</p></div>
+        <ul class="key"><li data-state="demo">Used in a demo</li><li data-state="labelled">Labelled by IoTGuard</li><li data-state="none">Not labelled yet</li></ul>
+        <ol class="matrix"><li><h4>Reconnaissance<code>TA0043</code></h4><button type="button" class="technique-cell" data-state="demo" data-note="An attacker knocks on ports to learn which services a device runs. ATT&amp;CK lists this under Discovery, and IoTGuard groups it with reconnaissance." data-run="portscan" aria-pressed="false"><code>T1046</code><b>Network Service Discovery</b><small>In a demo</small></button><button type="button" class="technique-cell" data-state="none" data-note="An attacker scans a target from outside before an attack." data-run="" aria-pressed="false"><code>T1595</code><b>Active Scanning</b><small>Not yet</small></button></li><li><h4>Initial access<code>TA0001</code></h4><button type="button" class="technique-cell" data-state="labelled" data-note="An attacker uses a flaw in a service that is open to the internet. IoTGuard uses this label for SQL injection." data-run="" aria-pressed="false"><code>T1190</code><b>Exploit Public-Facing Application</b><small>Labelled</small></button><button type="button" class="technique-cell" data-state="none" data-note="An attacker gets in through remote access, such as a VPN." data-run="" aria-pressed="false"><code>T1133</code><b>External Remote Services</b><small>Not yet</small></button></li><li><h4>Execution<code>TA0002</code></h4><button type="button" class="technique-cell" data-state="labelled" data-note="An attacker makes a device run commands. IoTGuard uses this label for command injection." data-run="" aria-pressed="false"><code>T1059</code><b>Command and Scripting Interpreter</b><small>Labelled</small></button><button type="button" class="technique-cell" data-state="none" data-note="An attacker runs code through a flaw in an app that someone opens." data-run="" aria-pressed="false"><code>T1203</code><b>Exploitation for Client Execution</b><small>Not yet</small></button></li><li><h4>Credential access<code>TA0006</code></h4><button type="button" class="technique-cell" data-state="labelled" data-note="An attacker tries many passwords until one works." data-run="" aria-pressed="false"><code>T1110</code><b>Brute Force</b><small>Labelled</small></button><button type="button" class="technique-cell" data-state="none" data-note="An attacker takes passwords that a device has saved." data-run="" aria-pressed="false"><code>T1555</code><b>Credentials from Password Stores</b><small>Not yet</small></button></li><li><h4>Command and control<code>TA0011</code></h4><button type="button" class="technique-cell" data-state="demo" data-note="An infected device talks to its controller through normal web traffic. IoTGuard uses this label for Mirai-style bots." data-run="mirai" aria-pressed="false"><code>T1071.001</code><b>Web Protocols</b><small>In a demo</small></button><button type="button" class="technique-cell" data-state="none" data-note="An infected device talks to its controller on an unusual port." data-run="" aria-pressed="false"><code>T1571</code><b>Non-Standard Port</b><small>Not yet</small></button></li><li><h4>Impact<code>TA0040</code></h4><button type="button" class="technique-cell" data-state="demo" data-note="An attacker sends so much traffic that a device or network stops responding. IoTGuard uses this label for SYN and UDP floods." data-run="synflood" aria-pressed="false"><code>T1498.001</code><b>Direct Network Flood</b><small>In a demo</small></button><button type="button" class="technique-cell" data-state="labelled" data-note="An attacker sends so many requests that a service runs out of resources. IoTGuard uses this label for HTTP floods." data-run="" aria-pressed="false"><code>T1499.002</code><b>Service Exhaustion Flood</b><small>Labelled</small></button></li></ol>
+        <div class="technique-note" id="techniqueNote" aria-live="polite"></div>
+      </div>
     </section>
     <section class="studio" id="siem-compliance">
-      <header><h2>Send alerts to your SIEM</h2><p>Choose an export format to inspect a sample event, or open the API specification.</p></header>
-
-      <div class="spread formats"><div><button class="siem-tab" data-siem="cef">ArcSight CEF <span>↗</span></button><button class="siem-tab" data-siem="syslog">Syslog <span>↗</span></button><button class="siem-tab" data-siem="stix">STIX 2.1 <span>↗</span></button><button class="siem-tab" data-siem="openapi">OpenAPI <span>↗</span></button></div>
-      <pre id="siemCodePreview"></pre></div>
-      <details><summary>Standards and reporting</summary><p>IoTGuard is not certified. Its alerts and audit log can support your own work on:</p><p><b>NIS2 Directive</b> Article 21, cybersecurity risk management.</p><p><b>ISO/IEC 27001:2022</b> Control A.8.16, monitoring activities.</p></details>
+      <header><h2>Send each alert to the tools you use</h2><p>A SIEM collects security alerts from many systems in one place. Choose a format, then select a field to find it in the example.</p></header>
+      <div class="formats" role="group" aria-label="Export formats"><button type="button" class="siem-tab" data-siem="cef">CEF<small>ArcSight format</small></button><button type="button" class="siem-tab" data-siem="syslog">Syslog<small>RFC 5424</small></button><button type="button" class="siem-tab" data-siem="stix">STIX 2.1<small>Threat sharing</small></button><button type="button" class="siem-tab" data-siem="openapi">OpenAPI<small>REST API</small></button></div>
+      <div class="anatomy">
+        <figure class="code-panel"><figcaption><b id="siemFile"></b><button type="button" class="snippet-copy-btn" data-copy="#siemCodePreview">Copy</button></figcaption><pre id="siemCodePreview" tabindex="0"></pre></figure>
+        <ol id="siemFields" aria-label="Fields in this example"></ol>
+      </div>
+      <p class="fine">Example event, written by IoTGuard’s own exporter. The STIX and OpenAPI examples are shortened.</p>
+      <div class="standards"><h3>IoTGuard is not certified</h3><p>Its alerts and audit log can support your own work on these standards.</p><dl><div><dt>NIS2 Directive</dt><dd>Article 21, cybersecurity risk management</dd></div><div><dt>ISO/IEC 27001:2022</dt><dd>Control A.8.16, monitoring activities</dd></div></dl></div>
     </section>
     <section class="studio" id="cli">
-      <header><h2>IoTGuard terminal</h2><p>Select a command or type one below. This simulated console runs in your browser.</p></header>
+      <header><h2>Try the command line</h2><p>Select a command or type one. This is a simulated console that runs in your browser.</p></header>
 
-      <div class="console-layout"><div class="commands"><button class="cmd-chip" data-cmd="status">status</button><button class="cmd-chip" data-cmd="simulate">simulate</button><button class="cmd-chip" data-cmd="fleet">fleet</button><button class="cmd-chip" data-cmd="audit">audit</button><button class="cmd-chip" data-cmd="test">test</button><button class="cmd-chip" data-cmd="mitre">mitre</button><button class="cmd-chip" data-cmd="ebpf">ebpf</button><button class="cmd-chip" data-cmd="clear">clear</button><button class="cmd-chip" data-cmd="help">help</button></div>
-      <div id="termBodyContainer"><div id="cliOutput"></div><label class="prompt">$ iotguard <input id="cliInput" aria-label="Command" autocomplete="off" spellcheck="false" placeholder="Type help"></label></div></div>
+      <div class="console-layout"><div class="commands"><button class="cmd-chip" data-cmd="status">status</button><button class="cmd-chip" data-cmd="simulate">simulate</button><button class="cmd-chip" data-cmd="fleet">fleet</button><button class="cmd-chip" data-cmd="audit">audit</button><button class="cmd-chip" data-cmd="test">test</button><button class="cmd-chip" data-cmd="results">results</button><button class="cmd-chip" data-cmd="mitre">mitre</button><button class="cmd-chip" data-cmd="ebpf">ebpf</button><button class="cmd-chip" data-cmd="clear">clear</button><button class="cmd-chip" data-cmd="help">help</button></div>
+      <div id="termBodyContainer"><div id="cliOutput" role="log"></div><label class="prompt">$ iotguard <input id="cliInput" aria-label="Command" autocomplete="off" spellcheck="false" placeholder="Type help"></label></div></div>
     </section>
     </div>
     <section id="benchmarks">
       <div class="container">
-        <div class="sec-header">
-          <h2 class="sec-title">Tested on recorded attacks</h2>
-          <p class="sec-desc">We replayed five days of flood attacks on real IoT devices, recorded by the University of New South Wales, and counted what IoTGuard found.</p>
-        </div>
-
-        <div class="results"><div><strong>96 of 101</strong>attacks raised an alert</div><div><strong>6</strong>false alerts in 2.86 days of normal traffic</div><div><strong>694</strong>automated tests passed</div></div>
-        <div class="replay">
-          <div class="replay-head">
-            <div><h3><span id="caught">96</span> attacks caught, <span id="missed">5</span> missed</h3>
-              <p>Each square is one recorded attack. Missed attacks are at the end of their day.</p></div>
-            <button id="replayAgain">Replay attacks</button>
+        <div class="sec-header"><h2 class="sec-title">96 of 101 recorded attacks raised an alert</h2><p class="sec-desc">We replayed five days of flood attacks on real IoT devices, recorded by the University of New South Wales, and counted what IoTGuard found.</p></div>
+        <div class="proof-board">
+          <div class="replay">
+            <div class="replay-head"><div><h3><span id="caught">96</span> caught, <span id="missed">5</span> missed</h3><p>Each square is one attack. Missed attacks are marked × at the end of their day.</p></div><button type="button" id="replayAgain">Replay attacks</button></div>
+            <div id="days" aria-hidden="true"></div>
           </div>
-          <div id="days" aria-hidden="true"></div>
+          <aside class="caveats"><h3>Read this with the result</h3><ul><li><b>Not an independent test.</b> The rules were developed with these recordings, so results on a new network may differ.</li><li><b>Alerts, not blocks.</b> They come from the learned network check, IoTGuard’s flood rules and Suricata’s own rules. None of these block traffic.</li><li><b>What it missed.</b> All five missed attacks were ping or UDP floods.</li></ul></aside>
         </div>
-        <div class="bench-wrap reveal">
+        <div class="readouts">
+          <div><strong>6</strong><h3>false alerts in 2.86 days of normal traffic</h3><p>About two a day. Each × is one false alert, and each width is the normal traffic in that recording.</p><ul class="quiet" aria-hidden="true"><li style="flex-grow:0.45"><span>××</span><small>2 June</small></li><li style="flex-grow:0.79"><span>×</span><small>6 June</small></li><li style="flex-grow:0.56"><span>×</span><small>23 Oct</small></li><li style="flex-grow:0.1"><span>×</span><small>24 Oct</small></li><li style="flex-grow:0.96"><span>×</span><small>25 Oct</small></li></ul></div>
+          <div><strong>51 / 51</strong><h3>TCP SYN floods caught</h3><p>Ping and UDP floods were harder to find.</p><div class="share"><span>TCP SYN, 51 of 51</span><i style="--w:100%"></i><span>Ping and UDP, 45 of 50</span><i style="--w:90%"></i></div></div>
+          <div><strong>694</strong><h3>automated tests passed</h3><p>They cover reading traffic, detection, blocking, storage, the dashboard and alert exports.</p></div>
+        </div>
+        <div class="bench-wrap" tabindex="0" role="region" aria-label="Results for each recording">
           <table class="bench-table">
-            <thead><tr><th>Recording</th><th>Attacks</th><th>Caught</th><th>Missed</th></tr></thead>
-            <tbody>
-              <tr><td>2 June 2018</td><td>43</td><td>40</td><td>3</td></tr>
-              <tr><td>6 June 2018</td><td>18</td><td>18</td><td>0</td></tr>
-              <tr><td>23 October 2018</td><td>27</td><td>27</td><td>0</td></tr>
-              <tr><td>24 October 2018</td><td>10</td><td>8</td><td>2</td></tr>
-              <tr><td>25 October 2018</td><td>3</td><td>3</td><td>0</td></tr>
-            </tbody>
+            <thead><tr><th scope="col">Recording</th><th scope="col">Attacks</th><th scope="col">Caught</th><th scope="col">Missed</th><th scope="col">False alerts</th><th scope="col">Normal days</th></tr></thead>
+            <tbody><tr><th scope="row">2 June 2018</th><td>43</td><td>40</td><td>3</td><td>2</td><td>0.45</td></tr><tr><th scope="row">6 June 2018</th><td>18</td><td>18</td><td>0</td><td>1</td><td>0.79</td></tr><tr><th scope="row">23 October 2018</th><td>27</td><td>27</td><td>0</td><td>1</td><td>0.56</td></tr><tr><th scope="row">24 October 2018</th><td>10</td><td>8</td><td>2</td><td>1</td><td>0.10</td></tr><tr><th scope="row">25 October 2018</th><td>3</td><td>3</td><td>0</td><td>1</td><td>0.96</td></tr></tbody>
+            <tfoot><tr><th scope="row">Total</th><td>101</td><td>96</td><td>5</td><td>6</td><td>2.86</td></tr></tfoot>
           </table>
         </div>
-        <p class="method">IoTGuard caught all 51 TCP SYN floods and 45 of 50 ping and UDP floods. Its rules were developed with these recordings, so results on a new network may differ. Measured 23 December 2026.</p>
+        <p class="method">Measured 23 December 2026.</p>
       </div>
     </section>
     <section id="faq">
@@ -537,7 +430,7 @@ class FastCSVStreamReader:
               </svg>
             </button>
             <div class="faq-answer">
-              <p>Try Verify chain in the fleet demo. Each log entry includes the previous entry’s hash. Recomputing the hashes exposes changes that break the chain.</p>
+              <p>Try Verify chain in the audit log demo. Each log entry includes the previous entry’s hash. Recomputing the hashes exposes changes that break the chain.</p>
             </div>
           </div>
 
@@ -572,24 +465,16 @@ class FastCSVStreamReader:
     <section class="cta-section">
       <canvas id="globe" aria-hidden="true"></canvas>
       <div class="launch">
-        <div><h2>Deploy IoTGuard</h2>
-          <p>Block an attacker once and share it with every gateway. Start with Docker Compose or explore the source on GitHub.</p>
-          <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener">View on GitHub ↗</a>
+        <div><h2>Block an attacker once.<br>Share it everywhere.</h2>
+          <p>Start IoTGuard with Docker Compose, or read the source on GitHub. A block you share reaches each gateway at its next check-in.</p>
+          <a href="https://github.com/ahmadaymance/iotguard" target="_blank" class="button primary" rel="noopener">View on GitHub</a>
         </div>
-        <div class="cta-snippet-card">
-          <div class="snippet-header">
-            <span>Docker Compose</span>
-            <button class="snippet-copy-btn" id="copyDockerBtn" title="Copy command to clipboard">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-              <span class="copy-txt">Copy</span>
-            </button>
-          </div>
-          <pre class="snippet-code"><code>git clone https://github.com/ahmadaymance/iotguard && cd iotguard && docker compose up -d</code></pre>
-        </div>
+        <figure class="code-panel cta-snippet-card"><figcaption><b>Docker Compose</b><button type="button" class="snippet-copy-btn" id="copyDockerBtn" data-copy="#dockerCommand">Copy</button></figcaption><pre><code id="dockerCommand">git clone https://github.com/ahmadaymance/iotguard &amp;&amp; cd iotguard &amp;&amp; docker compose up -d</code></pre></figure>
         <p id="globeStatus" aria-hidden="true"></p>
+      </div>
+      <div class="closing">
+        <div><h3>What you are starting</h3><ol class="recap"><li>Suricata reads the traffic.</li><li>IoTGuard turns it into 13 features every 10 seconds.</li><li>A trained model and a learned network check score it.</li><li>TreeSHAP and a playbook explain each alert.</li><li>A block goes to the network driver and the audit log.</li></ol></div>
+        <div><h3>What to know first</h3><ul class="limits"><li><b>Blocking starts off.</b> Watch the alerts on your own network before you turn it on.</li><li><b>The blocking model needs more real data.</b> On the 6 June recording it scored all 18 attacks too low. The learned check found them, but it only alerts.</li><li><b>An independent test comes next.</b> It needs at least a week of traffic from a network IoTGuard has never seen.</li></ul></div>
       </div>
     </section>
 
@@ -605,38 +490,39 @@ class FastCSVStreamReader:
         </svg>
         <span class="wordmark">IoTGuard</span>
       </a>
-        <p class="footer-about">IoT security at the edge.</p>
-        <a class="return" href="#hero">Back to top ↑</a>
+        <p class="footer-about">Intrusion detection for IoT networks.</p>
+        <a class="return" href="#hero">Back to top</a>
       </div>
       <div class="footer-col">
-        <h5 class="footer-col-title">Capabilities</h5>
+        <h3 class="footer-col-title">Product</h3>
         <ul class="footer-links-list">
-          <li><a href="#features">Capabilities</a></li>
+          <li><a href="#features">What it does</a></li>
           <li><a href="#simulator">Simulator</a></li>
           <li><a href="#enterprise-soc">Fleet and audit log</a></li>
-          <li><a href="#siem-compliance">SIEM &amp; Compliance</a></li>
-          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#siem-compliance">SIEM export</a></li>
+          <li><a href="#architecture">How it works</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h5 class="footer-col-title">Engineering</h5>
+        <h3 class="footer-col-title">Engineering</h3>
         <ul class="footer-links-list">
           <li><a href="#cli">Terminal</a></li>
-          <li><a href="#shap">TreeSHAP Explainability</a></li>
+          <li><a href="#shap">Risk score</a></li>
           <li><a href="#benchmarks">Test results</a></li>
-          <li><a href="#faq">Architecture FAQ</a></li>
-          <li><a href="https://github.com/ahmadaymance/iotguard/blob/main/README.md" target="_blank" rel="noopener">Documentation ↗</a></li>
+          <li><a href="#faq">Questions</a></li>
+          <li><a href="https://github.com/ahmadaymance/iotguard/blob/main/README.md" target="_blank" rel="noopener">Documentation</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h5 class="footer-col-title">Author &amp; Project</h5>
+        <h3 class="footer-col-title">Author &amp; Project</h3>
         <div class="author-card">
           <div class="author-name">Ahmad Ismail</div>
-          <div class="author-role">Computer Engineering Senior Project</div>
+          <div class="author-role">Computer Engineering senior project, 2026</div>
           <div class="author-links">
-            <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener" class="author-link">GitHub ↗</a>
+            <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener" class="author-link">GitHub</a>
+            <a href="https://ahmad-portofolio-five.vercel.app/" target="_blank" rel="noopener" class="author-link">Portfolio</a>
           </div>
         </div>
       </div>
@@ -644,12 +530,11 @@ class FastCSVStreamReader:
 
     <div class="container footer-bottom-bar">
       <div class="footer-copy">
-        &copy; 2026 IoTGuard Enterprise v4.0.
+        &copy; 2026 IoTGuard, a senior project by Ahmad Ismail.
       </div>
       <div class="footer-bottom-links">
         <a href="https://github.com/ahmadaymance/iotguard" target="_blank" rel="noopener">GitHub</a>
-        <span class="footer-sep">·</span>
-        <a href="https://github.com/ahmadaymance/iotguard/issues" target="_blank" rel="noopener">Report Issue</a>
+        <a href="https://github.com/ahmadaymance/iotguard/issues" target="_blank" rel="noopener">Report an issue</a>
       </div>
     </div>
   </footer>
